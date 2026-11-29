@@ -1,130 +1,128 @@
 {
  "schema": 1,
  "version": "1.0.0",
- "date_kst": "2026-11-29",
- "weekday_kr": "일",
- "seed_hex": "71f03097edb35973",
- "seed_int": 8210115549782563187,
- "tag": "ZENA",
- "generated_utc": "2026-11-28T15:10:51Z",
- "title": "NEON CORE — 2026-11-29",
+ "date_kst": "2026-11-30",
+ "weekday_kr": "월",
+ "seed_hex": "de62920a845ef1d4",
+ "seed_int": 16024530998005789140,
+ "tag": "LSEF",
+ "generated_utc": "2026-11-29T15:08:37Z",
+ "title": "NEON CORE — 2026-11-30",
  "theme": {
-  "id": "magenta-static",
-  "name": "마젠타 노이즈",
-  "primary": "#ff35d0",
-  "secondary": "#38f0ff",
-  "accent": "#fff04a",
-  "floor": "#210725",
-  "fog": "#0d0210",
-  "sky": "#07010a",
-  "boss": "#fff04a"
+  "id": "neon-park",
+  "name": "네온 파크",
+  "primary": "#ff2ea6",
+  "secondary": "#2effd5",
+  "accent": "#faff00",
+  "floor": "#1e0722",
+  "fog": "#0b0210",
+  "sky": "#06010a",
+  "boss": "#faff00"
  },
  "arena": {
-  "id": "cross",
-  "name": "십자 회랑",
-  "radius": 25.0,
-  "grid": 2.5,
-  "cover": 4
+  "id": "plateau",
+  "name": "고원",
+  "radius": 29.0,
+  "grid": 2.2,
+  "cover": 3
  },
  "boss": {
-  "codename": "RAZOR",
-  "name": "벙어리 RAZOR",
-  "behavior": "hunter",
-  "behaviorName": "추적 돌진",
-  "desc": "플레이어를 직선으로 파고든다. 대시로 흘려야 한다.",
-  "hp": 1410,
+  "codename": "ECLIPSE",
+  "name": "얼어붙은 ECLIPSE",
+  "behavior": "spiral",
+  "behaviorName": "나선 탄막",
+  "desc": "시계·반시계를 번갈아 감는다. 리듬을 읽어라.",
+  "hp": 1160,
   "phases": 3,
-  "color": "#fff04a",
-  "scale": 1.1
+  "color": "#faff00",
+  "scale": 1.0
  },
  "modifiers": [
   {
-   "id": "ultrasound",
-   "name": "초음파",
-   "desc": "적 탄속 +30%.",
+   "id": "dampener",
+   "name": "감쇠 장",
+   "desc": "대시 쿨다운 +35%.",
    "effects": {
-    "enemy_fire": 1.3
+    "dash_cd": 1.35
    }
   },
   {
-   "id": "swarm",
-   "name": "군체",
-   "desc": "잡몹 +30%, 엘리트 확률 +8%.",
+   "id": "iron-skin",
+   "name": "강철 껍질",
+   "desc": "적 체력 +25%, 대신 점수 +10%.",
    "effects": {
-    "spawn_mul": 1.3,
-    "elite_add": 0.08
+    "enemy_hp": 1.25,
+    "score_mul": 1.1
    }
   },
   {
-   "id": "mirror",
-   "name": "거울",
-   "desc": "플레이어 탄이 벽에서 한 번 튕긴다.",
+   "id": "regeneration",
+   "name": "재생",
+   "desc": "보스가 8초마다 최대 체력의 0.8%를 회복한다.",
    "effects": {
-    "bounce": 1
+    "boss_regen": 0.008
    }
   }
  ],
- "waves": 6,
- "target_score": 15000,
- "boss_hp": 1410,
+ "waves": 5,
+ "target_score": 14300,
+ "boss_hp": 1160,
  "spawn": {
-  "enemy_hp": 1.0,
+  "enemy_hp": 1.25,
   "enemy_speed": 1.0,
-  "enemy_fire": 1.3,
+  "enemy_fire": 1.0,
   "player_hp": 1.0,
   "player_bullet_speed": 1.0,
-  "dash_cd": 1.0,
-  "score_mul": 1.0,
-  "spawn_mul": 1.3,
-  "elite_add": 0.08,
+  "dash_cd": 1.35,
+  "score_mul": 1.1,
+  "spawn_mul": 1.0,
+  "elite_add": 0.0,
   "gravity": 0.0,
   "meteor": 0.0,
-  "bounce": 1,
-  "boss_regen": 0.0
+  "bounce": 0,
+  "boss_regen": 0.008
  },
  "music": {
-  "scale": "minor",
-  "scaleName": "단조",
+  "scale": "pentatonic",
+  "scaleName": "펜타토닉",
   "steps": [
    0,
-   2,
    3,
    5,
    7,
-   8,
    10
   ],
-  "root": 133,
-  "tempo": 124,
-  "mode": "dark"
+  "root": 104,
+  "tempo": 135,
+  "mode": "major"
  },
- "quote": "대시는 공격이 아니라 호흡이다.",
+ "quote": "탄막의 끝에는 항상 빈틈이 있다.",
  "rules": {
   "control": "WASD/방향키 이동 · Space 대시 · 자동 사격",
   "touch": "왼쪽 드래그 이동 · 오른쪽 대시 버튼 · 자동 사격",
-  "goal": "웨이브를 버티고 벙어리 RAZOR를 쓰러뜨린다"
+  "goal": "웨이브를 버티고 얼어붙은 ECLIPSE를 쓰러뜨린다"
  },
  "server": {
-  "engine": "strawberry-runner",
+  "engine": "local (dispatch failed)",
   "collector": "strawberry-runner/scripts/daily_seed.py",
-  "task_id": "seed-20261129-20261128T151036Z",
-  "run_id": 46158470009,
-  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46158470009",
-  "conclusion": "success",
-  "matched_local": true,
-  "stored_at": "2026-11-28T15:10:54Z",
+  "task_id": null,
+  "run_id": null,
+  "run_url": null,
+  "conclusion": null,
+  "matched_local": false,
+  "stored_at": "2026-11-29T15:08:38Z",
   "d1_key": "surprise:daily",
-  "published_utc": "2026-11-28T15:10:54Z",
-  "published_kst": "2026-11-29 00:10 KST"
+  "published_utc": "2026-11-29T15:08:38Z",
+  "published_kst": "2026-11-30 00:08 KST"
  },
  "history": [
-  "2026-11-23",
   "2026-11-24",
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
   "2026-11-28",
-  "2026-11-29"
+  "2026-11-29",
+  "2026-11-30"
  ],
  "next_rotation_kst": "매일 00:05 KST"
 }
