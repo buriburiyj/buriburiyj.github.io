@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "generated_kst": "2026-11-29 17:15 KST",
+  "site": "https://buriburiyj.github.io/",
+  "hub": "https://buriburiyj.github.io/hub/",
+  "note": "허브에 연결된 서비스와 최근 배포 요약. 토큰·개인정보는 담지 않습니다.",
+  "items": [
+    {
+      "date": "2026-11-29",
+      "tag": "hub",
+      "title": "딸기 통합 허브 오픈",
+      "desc": "웹도구 런처 + 개인 서버 작업함·메모·로그를 한 화면에 묶었습니다.",
+      "href": "/hub/"
+    },
+    {
+      "date": "2026-11-29",
+      "tag": "hack-lab",
+      "title": "NOVA-CLOUD 해킹 랩 공개",
+      "desc": "사내 클라우드 콘솔을 무대로 한 모의해킹 워게임.",
+      "href": "/hack-lab/"
+    },
+    {
+      "date": "2026-11-29",
+      "tag": "free-deals",
+      "title": "무료 혜택 6시간 자동 수집",
+      "desc": "13개 공개 소스를 실측해 무료 모델·0원 게임·프로모션만 남깁니다.",
+      "href": "/free-deals/"
+    },
+    {
+      "date": "2026-11-29",
+      "tag": "neon-core",
+      "title": "NEON CORE 데일리 시드",
+      "desc": "매일 새 보스·모디파이어·아레나로 바뀌는 3D 네온 아레나.",
+      "href": "/neon-core/"
+    },
+    {
+      "date": "2026-11-29",
+      "tag": "free-ai",
+      "title": "무료 AI 레이더 실시간 프로브",
+      "desc": "카드 없이 호출되는 API·모델만 6시간마다 자동 실측.",
+      "href": "/free-ai/"
+    },
+    {
+      "date": "2026-11-19",
+      "tag": "ai-terminal",
+      "title": "무료 AI 통합 터미널",
+      "desc": "키·카드 없이 질문·요약·번역·코드·이미지를 명령 한 줄로.",
+      "href": "/ai-terminal/"
+    }
+  ]
+}

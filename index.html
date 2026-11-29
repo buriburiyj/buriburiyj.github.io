@@ -53,6 +53,19 @@
   .s-item .k{font-size:10.5px;color:var(--dim2)}
   .s-item.a .v{color:var(--accent)} .s-item.b .v{color:var(--accent2)} .s-item.c .v{color:var(--own)} .s-item.d .v{color:var(--warn)}
 
+  /* hub banner */
+  .hubbanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 0;border-radius:16px;padding:13px 15px;
+    border:1px solid rgba(124,245,200,.35);
+    background:radial-gradient(420px 160px at 90% -40%, rgba(124,245,200,.16), transparent 70%), linear-gradient(180deg,#0e1a1a,#0b1418);
+    color:inherit;transition:.16s}
+  .hubbanner:hover{border-color:rgba(124,245,200,.62);transform:translateY(-1px)}
+  .hubbanner .hb-ico{font-size:24px;line-height:1;flex:0 0 auto}
+  .hubbanner .hb-tx{min-width:0;flex:1 1 200px}
+  .hubbanner .hb-k{font-size:10px;letter-spacing:.1em;color:var(--accent);font-weight:800;text-transform:uppercase}
+  .hubbanner h3{margin:2px 0 2px;font-size:16.5px;letter-spacing:-.01em}
+  .hubbanner p{margin:0;font-size:12px;color:var(--dim)}
+  .hubbanner .hb-go{font-size:12.5px;font-weight:800;color:var(--accent);white-space:nowrap;margin-left:auto}
+
   section{margin-top:26px}
   .sec-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:10px}
   h2{font-size:17.5px;margin:0;letter-spacing:-.01em}
@@ -151,6 +164,16 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     </div>
   </header>
 
+
+  <a class="hubbanner" href="/hub/">
+    <span class="hb-ico">🎛️</span>
+    <span class="hb-tx">
+      <span class="hb-k">new · 통합 허브</span>
+      <h3>🎛️ 딸기 통합 허브 <code>/hub/</code></h3>
+      <p>모든 웹도구 런처와 개인 서버 작업함·메모·로그를 한 화면에. 토큰은 브라우저에만.</p>
+    </span>
+    <span class="hb-go">허브 열기 →</span>
+  </a>
 
   <a class="flagship" href="/ai-terminal/">
     <div class="fl-top"><i></i> flagship · 무료 AI 통합 터미널</div>
@@ -259,7 +282,7 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
 
   <footer>
     <p><b>이 사이트의 규칙</b> — 정보를 지어내지 않습니다. 확인한 것은 확인 날짜와 출처 링크를 붙이고, 확인 못 한 값은 <b>확인 못 함</b>으로 남깁니다. 무료는 <b>완전 무료 / 사용량 제한 무료(카드X) / 카드 필요 / 유료</b>로 나눠 표기합니다.</p>
-    <p>© 2026 Yune · <a href="/ai-terminal/">ai-terminal</a> · <a href="/free-ai/">free-ai</a> · <a href="/free-cli/">free-cli</a> · <a href="/free-deals/">free-deals</a> · <a href="/about/">about</a></p>
+    <p>© 2026 Yune · <a href="/hub/">hub</a> · <a href="/ai-terminal/">ai-terminal</a> · <a href="/free-ai/">free-ai</a> · <a href="/free-cli/">free-cli</a> · <a href="/free-deals/">free-deals</a> · <a href="/about/">about</a></p>
   </footer>
 </div>
 
