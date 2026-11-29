@@ -6,6 +6,7 @@
 <title>딸기 통합 허브 · 도구·메모·작업함</title>
 <meta name="description" content="흩어진 웹도구 런처, 개인 서버 메모·작업함·로그를 한 화면에. 토큰은 이 브라우저에만 저장됩니다." />
 <meta name="theme-color" content="#0a0d12" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>" />
 <meta property="og:title" content="딸기 통합 허브" />
 <meta property="og:description" content="웹도구 런처 + 개인 서버 작업함·메모·로그" />
 <style>
@@ -470,11 +471,7 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
       li.appendChild(el("span", "dot"));
       var link = el("a", "t", it.title || "업데이트");
       link.href = it.href || "#";
-      if (String(link.href).indexOf("http") !== 0 && String(link.href).indexOf("/") === 0) {
-        // 같은 사이트 절대경로는 그대로 둔다
-      } else if (String(it.href || "").indexOf("http") === 0) {
-        link.target = "_blank"; link.rel = "noopener";
-      }
+      if (String(it.href || "").indexOf("http") === 0){ link.target = "_blank"; link.rel = "noopener"; }
       li.appendChild(link);
       if (it.desc) li.appendChild(el("span", "d", it.desc));
       li.appendChild(el("span", "when", it.date || ""));
@@ -772,7 +769,7 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
       setText("st-kv", c.kv);
       setText("st-notes", c.notes);
       setText("st-logs", c.logs);
-      setText("stats-status", stats && stats.ts ? "서버 응답 " + fmtTime(stats.ts) : "");
+      setText("stats-status", stats && stats.ts ? "서버 응답 " + fmtTime(stats.ts) : "서버 응답 확인 못 함");
 
       var list = $("log-list");
       clear(list);
