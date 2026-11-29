@@ -95,9 +95,10 @@
   /* gauge */
   .gauge-box{position:relative;margin:6px 0 0;display:flex;justify-content:center}
   svg.gauge{width:100%;max-width:330px;height:auto;display:block;overflow:visible}
-  .g-read{position:absolute;left:0;right:0;bottom:16px;text-align:center;pointer-events:none}
+  .g-read{position:absolute;left:0;right:0;bottom:2px;text-align:center;pointer-events:none}
   .g-val{font-size:52px;font-weight:800;letter-spacing:-2.5px;line-height:1;font-variant-numeric:tabular-nums}
-  .g-unit{font-size:13px;font-weight:600;color:var(--dim);margin-top:6px;letter-spacing:.4px}
+  .g-unit{font-size:13px;font-weight:600;color:var(--dim);margin-top:5px;letter-spacing:.4px}
+  .g-scale{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim2);margin:6px 6px 0;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:.2px}
   .g-stage{
     text-align:center;margin-top:2px;min-height:21px;font-size:12.5px;color:var(--dim);
     display:flex;align-items:center;justify-content:center;gap:6px
@@ -262,7 +263,7 @@
 
     <div class="card" style="padding-bottom:18px">
       <div class="gauge-box">
-        <svg class="gauge" viewBox="0 0 300 178" aria-hidden="true">
+        <svg class="gauge" viewBox="0 0 300 156" aria-hidden="true">
           <defs>
             <linearGradient id="gg" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#2ee6a8"/>
@@ -273,19 +274,14 @@
           <path d="M 24 150 A 126 126 0 0 1 276 150" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="13" stroke-linecap="round"/>
           <path id="arc" d="M 24 150 A 126 126 0 0 1 276 150" fill="none" stroke="url(#gg)" stroke-width="13" stroke-linecap="round"
                 stroke-dasharray="395.8" stroke-dashoffset="395.8" style="transition:stroke-dashoffset .45s ease"/>
-          <g font-size="9.5" fill="#6b7484" text-anchor="middle" font-family="inherit">
-            <text x="24" y="170">0</text>
-            <text x="90" y="122">5</text>
-            <text x="150" y="108">25</text>
-            <text x="210" y="122">100</text>
-            <text x="276" y="170">500</text>
-          </g>
         </svg>
         <div class="g-read">
           <div class="g-val" id="gVal">0</div>
           <div class="g-unit" id="gUnit">Mbps</div>
         </div>
       </div>
+      <div class="g-scale"><span>0</span><span>5</span><span>25</span><span>100</span><span>500 Mbps</span></div>
+
       <div class="g-stage"><span class="spin" id="spin"></span><span id="stage">준비됨 · 아래 버튼을 눌러 시작</span></div>
 
       <button class="btn" id="startBtn" type="button">측정 시작</button>
@@ -470,21 +466,31 @@
   }
 
   /* ---------------- label seg ---------------- */
+  const PRESET = ["Wi-Fi","5G","LTE"];
   function setLabel(label, mute){
     state.label = label;
-    $$("#labelSeg button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.label === label)));
+    const hit = PRESET.includes(label) ? label : "기타";
+    $$("#labelSeg button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.label === hit)));
     try{ localStorage.setItem(LS_LABEL, label); }catch(e){}
     if(!mute){
       const n = $("#labelNote");
       if(label === "Wi-Fi") n.textContent = "Wi-Fi 기준으로 기록합니다. 셀룰러와 비교하려면 셀룰러로 바꿔 한 번 더 측정하세요.";
       else if(label === "5G" || label === "LTE") n.textContent = label + " 기준으로 기록합니다. Wi-Fi로 한 번 더 재면 자동으로 비교해 드려요.";
-      else n.textContent = "직접 고른 이름으로 기록합니다.";
+      else if(PRESET.includes(label)) n.textContent = "측정 전에 연결 종류를 골라 주세요.";
+      else n.textContent = "‘" + label + "’ 이름으로 기록합니다.";
     }
   }
-  $$("#labelSeg button").forEach(b => b.addEventListener("click", () => setLabel(b.dataset.label)));
+  $$("#labelSeg button").forEach(b => b.addEventListener("click", () => {
+    if(b.dataset.label !== "기타"){ setLabel(b.dataset.label); return; }
+    const cur = PRESET.includes(state.label) ? "" : state.label;
+    const v = window.prompt("연결 이름을 적어 주세요 (예: 학원 Wi-Fi, 친구집 5G)", cur || "직접 입력");
+    if(v === null) return;
+    const t = v.trim().slice(0, 16);
+    setLabel(t || "기타");
+  }));
 
   function savedLabel(){
-    try{ const v = localStorage.getItem(LS_LABEL); if(["Wi-Fi","5G","LTE","기타"].includes(v)) return v; }catch(e){}
+    try{ const v = localStorage.getItem(LS_LABEL); if(v && typeof v === "string") return v.slice(0,16); }catch(e){}
     // auto guess
     const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     if(c && c.type === "cellular") return "LTE";
@@ -495,7 +501,7 @@
   function setView(name){
     $$(".view").forEach(v => v.classList.toggle("on", v.id === "view-" + name));
     $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === name)));
-    window.scrollTo({top:0, behavior:"instant" in window ? "instant" : "auto"});
+    window.scrollTo(0, 0);
   }
   $$("nav.tabs button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
 
@@ -524,7 +530,7 @@
     const v = Math.max(0, Math.min(isNum(val) ? val : 0, 500));
     const f = Math.log10(1 + v) / Math.log10(501);
     $("#arc").style.strokeDashoffset = String(ARC_LEN * (1 - f));
-    $("#gVal").textContent = isNum(val) ? fmt(val, val < 10 ? 2 : 1) : "0";
+    $("#gVal").textContent = (isNum(val) && val > 0) ? fmt(val, val < 10 ? 2 : 1) : "0";
     $("#gUnit").textContent = unit || "Mbps";
   }
   function progress(p){ $("#prog").style.width = Math.max(0, Math.min(100, p)) + "%"; }
@@ -852,7 +858,7 @@
       $("#recList").innerHTML = '<div class="empty">기록이 없습니다.</div>';
       return;
     }
-    const cellLabels = ["5G","LTE","기타"];
+    const cellLabels = ["5G","LTE"];
     const wifi = a.filter(r => r.label === "Wi-Fi" && isNum(r.down)).sort((x,y)=>y.down-x.down)[0] || null;
     const cell = a.filter(r => cellLabels.includes(r.label) && isNum(r.down)).sort((x,y)=>y.down-x.down)[0] || null;
 
