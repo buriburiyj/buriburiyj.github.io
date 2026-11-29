@@ -561,11 +561,11 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
 
   function openPanel(){
     $("connect-panel").hidden = false;
-    setText("connect-status", "");
+    $("connect-status").textContent = "";
     $("token-input").value = "";
     $("token-input").focus();
   }
-  function closePanel(){ $("connect-panel").hidden = true; setText("connect-status", ""); }
+  function closePanel(){ $("connect-panel").hidden = true; $("connect-status").textContent = ""; }
 
   function tryConnect(value){
     var t = String(value || "").trim();
