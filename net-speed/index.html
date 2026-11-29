@@ -894,7 +894,7 @@
       const sub = [timeStr(r.t)];
       if(isNum(r.ping)) sub.push("핑 " + fmt(r.ping) + "ms");
       if(isNum(r.jitter)) sub.push("지터 " + fmt(r.jitter) + "ms");
-      if(r.dns) sub.push((r.dns.short || r.dns.name) + " DNS");
+      if(r.dns && !isNum(r.jitter)) sub.push("🧭 " + (r.dns.short || r.dns.name));
       return `<div class="rec"><span class="${tagClass(r.label)}">${r.label}</span>
         <div class="rmain"><b>${head.length ? head.join(" ") + " Mbps" : "측정 실패"}</b><span>${sub.join(" · ")}</span></div>
         <button class="del" type="button" data-i="${i}" aria-label="삭제">✕</button></div>`;
