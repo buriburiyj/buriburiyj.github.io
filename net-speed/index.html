@@ -286,6 +286,7 @@
 
       <button class="btn" id="startBtn" type="button">측정 시작</button>
       <div class="bar"><i id="prog"></i></div>
+      <p class="note" id="dataNote" style="text-align:center">1회 측정에 약 15~40MB를 주고받아요. 셀룰러에서는 데이터를 아끼도록 측정량을 줄입니다.</p>
     </div>
 
     <div class="card">
@@ -623,15 +624,15 @@
   }
 
   const RESOLVERS = [
-    {id:"cf",     name:"Cloudflare 1.1.1.1", short:"Cloudflare", ip:"1.1.1.1",  url:(n)=>`https://cloudflare-dns.com/dns-query?name=${n}&type=A`},
-    {id:"google", name:"Google 8.8.8.8",     short:"Google",     ip:"8.8.8.8",  url:(n)=>`https://dns.google/resolve?name=${n}&type=A`},
-    {id:"dnssb",  name:"DNS.SB",             short:"DNS.SB",     ip:"185.222.222.222", url:(n)=>`https://doh.dns.sb/dns-query?name=${n}&type=A`},
-    {id:"ali",    name:"Alibaba AliDNS",     short:"AliDNS",     ip:"223.5.5.5", url:(n)=>`https://dns.alidns.com/resolve?name=${n}&type=A`}
+    {id:"cf",     name:"Cloudflare",       short:"Cloudflare", ip:"1.1.1.1", ips:"1.1.1.1, 1.0.0.1",       url:(n)=>`https://cloudflare-dns.com/dns-query?name=${n}&type=A`},
+    {id:"google", name:"Google",           short:"Google",     ip:"8.8.8.8", ips:"8.8.8.8, 8.8.4.4",       url:(n)=>`https://dns.google/resolve?name=${n}&type=A`},
+    {id:"dnssb",  name:"DNS.SB",           short:"DNS.SB",     ip:"185.222.222.222", ips:"185.222.222.222, 45.11.45.11", url:(n)=>`https://doh.dns.sb/dns-query?name=${n}&type=A`},
+    {id:"ali",    name:"Alibaba AliDNS",   short:"AliDNS",     ip:"223.5.5.5", ips:"223.5.5.5, 223.6.6.6", url:(n)=>`https://dns.alidns.com/resolve?name=${n}&type=A`}
   ];
   const DOMAINS = ["example.com","github.com","naver.com","youtube.com","wikipedia.org","apple.com"];
 
   async function measureDns(){
-    const results = RESOLVERS.map(r => ({id:r.id, name:r.name, short:r.short, ip:r.ip, samples:[], ms:null, ok:false}));
+    const results = RESOLVERS.map(r => ({id:r.id, name:r.name, short:r.short, ip:r.ip, ips:r.ips, samples:[], ms:null, ok:false}));
     const rounds = 3;
     for(let round = 0; round < rounds; round++){
       for(let i = 0; i < results.length; i++){
@@ -772,7 +773,7 @@
       const w = worst > best ? 8 + 92 * (1 - (it.ms - best) / (worst - best)) : 100;
       return `<div class="bt ${idx===0?"win":""}">
         <div class="rank">${idx===0?"🥇":idx+1}</div>
-        <div class="info"><b>${it.name}${it.ip?` <span style="color:var(--dim2);font-weight:500;font-size:11px">${it.ip}</span>`:""}</b>
+        <div class="info"><b>${it.name}</b>
           <div class="track"><i style="width:${w}%"></i></div></div>
         <div class="ms">${fmt(it.ms)}<small>${unit}</small></div>
       </div>`;
@@ -788,8 +789,8 @@
       $("#dnsHint").textContent = best.short + " " + fmt(best.ms) + "ms 1위";
       $("#dnsHint2").textContent = "1위 " + best.short + " " + fmt(best.ms) + "ms";
       $("#mDns").innerHTML = best.short + '<small> ' + fmt(best.ms) + 'ms</small>';
-      $("#dnsApply").innerHTML = "<b>" + best.name + "</b>가 가장 빨랐어요(" + fmt(best.ms) + "ms). 아이폰 <b>설정 › Wi-Fi › (i) › DNS 구성 › 수동</b>에서 " + best.ip + " 를 넣으면 됩니다.";
-      $("#dnsRec").innerHTML = "· 1위 <b>" + best.name + "</b> — " + fmt(best.ms) + "ms (3회 중 최소값)<br>· 웹에서 직접 질의 가능한 DoH DNS 4종만 비교했어요. 국내 통신사 DNS는 브라우저 보안상 측정할 수 없습니다.";
+      $("#dnsApply").innerHTML = "가장 빠른 DNS는 <b>" + best.name + "</b> — " + fmt(best.ms) + "ms. 아이폰 <b>설정 › Wi-Fi › (i) › DNS 구성 › 수동</b>에서 DNS 서버에 <b>" + (best.ips || best.ip) + "</b> 를 넣으면 됩니다.";
+      $("#dnsRec").innerHTML = "· 1위 <b>" + best.name + "</b> — " + fmt(best.ms) + "ms (3회 중 최소값)<br>· 웹에서 직접 질의 가능한 DoH DNS 4종만 비교했어요. 국내 통신사 DNS는 브라우저 보안상 측정할 수 없습니다.<br>· 해외 DNS는 빨라도 프라이버시 정책이 다를 수 있으니 확인하고 쓰세요.";
     }
     const srvOk = state.servers.filter(s => s.ok);
     if(srvOk.length){
@@ -945,7 +946,8 @@
 
       // 2) 다운로드 (단계적, 실제 바이트 측정)
       const MB = 1048576;
-      const sizes = [1 * MB, 5 * MB, 10 * MB, 25 * MB];
+      const capMB = (state.label === "Wi-Fi") ? 25 : 10;
+      const sizes = [1 * MB, 5 * MB, 10 * MB, 25 * MB].filter(b => b / MB <= capMB);
       let best = null, elapsedSum = 0;
       const tStart = now();
       for(let i = 0; i < sizes.length; i++){
