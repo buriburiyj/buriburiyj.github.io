@@ -9,7 +9,7 @@
       "date": "2026-11-30",
       "tag": "hub",
       "title": "도구 창고 & /exec 콘솔 연결",
-      "desc": "strawberry-runner의 도구 4종을 카드로 보고, 토큰을 넣으면 클라우드에서 바로 실행합니다.",
+      "desc": "strawberry-runner의 도구를 카드로 보고, 토큰을 넣으면 클라우드에서 바로 실행합니다.",
       "href": "/hub/#toolbox"
     },
     {

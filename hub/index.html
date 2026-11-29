@@ -747,7 +747,8 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     $("exec-connect").hidden = connected;
     $("exec-dot").className = "state-dot" + (connected ? " on" : "");
     setText("exec-state", connected ? "원격 실행 준비됨" : "토큰 필요");
-    if (!connected) setText("exec-lock-status", "");
+    var ls = $("exec-lock-status");
+    if (ls && !connected) ls.textContent = "";
   }
 
   function openConsoleConnect(){
