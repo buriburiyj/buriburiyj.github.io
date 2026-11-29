@@ -179,6 +179,54 @@
   .status.ok{color:var(--accent)}
   .empty{font-size:12px;color:var(--dim2);text-align:center;padding:18px 6px;border:1px dashed var(--line2);border-radius:12px}
 
+  /* toolbox & /exec console */
+  .tb-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 10px}
+  .tb-head .meta{font-size:11.5px;color:var(--dim2);font-variant-numeric:tabular-nums}
+  .tb-head .spacer{margin-left:auto}
+  .tb-grid{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:640px){.tb-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:980px){.tb-grid{grid-template-columns:repeat(3,1fr)}}
+  .tb-card{display:flex;flex-direction:column;gap:7px;background:linear-gradient(180deg,var(--card2) 0%,var(--card) 65%);
+    border:1px solid var(--line);border-radius:14px;padding:13px;position:relative;overflow:hidden;min-width:0;transition:.15s}
+  .tb-card:hover{border-color:var(--line2)}
+  .tb-card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--accent2)}
+  .tb-card h3{font-size:14px;margin:0;letter-spacing:-.01em;word-break:break-word}
+  .tb-card h3 code{font-size:13px;color:var(--accent)}
+  .tb-card .path{font-size:10.5px;color:var(--dim2);word-break:break-all}
+  .tb-card .sum{font-size:12px;color:var(--dim);margin:0;word-break:break-word}
+  .tb-card .cmd{font-size:11px;color:#b9cbdc;background:#0b1118;border:1px solid var(--line);border-radius:8px;
+    padding:7px 8px;margin:0;white-space:pre-wrap;word-break:break-all;max-height:86px;overflow:auto;line-height:1.5}
+  .tb-card .tags{display:flex;gap:4px;flex-wrap:wrap;margin:1px 0 0}
+  .tb-card .foot{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:3px}
+
+  .console{margin-top:14px;background:linear-gradient(180deg,rgba(22,32,45,.92),rgba(18,25,36,.92));
+    border:1px solid var(--line);border-radius:18px;padding:14px}
+  .console .srv-top{margin-bottom:10px}
+  .console-lock{border:1px dashed var(--line2);border-radius:13px;padding:13px;background:rgba(10,13,18,.5);margin:0}
+  .console-lock p{margin:0 0 9px;font-size:12px;color:var(--dim)}
+  .console-lock p:last-child{margin:0}
+  .textarea.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;font-size:12px;min-height:64px}
+
+  .term{background:#070b10;border:1px solid var(--line2);border-radius:12px;overflow:hidden;margin-top:11px}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);
+    background:rgba(22,32,45,.75);flex-wrap:wrap}
+  .term-bar .spacer{margin-left:auto}
+  .pill{font-size:10.5px;font-weight:800;letter-spacing:.04em;border:1px solid var(--line2);border-radius:999px;
+    padding:2px 8px;color:var(--dim);white-space:nowrap}
+  .pill.q{color:var(--warn);border-color:rgba(255,184,107,.45);background:rgba(255,184,107,.08)}
+  .pill.r{color:var(--accent2);border-color:rgba(106,169,255,.45);background:rgba(106,169,255,.08)}
+  .pill.ok{color:var(--accent);border-color:rgba(124,245,200,.45);background:rgba(124,245,200,.08)}
+  .pill.bad{color:var(--bad);border-color:rgba(255,122,133,.45);background:rgba(255,122,133,.08)}
+  .term-meta{font-size:11px;color:var(--dim2);font-variant-numeric:tabular-nums}
+  .term-out{padding:10px 11px;font-size:11.5px;line-height:1.55;color:#cfe0ef;max-height:440px;overflow:auto;
+    white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
+  .term-out .blk+.blk{margin-top:10px}
+  .term-out .lbl{display:block;font-size:10px;letter-spacing:.06em;color:var(--dim2);margin-bottom:3px}
+  .term-out pre{margin:0;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    white-space:pre-wrap;word-break:break-word}
+  .term-out .blk.err pre{color:var(--bad)}
+  .term-out .blk.hint pre{color:var(--warn)}
+
   footer{margin-top:32px;border-top:1px solid var(--line);padding-top:14px;font-size:11.5px;color:var(--dim2);line-height:1.7}
   footer b{color:var(--dim)}
   footer a{color:var(--accent2)}
@@ -202,6 +250,7 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
       <span class="box">서버 <b id="srv-ping">확인 중…</b></span>
       <a href="/">메인 허브 ↑</a>
       <a href="#server">서버 연결 ↓</a>
+      <a href="#toolbox">도구 창고 ↓</a>
     </div>
 
     <div class="summary">
@@ -281,6 +330,66 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
         <div class="meta"><span>새 탭 · 외부 도메인</span></div>
         <span class="go">열기 ↗</span>
       </a>
+    </div>
+  </section>
+
+  <section id="toolbox">
+    <div class="sec-head">
+      <h2>🛠️ 도구 창고 &amp; /exec 콘솔</h2>
+      <p class="lead">strawberry-runner의 tools.json · 클라우드에서 바로 실행</p>
+    </div>
+
+    <div class="tb-head">
+      <span class="meta" id="tb-meta">tools.json 불러오는 중…</span>
+      <span class="spacer"></span>
+      <button class="btn ghost tiny" id="tb-reload" type="button">새로고침 ⟳</button>
+    </div>
+    <div class="tb-grid" id="tb-grid"></div>
+
+    <div class="console" id="console-card">
+      <div class="srv-top">
+        <span class="srv-state"><span class="state-dot" id="exec-dot"></span><span id="exec-state">토큰 필요</span></span>
+        <span class="spacer"></span>
+        <button class="btn tiny" id="exec-connect" type="button">서버 연결</button>
+      </div>
+
+      <div class="console-lock" id="exec-lock">
+        <p>원격 실행은 <b>API_TOKEN</b>을 연결해야 열립니다. 위 카드의 예시 명령은 토큰 없이도 볼 수 있고, 연결하면 <b>▶ 클라우드 실행</b> 버튼이 나타납니다.</p>
+        <p>아래 개인 서버 영역에서 토큰을 넣어 주세요. 토큰은 이 브라우저의 <code>localStorage</code>에만 남습니다.</p>
+        <p class="status" id="exec-lock-status"></p>
+      </div>
+
+      <div id="exec-body" hidden>
+        <div class="field">
+          <label for="exec-cmd">실행할 명령 (mode: shell_cmd)</label>
+          <textarea class="textarea mono" id="exec-cmd" spellcheck="false" autocapitalize="off" autocomplete="off"
+            placeholder="python3 scripts/watch_urls.py https://example.com"></textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="exec-run" type="button">▶ 클라우드 실행 (/exec)</button>
+          <button class="btn ghost" id="exec-stop" type="button" hidden>폴링 중지</button>
+          <button class="btn ghost" id="exec-again" type="button" hidden>결과 다시 확인 ⟳</button>
+          <button class="btn ghost" id="exec-clear" type="button">입력 지우기</button>
+        </div>
+        <p class="status" id="exec-status"></p>
+
+        <div class="term" id="exec-term" hidden>
+          <div class="term-bar">
+            <span class="pill" id="exec-pill">—</span>
+            <span class="term-meta" id="exec-timing">—</span>
+            <span class="spacer"></span>
+            <button class="btn ghost tiny" id="exec-view" type="button" hidden>원문/정리</button>
+            <button class="btn ghost tiny" id="exec-copy" type="button">복사</button>
+          </div>
+          <div class="term-out" id="exec-out"></div>
+        </div>
+
+        <p class="rules" style="font-size:11px;color:var(--dim2);margin:10px 0 0;line-height:1.65">
+          · 실행은 <code>strawberry-server</code>가 <code>strawberry-runner</code>의 GitHub Actions로 넘기고, 이 화면은 2.5초마다 결과를 확인합니다.<br>
+          · 러너 레포는 <b>공개</b>라서 명령 원문이 Actions 기록에 남습니다 — 비밀번호·토큰·개인정보는 넣지 마세요.<br>
+          · 서버 상태는 끝날 때까지 <code>queued</code>로 남습니다. 8초가 지나도 결과가 없으면 <i>실행 중(추정)</i>으로 보여 줍니다.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -525,6 +634,360 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     });
   }
 
+  /* ------------------------------------------------------ tool warehouse */
+  var TOOLS_RAW = "https://raw.githubusercontent.com/buriburiyj/strawberry-runner/main/tools.json";
+  var TOOLS_BLOB = "https://github.com/buriburiyj/strawberry-runner/blob/main/tools.json";
+  var toolsLoaded = false;
+
+  function loadTools(){
+    var meta = $("tb-meta"), grid = $("tb-grid");
+    if (!meta || !grid) return;
+    meta.textContent = toolsLoaded ? "새로 불러오는 중…" : "tools.json 불러오는 중…";
+    fetch(TOOLS_RAW + "?ts=" + Date.now(), { cache: "no-store" })
+      .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){
+        toolsLoaded = true;
+        renderTools(j);
+      })
+      .catch(function(){
+        clear(grid);
+        var box = el("div", "empty");
+        box.appendChild(document.createTextNode("도구 목록을 불러오지 못했습니다. "));
+        var a = el("a", null, "tools.json 원본");
+        a.href = TOOLS_BLOB; a.target = "_blank"; a.rel = "noopener";
+        box.appendChild(a);
+        box.appendChild(document.createTextNode("을 확인하거나 새로고침을 눌러 주세요."));
+        grid.appendChild(box);
+        meta.textContent = "불러오기 실패";
+      });
+  }
+
+  function renderTools(j){
+    var grid = $("tb-grid"), meta = $("tb-meta");
+    clear(grid);
+    var tools = (j && j.tools instanceof Array) ? j.tools : [];
+    var stamp = (j && j.updated_at) ? " · tools.json " + j.updated_at : "";
+    meta.textContent = "도구 " + tools.length + "개" + stamp;
+    if (!tools.length){
+      grid.appendChild(el("div", "empty", "등록된 도구가 없습니다."));
+      return;
+    }
+    tools.forEach(function(t){
+      var card = el("div", "tb-card");
+      var h = el("h3");
+      h.appendChild(document.createTextNode("📦 "));
+      h.appendChild(el("code", null, t.name || "tool"));
+      card.appendChild(h);
+      if (t.path) card.appendChild(el("div", "path", t.path));
+      if (t.summary) card.appendChild(el("p", "sum", t.summary));
+      if (t.command) card.appendChild(el("pre", "cmd", t.command));
+      var tags = el("div", "tags");
+      (t.tags instanceof Array ? t.tags : []).slice(0, 5).forEach(function(x){ tags.appendChild(el("span", "tag", x)); });
+      if (tags.childNodes.length) card.appendChild(tags);
+
+      var foot = el("div", "foot");
+      var fill = el("button", "btn tiny", "콘솔에 채우기");
+      fill.type = "button";
+      fill.setAttribute("aria-label", (t.name || "도구") + " 예시 명령을 콘솔에 채우기");
+      fill.addEventListener("click", function(){ fillConsole(t.command || "", t.name); });
+      foot.appendChild(fill);
+      if (t.command){
+        var cp = el("button", "btn ghost tiny", "복사");
+        cp.type = "button";
+        cp.addEventListener("click", function(){ copyText(t.command, cp); });
+        foot.appendChild(cp);
+      }
+      card.appendChild(foot);
+      grid.appendChild(card);
+    });
+  }
+
+  function copyText(text, btn){
+    function done(ok){
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = ok ? "복사됨 ✓" : "복사 실패";
+      setTimeout(function(){ btn.textContent = old; }, 1300);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* --------------------------------------------------------- /exec console */
+  var POLL_MS = 2500;
+  var POLL_MAX = 120;            /* 120 × 2.5s = 5분 */
+  var execTask = "";             /* 지금 보고 있는 task_id */
+  var execAttempts = 0;
+  var execPollTimer = null;
+  var execSubmittedAt = null;
+  var execLast = null;           /* 마지막 결과(stdout/stderr/note) */
+  var execShowRaw = false;
+
+  function syncExec(){
+    var lock = $("exec-lock"), body = $("exec-body");
+    if (!lock || !body) return;
+    lock.hidden = connected;
+    body.hidden = !connected;
+    $("exec-connect").hidden = connected;
+    $("exec-dot").className = "state-dot" + (connected ? " on" : "");
+    setText("exec-state", connected ? "원격 실행 준비됨" : "토큰 필요");
+    if (!connected) setText("exec-lock-status", "");
+  }
+
+  function openConsoleConnect(){
+    openPanel();
+    var sec = $("server");
+    if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function(){ var i = $("token-input"); if (i) i.focus(); }, 400);
+  }
+
+  function fillConsole(cmd, name){
+    var box = $("exec-cmd");
+    if (!box || !cmd) return;
+    box.value = cmd;
+    var card = $("console-card");
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (connected){
+      setText("exec-status", (name ? name + " 예시를 채웠습니다. " : "명령을 채웠습니다. ") + "인자만 바꿔 실행하세요.");
+      setTimeout(function(){ box.focus(); }, 350);
+    } else {
+      setText("exec-lock-status", (name ? name + " 예시가 입력창에 들어가 있습니다. " : "명령이 입력창에 들어가 있습니다. ") + "서버를 연결하면 바로 실행할 수 있습니다.");
+    }
+  }
+
+  function setPill(kind, text){
+    var p = $("exec-pill");
+    if (!p) return;
+    p.className = "pill" + (kind ? " " + kind : "");
+    p.textContent = text || "—";
+  }
+
+  function execBusy(on){
+    $("exec-run").disabled = !!on;
+    $("exec-stop").hidden = !on;
+    $("exec-clear").disabled = !!on;
+  }
+
+  function fmtSecs(s){
+    if (s === null || s === undefined || isNaN(s)) return "—";
+    return (s < 10 ? s.toFixed(1) : Math.round(s)) + "s";
+  }
+  function sinceSubmit(){
+    if (!execSubmittedAt) return null;
+    return Math.max(0, (Date.now() - execSubmittedAt) / 1000);
+  }
+
+  function renderBlocks(parts){
+    var out = $("exec-out");
+    if (!out) return;
+    clear(out);
+    parts.forEach(function(p){
+      if (p.text === undefined || p.text === null || p.text === "") return;
+      var blk = el("div", "blk" + (p.cls ? " " + p.cls : ""));
+      blk.appendChild(el("span", "lbl", p.label));
+      blk.appendChild(el("pre", null, p.text));
+      out.appendChild(blk);
+    });
+    if (!out.childNodes.length) out.appendChild(el("pre", null, "(출력 없음)"));
+  }
+
+  function paintOutput(state){
+    /* state: {stdout, stderr, note} */
+    var so = state.stdout || "";
+    var se = state.stderr || "";
+    var pretty = null;
+    var trimmed = so.trim();
+    if (trimmed.charAt(0) === "{" || trimmed.charAt(0) === "["){
+      try { pretty = JSON.stringify(JSON.parse(trimmed), null, 2); } catch (e) { pretty = null; }
+    }
+    var view = $("exec-view");
+    if (pretty){ view.hidden = false; view.textContent = execShowRaw ? "정리해서 보기" : "원문 보기"; }
+    else { view.hidden = true; }
+    var parts = [];
+    if (so) parts.push({ label: (pretty && !execShowRaw) ? "STDOUT · JSON 정리" : "STDOUT", text: (pretty && !execShowRaw) ? pretty : so });
+    if (state.note) parts.push({ label: "NOTE", cls: "hint", text: state.note });
+    if (se) parts.push({ label: "STDERR", cls: "err", text: se });
+    renderBlocks(parts);
+  }
+
+  function stopPolling(msg){
+    if (execPollTimer){ clearTimeout(execPollTimer); execPollTimer = null; }
+    execBusy(false);
+    $("exec-again").hidden = !execTask;
+    if (msg) setText("exec-status", msg);
+  }
+
+  function applyJob(j){
+    if (!j) return;
+    var st = j.status || "queued";
+    var age = (j.age_seconds !== null && j.age_seconds !== undefined) ? j.age_seconds : sinceSubmit();
+    if (st === "queued"){
+      if (j.stale){
+        setPill("q", "queued · 러너 미수신");
+        $("exec-timing").textContent = "경과 " + fmtSecs(age) + " · 워크플로 대기";
+        setText("exec-status", "아직 러너가 이 작업을 집지 않았습니다. GitHub Actions가 밀렸거나 워크플로가 꺼져 있을 수 있습니다.");
+      } else if (age !== null && age >= 8){
+        setPill("r", "running · 실행 중(추정)");
+        $("exec-timing").textContent = "경과 " + fmtSecs(age) + " · 결과 대기";
+        setText("exec-status", "러너에서 실행 중입니다. 보통 1분 안에 결과가 옵니다.");
+      } else {
+        setPill("q", "queued · 대기 중");
+        $("exec-timing").textContent = "경과 " + fmtSecs(age);
+        setText("exec-status", "작업 " + (j.task_id || execTask) + " 제출됨 · 러너를 기다립니다.");
+      }
+      if (execLast === null){
+        renderBlocks([{ label: "STATUS", text: "queued → GitHub Actions 워크플로가 작업을 받기를 기다리는 중입니다." }]);
+      }
+      return;
+    }
+
+    var ok = st === "completed";
+    setPill(ok ? "ok" : "bad", ok ? "completed" : "failed");
+    var bits = [];
+    if (age !== null) bits.push("총 " + fmtSecs(age));
+    if (j.duration_ms !== null && j.duration_ms !== undefined) bits.push("실행 " + fmtSecs(j.duration_ms / 1000));
+    if (j.exit_code !== null && j.exit_code !== undefined) bits.push("exit " + j.exit_code);
+    if (j.timed_out) bits.push("timeout");
+    $("exec-timing").textContent = bits.length ? bits.join(" · ") : "—";
+
+    var note = "";
+    if (j.truncated && (j.truncated.stdout || j.truncated.stderr)) note = "출력이 16KB를 넘어 잘렸습니다(러너 저장 한도).";
+    if (j.timed_out) note = (note ? note + " " : "") + "120초 제한으로 중단됐습니다.";
+    execLast = { stdout: j.stdout || "", stderr: j.stderr || "", note: note };
+    execShowRaw = false;
+    paintOutput(execLast);
+    setText("exec-status", (ok ? "완료 · exit " + j.exit_code : "실패 · exit " + j.exit_code) +
+      (j.finished_at ? " · " + fmtTime(j.finished_at) : ""));
+  }
+
+  function pollOnce(){
+    if (!execTask) return;
+    var id = execTask;
+    execAttempts++;
+    api("/exec/" + encodeURIComponent(id)).then(function(j){
+      if (id !== execTask) return;
+      applyJob(j);
+      var stillWaiting = j && j.status === "queued";
+      if (stillWaiting && execAttempts < POLL_MAX){
+        execPollTimer = setTimeout(pollOnce, POLL_MS);
+      } else if (stillWaiting){
+        stopPolling("5분 동안 결과가 오지 않았습니다. ‘결과 다시 확인’으로 이어서 볼 수 있습니다.");
+      } else {
+        stopPolling(null);
+      }
+    }).catch(function(err){
+      if (id !== execTask) return;
+      if (err && err.status === 404 && execAttempts < 6){
+        execPollTimer = setTimeout(pollOnce, POLL_MS);
+        return;
+      }
+      stopPolling("결과 확인 실패: " + ((err && err.message) || "오류") + " — ‘결과 다시 확인’으로 이어갈 수 있습니다.");
+    });
+  }
+
+  function startPoll(taskId, submittedAt){
+    execTask = taskId;
+    execAttempts = 0;
+    execSubmittedAt = submittedAt ? Date.parse(submittedAt) : Date.now();
+    if (isNaN(execSubmittedAt)) execSubmittedAt = Date.now();
+    execBusy(true);
+    $("exec-again").hidden = true;
+    execPollTimer = setTimeout(pollOnce, 1200);
+  }
+
+  function runExec(){
+    if (!connected){ openConsoleConnect(); return; }
+    var box = $("exec-cmd");
+    var cmd = (box && box.value ? box.value : "").trim();
+    if (!cmd){
+      setText("exec-status", "실행할 명령을 입력하거나, 위 도구 카드에서 ‘콘솔에 채우기’를 눌러 주세요.");
+      if (box) box.focus();
+      return;
+    }
+    if (execPollTimer){ clearTimeout(execPollTimer); execPollTimer = null; }
+    execTask = ""; execLast = null; execShowRaw = false;
+    $("exec-term").hidden = false;
+    setPill("q", "submitting");
+    $("exec-timing").textContent = "제출 중…";
+    setText("exec-status", "서버로 보내는 중…");
+    renderBlocks([{ label: "STATUS", text: "POST /exec 로 작업을 넘기는 중입니다." }]);
+    execBusy(true);
+    api("/exec", { method: "POST", body: { mode: "shell_cmd", cmd: cmd } })
+      .then(function(j){
+        if (!j || !j.task_id) throw new Error("task_id를 받지 못했습니다");
+        setPill("q", "queued · 대기 중");
+        setText("exec-status", "작업 " + j.task_id + " 제출됨 · 결과를 기다립니다.");
+        startPoll(j.task_id, j.created_at);
+      })
+      .catch(function(err){
+        execBusy(false);
+        setPill("bad", "error");
+        $("exec-timing").textContent = "—";
+        var msg;
+        if (err && err.code === "gh_token_missing"){
+          msg = "서버에 GH_TOKEN 시크릿이 없어 /exec 를 넘길 수 없습니다. 다른 기능은 그대로 동작합니다.";
+        } else if (err && err.status === 401){
+          msg = "토큰이 유효하지 않습니다. 서버 연결을 다시 해 주세요.";
+        } else if (err && err.code === "task_exists"){
+          msg = "같은 task_id가 이미 있습니다. 잠시 뒤 다시 실행해 주세요.";
+        } else {
+          msg = "실행 실패: " + ((err && err.message) || "오류");
+        }
+        setText("exec-status", msg);
+        renderBlocks([{ label: "ERROR", cls: "err", text: msg }]);
+      });
+  }
+
+  function bindExec(){
+    if (!$("exec-run")) return;
+    $("exec-run").addEventListener("click", runExec);
+    $("exec-connect").addEventListener("click", openConsoleConnect);
+    $("exec-clear").addEventListener("click", function(){
+      $("exec-cmd").value = "";
+      setText("exec-status", "");
+      $("exec-cmd").focus();
+    });
+    $("exec-stop").addEventListener("click", function(){
+      stopPolling("폴링을 멈췄습니다. 작업은 러너에서 계속 돌고, ‘결과 다시 확인’으로 언제든 다시 볼 수 있습니다.");
+    });
+    $("exec-again").addEventListener("click", function(){
+      if (!execTask) return;
+      execAttempts = 0;
+      execBusy(true);
+      $("exec-again").hidden = true;
+      setText("exec-status", "결과를 다시 확인하는 중…");
+      pollOnce();
+    });
+    $("exec-view").addEventListener("click", function(){
+      if (!execLast) return;
+      execShowRaw = !execShowRaw;
+      paintOutput(execLast);
+    });
+    $("exec-copy").addEventListener("click", function(){
+      var out = $("exec-out");
+      copyText(out ? out.textContent : "", $("exec-copy"));
+    });
+    $("exec-cmd").addEventListener("keydown", function(e){
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); runExec(); }
+    });
+  }
+
   /* ----------------------------------------------------------- server api */
   function api(path, opts){
     opts = opts || {};
@@ -557,6 +1020,7 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     $("app").hidden = !connected;
     if (connected) $("connect-panel").hidden = true;
     setText("m-srv", connected ? "연결됨" : kind === "bad" ? "오류" : "미연결");
+    syncExec();
   }
 
   function openPanel(){
@@ -596,6 +1060,14 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     clear($("task-list")); clear($("note-list")); clear($("log-list"));
     setConn("", "연결 안 됨");
     closePanel();
+    /* /exec 콘솔도 잠금 상태로 되돌린다(실행 중 폴링만 멈춤). */
+    if (execPollTimer){ clearTimeout(execPollTimer); execPollTimer = null; }
+    execTask = ""; execLast = null;
+    if ($("exec-term")) $("exec-term").hidden = true;
+    if ($("exec-out")) clear($("exec-out"));
+    if ($("exec-again")) $("exec-again").hidden = true;
+    if ($("exec-run")) execBusy(false);
+    setText("exec-status", "");
   }
 
   /* -------------------------------------------------------------- task tab */
@@ -904,6 +1376,8 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
     });
     $("btn-search-clear").addEventListener("click", function(){ $("note-q").value = ""; loadNotes(""); });
     $("btn-logs-reload").addEventListener("click", loadStats);
+    $("tb-reload").addEventListener("click", loadTools);
+    bindExec();
   }
 
   /* ------------------------------------------------------------------ boot */
@@ -911,6 +1385,8 @@ window.addEventListener('unhandledrejection', function(e){ var h=document.docume
   setInterval(clock, 30000);
   bind();
   loadPublic();
+  loadTools();
+  syncExec();
 
   try { token = localStorage.getItem(CFG.tokenKey) || ""; } catch (e) { token = ""; }
   if (token) {
