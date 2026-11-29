@@ -171,8 +171,8 @@
   .tag.wifi{color:#bdf6e5;background:rgba(46,230,168,.16)}
   .tag.cell{color:#cfe6ff;background:rgba(56,211,240,.14)}
   .rec .rmain{flex:1;min-width:0}
-  .rec .rmain b{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
-  .rec .rmain span{display:block;font-size:11px;color:var(--dim2);margin-top:1px}
+  .rec .rmain b{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec .rmain span{display:block;font-size:11px;color:var(--dim2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .rec .del{appearance:none;border:0;background:transparent;color:var(--dim2);font-size:15px;padding:6px;cursor:pointer}
   .empty{text-align:center;color:var(--dim2);font-size:12.5px;padding:22px 8px;line-height:1.7}
 
@@ -218,7 +218,7 @@
   .kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:6px 0;border-top:1px solid var(--line-2)}
   .kv:first-child{border-top:0}
   .kv span{color:var(--dim2)}
-  .kv b{color:var(--dim);font-weight:650;text-align:right}
+  .kv b{color:var(--dim);font-weight:650;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
   .toast{
     position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(96px + env(safe-area-inset-bottom));
     background:rgba(30,34,44,.97);border:1px solid var(--line);color:var(--txt);
@@ -875,22 +875,28 @@
     // 라벨별 요약
     const groups = {};
     a.forEach(r => { if(isNum(r.down)){ (groups[r.label] = groups[r.label] || []).push(r); } });
-    Object.keys(groups).forEach(k => {
-      const g = groups[k].sort((x,y)=>y.down-x.down);
-      const best = g[0];
-      const avgPing = median(g.map(r=>r.ping).filter(isNum));
-      html += `<div class="kv"><span>${k} · 최고</span><b>${fmt(best.down)}Mbps${isNum(best.ping)?" · 핑 "+fmt(best.ping)+"ms":""} (${g.length}회)</b></div>`;
-    });
+    const keys = Object.keys(groups);
+    if(keys.length){
+      html += '<div class="cmp"><div class="cmp-h"><b>연결별 최고 기록</b><span>측정 횟수</span></div>';
+      keys.forEach(k => {
+        const g = groups[k].sort((x,y)=>y.down-x.down);
+        const best = g[0];
+        html += `<div class="kv"><span>${k}</span><b>${fmt(best.down)}Mbps${isNum(best.ping)?" · 핑 "+fmt(best.ping)+"ms":""} · ${g.length}회</b></div>`;
+      });
+      html += '</div>';
+    }
     $("#cmpBox").innerHTML = html;
 
     $("#recList").innerHTML = a.map((r, i) => {
-      const bits = [];
-      if(isNum(r.down)) bits.push(fmt(r.down) + "Mbps ↓");
-      if(isNum(r.up)) bits.push(fmt(r.up) + "Mbps ↑");
-      if(isNum(r.ping)) bits.push("핑 " + fmt(r.ping) + "ms");
-      if(isNum(r.jitter)) bits.push("지터 " + fmt(r.jitter) + "ms");
+      const head = [];
+      if(isNum(r.down)) head.push("↓" + fmt(r.down));
+      if(isNum(r.up)) head.push("↑" + fmt(r.up));
+      const sub = [timeStr(r.t)];
+      if(isNum(r.ping)) sub.push("핑 " + fmt(r.ping) + "ms");
+      if(isNum(r.jitter)) sub.push("지터 " + fmt(r.jitter) + "ms");
+      if(r.dns) sub.push((r.dns.short || r.dns.name) + " DNS");
       return `<div class="rec"><span class="${tagClass(r.label)}">${r.label}</span>
-        <div class="rmain"><b>${bits.join(" · ") || "측정 실패"}</b><span>${timeStr(r.t)}${r.dns ? " · DNS " + r.dns.short : ""}${r.edge ? " · " + r.edge : ""}</span></div>
+        <div class="rmain"><b>${head.length ? head.join(" ") + " Mbps" : "측정 실패"}</b><span>${sub.join(" · ")}</span></div>
         <button class="del" type="button" data-i="${i}" aria-label="삭제">✕</button></div>`;
     }).join("");
     $$("#recList .del").forEach(b => b.addEventListener("click", () => {
