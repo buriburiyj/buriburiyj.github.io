@@ -788,7 +788,7 @@
       $("#dnsHint").textContent = best.short + " " + fmt(best.ms) + "ms 1위";
       $("#dnsHint2").textContent = "1위 " + best.short + " " + fmt(best.ms) + "ms";
       $("#mDns").innerHTML = best.short + '<small> ' + fmt(best.ms) + 'ms</small>';
-      $("#dnsApply").innerHTML = "<b>" + best.name + "</b>가 가장 빨랐어요(" + fmt(best.ms) + "ms). 아이폰 <b>설정 › Wi-Fi › (i) › DNS 구성 › 수동</b>에서 " + best.ip + " 을 넣으면 됩니다.";
+      $("#dnsApply").innerHTML = "<b>" + best.name + "</b>가 가장 빨랐어요(" + fmt(best.ms) + "ms). 아이폰 <b>설정 › Wi-Fi › (i) › DNS 구성 › 수동</b>에서 " + best.ip + " 를 넣으면 됩니다.";
       $("#dnsRec").innerHTML = "· 1위 <b>" + best.name + "</b> — " + fmt(best.ms) + "ms (3회 중 최소값)<br>· 웹에서 직접 질의 가능한 DoH DNS 4종만 비교했어요. 국내 통신사 DNS는 브라우저 보안상 측정할 수 없습니다.";
     }
     const srvOk = state.servers.filter(s => s.ok);
