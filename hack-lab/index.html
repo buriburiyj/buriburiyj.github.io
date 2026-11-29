@@ -1386,7 +1386,7 @@
     if (e.target === $("#missionSheet")) $("#missionSheet").classList.remove("on");
   });
   $("#resetBtn").addEventListener("click", function(){
-    S.cookies = {}; S.back = []; S.reqs = [];
+    S.cookies = {}; S.back = []; S.reqs = []; S.visited = [];
     S.prog = { recon:false, file:false, cookie:false, rce:false, clear:false };
     S.hintOpen = {}; S.cur = null;
     save();
