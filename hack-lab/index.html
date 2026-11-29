@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>NOVA-CLOUD 해킹 랩 · 모의해킹 워게임</title>
+<meta name="description" content="아이폰·태블릿에서 바로 뚫어 보는 한국어 모의해킹 워게임. 가상 사내 서버 nova-cloud.internal을 정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션 순서로 공략한다." />
+<meta name="theme-color" content="#080b10" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+  :root{
+    --bg:#080b10; --bg2:#0c1118; --card:#111823; --card2:#16202d;
+    --line:#1f2b3a; --line2:#2b3b4f; --txt:#e9eff7; --dim:#94a6ba; --dim2:#6c8095;
+    --accent:#7cf5c8; --accent2:#6aa9ff; --warn:#ffc46b; --bad:#ff7d88; --flag:#ffd76e;
+    --srv-bg:#0b0f15; --srv-line:#26323f; --srv-accent:#57a6ff;
+    --r:14px; --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 420px at 78% -8%, #14304a 0%, transparent 62%),
+      radial-gradient(760px 380px at -12% 4%, #1a1f3a 0%, transparent 58%),
+      var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    overscroll-behavior-y:none;
+  }
+  code,pre,.mono{font-family:var(--mono)}
+  a{color:var(--accent2);text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  .app{max-width:760px;margin:0 auto;padding:0 12px}
+
+  /* ---------- header ---------- */
+  header.top{padding:calc(12px + env(safe-area-inset-top)) 0 8px}
+  .toprow{display:flex;align-items:center;gap:9px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:-.02em;font-size:16px}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);animation:pl 2.2s infinite}
+  @keyframes pl{0%{box-shadow:0 0 0 0 rgba(124,245,200,.55)}70%{box-shadow:0 0 0 9px rgba(124,245,200,0)}100%{box-shadow:0 0 0 0 rgba(124,245,200,0)}}
+  .brand small{font-weight:600;color:var(--dim2);font-size:11.5px;letter-spacing:.02em}
+  .spacer{flex:1}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--card);
+    color:var(--txt);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700}
+  .pill b{color:var(--accent);font-variant-numeric:tabular-nums}
+  .mission-btn{border:1px solid var(--line2);background:var(--card);color:var(--txt);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+  .mission-btn:active{transform:scale(.97)}
+  .goal{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0;font-size:12px;color:var(--dim)}
+  .goal b{color:var(--warn);font-weight:700}
+  .dots{display:flex;gap:5px;margin-left:auto}
+  .dots i{width:22px;height:5px;border-radius:3px;background:#233043;display:block;transition:.25s}
+  .dots i.on{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+
+  /* ---------- browser chrome ---------- */
+  .browser{margin-top:10px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#101722,#0b1016);
+    box-shadow:0 18px 46px -30px #000, inset 0 1px 0 rgba(255,255,255,.03);overflow:hidden}
+  .chrome{padding:9px 9px 0;background:#0d131b;border-bottom:1px solid var(--line)}
+  .navrow{display:flex;gap:6px;align-items:center}
+  .iconbtn{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--line);background:#141d28;
+    color:var(--dim);display:grid;place-items:center;font-size:14px;line-height:1}
+  .iconbtn:active{background:#1b2632;color:var(--txt)}
+  .addrform{flex:1;display:flex;gap:6px;min-width:0}
+  .addrwrap{flex:1;display:flex;align-items:center;gap:0;min-width:0;border:1px solid var(--line2);border-radius:10px;
+    background:#0a0f15;padding:0 8px;height:34px;overflow:hidden}
+  .origin{font-size:10px;color:#5b6f85;white-space:nowrap;font-family:var(--mono);padding-right:5px;flex:0 0 auto}
+  #addr{flex:1;min-width:0;border:0;background:transparent;color:var(--accent);font-family:var(--mono);
+    font-size:15px;padding:0 0 0 1px;outline:none;height:32px}
+  .gobtn{height:34px;flex:0 0 auto;border-radius:10px;border:0;background:linear-gradient(180deg,#2a3d55,#1d2c3f);
+    color:#cfe3ff;font-size:12.5px;font-weight:800;padding:0 12px}
+  .gobtn:active{transform:scale(.97)}
+  .statusrow{display:flex;align-items:center;gap:8px;padding:6px 2px 7px;font-size:10.5px;color:var(--dim2);
+    font-family:var(--mono);overflow:hidden;white-space:nowrap}
+  .badge{font-weight:800;padding:2px 7px;border-radius:6px;background:#1b2430;color:var(--dim);letter-spacing:.02em}
+  .badge.ok{background:rgba(124,245,200,.13);color:var(--accent)}
+  .badge.warn{background:rgba(255,196,107,.14);color:var(--warn)}
+  .badge.bad{background:rgba(255,125,136,.14);color:var(--bad)}
+  .statusrow .sep{opacity:.4}
+  .ck{color:var(--warn)}
+  #viewport{min-height:318px;max-height:min(62vh,560px);overflow:auto;-webkit-overflow-scrolling:touch;
+    background:var(--srv-bg);padding:0}
+  #viewport:focus{outline:none}
+  .labstrip{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#0a0e14;border-bottom:1px solid #182231;
+    font-size:10.5px;color:#5f748a;font-family:var(--mono)}
+  .qnav{display:none;gap:5px;padding:6px 10px;background:#090d13;border-bottom:1px solid #182231;overflow-x:auto;white-space:nowrap}
+  .qnav.on{display:flex}
+  .qnav button{flex:0 0 auto;border:1px solid #24313f;background:#101821;color:#9fb6cd;border-radius:999px;
+    font-family:var(--mono);font-size:10.5px;padding:4px 9px}
+  .qnav button:active{color:#dbe8f5;border-color:#37506b}
+
+  /* ---------- mock site (server pages) ---------- */
+  .srv{padding:16px 14px 20px;color:#dde7f3}
+  .srv-top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+  .srv-logo{font-weight:800;font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+  .srv-env{font-size:10px;font-weight:700;color:#8fb6e6;border:1px solid #2a3d52;background:#111a25;
+    padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.08em}
+  .srv-card{background:#0f1620;border:1px solid var(--srv-line);border-radius:14px;padding:16px 14px}
+  .srv-card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .srv-desc{margin:0 0 14px;font-size:12.5px;color:#8fa2b8}
+  .srv-form{display:flex;flex-direction:column;gap:10px}
+  .srv-form label{display:flex;flex-direction:column;gap:5px;font-size:11.5px;color:#8fa2b8;font-weight:700;letter-spacing:.02em}
+  .srv input[type=text],.srv input[type=password],.srv input:not([type]),.srv-page input{
+    width:100%;height:44px;border-radius:10px;border:1px solid #2c3a4b;background:#0a1017;color:#eaf2fb;
+    font-size:16px;padding:0 12px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+  .srv input:focus{border-color:#3f6ea8;box-shadow:0 0 0 3px rgba(87,166,255,.12)}
+  .srv button[type=submit],.srv-go{height:44px;border:0;border-radius:10px;background:linear-gradient(180deg,#3b82f6,#2563eb);
+    color:#fff;font-size:14.5px;font-weight:800;letter-spacing:-.01em;width:100%;font-family:inherit}
+  .srv button[type=submit]:active{filter:brightness(.92)}
+  .srv-links{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:12.5px}
+  .srv-links a{color:#7fb3ff;text-decoration:underline;text-underline-offset:2px}
+  .srv-foot{margin-top:16px;font-size:10.5px;color:#55677c;text-align:center}
+  .srv-alert{border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:12px}
+  .srv-alert.bad{background:rgba(255,125,136,.1);border:1px solid rgba(255,125,136,.35);color:#ffb0b7}
+  .srv-alert.warn{background:rgba(255,196,107,.09);border:1px solid rgba(255,196,107,.3);color:#ffd79a}
+  .srv-alert.ok{background:rgba(124,245,200,.09);border:1px solid rgba(124,245,200,.3);color:#a9f7dc}
+  .srv-alert.info{background:rgba(87,166,255,.08);border:1px solid rgba(87,166,255,.3);color:#a9cdff}
+  .srv h3{margin:0 0 8px;font-size:14px;letter-spacing:-.01em}
+  .srv-hint{font-size:11.5px;color:#7d90a6;margin-top:10px;line-height:1.55}
+  .srv-hint code{background:#131c27;border:1px solid #23303f;border-radius:5px;padding:1px 5px;font-size:11px;color:#bcd2ea}
+  .srv-pre{margin:0;background:.0;padding:12px;border-radius:10px;border:1px solid var(--srv-line);background:#080d13;
+    color:#c6d8ec;font-size:11.5px;line-height:1.6;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:12px;margin:0}
+  .kv dt{color:#7d90a6} .kv dd{margin:0;color:#dbe7f5;font-family:var(--mono);font-size:11.5px;word-break:break-all}
+  .srv-menu{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .srv-menu .it{display:flex;align-items:center;gap:8px;border:1px solid #232f3d;border-radius:10px;padding:9px 11px;
+    font-size:12.5px;background:#0d141d;color:#cfdcea}
+  .srv-menu .it.off{opacity:.45}
+  .srv-menu .it small{margin-left:auto;font-size:10px;color:#6d8098}
+  .tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:#16222f;
+    color:#8fb6e6;border:1px solid #2a3d52;letter-spacing:.03em}
+  .tag.role{background:rgba(255,196,107,.12);color:#ffce85;border-color:rgba(255,196,107,.35)}
+  .tag.flag{background:rgba(255,215,110,.12);color:var(--flag);border-color:rgba(255,215,110,.35)}
+  .term{background:#06090d;border:1px solid #1e2a37;border-radius:10px;padding:11px 12px;margin-top:12px;
+    font-family:var(--mono);font-size:11.5px;line-height:1.65;color:#9fe8c8;white-space:pre-wrap;word-break:break-word;overflow:auto}
+  .term .p{color:#5f7c98} .term .f{color:var(--flag);font-weight:800}
+  .labnote{margin-top:12px;border:1px dashed #2b4560;border-radius:10px;padding:10px 12px;background:#0a1220;
+    font-size:11.5px;color:#a7c4e6;line-height:1.6}
+  .labnote b{color:#cfe4ff}
+  .labnote .copy{margin-top:8px;display:inline-block;border:1px solid #2b4560;background:#101c2b;color:#bcd6f5;
+    border-radius:8px;padding:7px 11px;font-size:12px;font-weight:700}
+  .src-comment{color:#6f8496}
+  .nowrap{white-space:nowrap}
+
+  /* ---------- toolbox ---------- */
+  .tools{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,#0e1520,#0a0f16);overflow:hidden}
+  .tabs{display:flex;border-bottom:1px solid var(--line);background:#0c121a}
+  .tab{flex:1;border:0;background:transparent;color:var(--dim2);font-size:12px;font-weight:800;padding:11px 4px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+  .tab .ico{font-size:14px}
+  .tab.on{color:var(--txt)}
+  .tab.on::after{content:"";position:absolute;left:14%;right:14%;bottom:-1px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .panel{display:none;padding:12px}
+  .panel.on{display:block}
+  .phead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .phead h4{margin:0;font-size:13px;letter-spacing:-.01em}
+  .phead .sub{font-size:11px;color:var(--dim2)}
+  .phead .spacer{flex:1}
+  .mini{border:1px solid var(--line2);background:#141d28;color:var(--dim);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700}
+  .mini:active{color:var(--txt)}
+  .mini.acc{color:#0a1119;background:linear-gradient(180deg,#8ff8d3,#5fe0b4);border-color:transparent}
+  .code-box{margin:0;background:#070b11;border:1px solid var(--line);border-radius:10px;padding:11px;
+    font-family:var(--mono);font-size:11px;line-height:1.6;color:#b9cde2;white-space:pre-wrap;word-break:break-word;
+    max-height:230px;overflow:auto}
+  .code-box .hl{background:rgba(255,215,110,.16);color:#ffe6a3;border-radius:3px}
+  .cookie-row{display:flex;gap:6px;align-items:center;margin-bottom:7px}
+  .cookie-row .nm{font-family:var(--mono);font-size:11px;color:var(--warn);flex:0 0 auto;min-width:62px}
+  .cookie-row input{flex:1;min-width:0;height:34px;border-radius:8px;border:1px solid var(--line2);background:#070b11;
+    color:var(--accent);font-family:var(--mono);font-size:12px;padding:0 9px;outline:none}
+  .cookie-row .del{border:1px solid var(--line2);background:#141d28;color:var(--bad);border-radius:8px;width:32px;height:32px;font-size:14px}
+  .empty{font-size:12px;color:var(--dim2);padding:8px 2px}
+  textarea{width:100%;border-radius:10px;border:1px solid var(--line2);background:#070b11;color:#d6e5f5;
+    font-family:var(--mono);font-size:12px;line-height:1.55;padding:10px;outline:none;resize:vertical;min-height:64px}
+  textarea:focus{border-color:#3f6ea8}
+  .divider{display:flex;align-items:center;gap:8px;margin:12px 0 9px;font-size:11px;color:var(--dim2);font-weight:700;letter-spacing:.02em}
+  .divider::before,.divider::after{content:"";height:1px;background:var(--line);flex:1}
+  .btnrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .netrow{border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:6px;background:#0b1119;
+    font-family:var(--mono);font-size:11px;color:#9fb3c9;display:flex;gap:7px;align-items:center;cursor:pointer}
+  .netrow .m{font-weight:800;color:var(--accent2)}
+  .netrow .st{font-weight:800}
+  .netrow .st.ok{color:var(--accent)} .netrow .st.bad{color:var(--bad)} .netrow .st.warn{color:var(--warn)}
+  .netrow .pt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c3d5e8}
+  .netrow .tm{color:var(--dim2);flex:0 0 auto}
+  .netdetail{background:#070b11;border:1px solid var(--line);border-radius:9px;padding:9px;margin:-2px 0 8px;
+    font-family:var(--mono);font-size:10.5px;color:#9fb3c9;white-space:pre-wrap;word-break:break-all;line-height:1.6}
+  .hintstage{border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:8px;background:#0b1119}
+  .hintstage.cur{border-color:rgba(124,245,200,.4);background:linear-gradient(180deg,rgba(124,245,200,.07),rgba(124,245,200,.02))}
+  .hintstage.done{opacity:.62}
+  .hintstage .hh{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800}
+  .hintstage .hh .n{width:19px;height:19px;border-radius:50%;background:#1b2735;color:var(--dim);display:grid;place-items:center;font-size:10.5px}
+  .hintstage.done .hh .n{background:rgba(124,245,200,.18);color:var(--accent)}
+  .hintstage .hh .st{margin-left:auto;font-size:10.5px;color:var(--dim2);font-weight:700}
+  .hintitem{margin-top:8px;font-size:12px;color:#b7c9dc;line-height:1.6;border-left:2px solid #22303f;padding-left:9px}
+  .hintitem code{background:#131c27;border:1px solid #23303f;border-radius:5px;padding:1px 5px;font-size:11px;color:#cfe0f2}
+  .hintlock{font-size:11.5px;color:var(--dim2);margin-top:8px}
+
+  /* ---------- flag bar ---------- */
+  .flagbar{position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:rgba(9,13,19,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .flaginner{max-width:760px;margin:0 auto;display:flex;gap:7px;align-items:center}
+  .flaginner .lbl{font-size:11px;color:var(--flag);font-weight:800;flex:0 0 auto;letter-spacing:.02em}
+  #flagInput{flex:1;min-width:0;height:38px;border-radius:9px;border:1px solid var(--line2);background:#070b11;
+    color:#ffe9a8;font-family:var(--mono);font-size:14px;padding:0 10px;outline:none}
+  #flagInput:focus{border-color:rgba(255,215,110,.6);box-shadow:0 0 0 3px rgba(255,215,110,.1)}
+  #flagBtn{height:38px;border:0;border-radius:9px;background:linear-gradient(180deg,#ffe08a,#f4c445);color:#241a02;
+    font-weight:900;font-size:13px;padding:0 14px;flex:0 0 auto}
+
+  /* ---------- sheet & overlay ---------- */
+  .sheet{position:fixed;inset:0;z-index:60;display:none;background:rgba(3,6,10,.66);backdrop-filter:blur(3px)}
+  .sheet.on{display:block}
+  .sheetbox{position:absolute;left:50%;transform:translateX(-50%);right:auto;bottom:0;width:100%;max-width:760px;max-height:86vh;overflow:auto;
+    background:linear-gradient(180deg,#111926,#0a0f16);border-top:1px solid var(--line2);
+    border-radius:20px 20px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+  .sheetbox .grab{width:38px;height:4px;border-radius:3px;background:#2a3a4c;margin:0 auto 12px}
+  .sheetbox h3{margin:0 0 3px;font-size:16px}
+  .sheetbox .lead{margin:0 0 12px;font-size:12px;color:var(--dim2)}
+  .m-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #1a2431}
+  .m-item:last-of-type{border-bottom:0}
+  .m-item .bx{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.5px solid #2b3b4f;display:grid;place-items:center;
+    font-size:12px;color:transparent;margin-top:1px}
+  .m-item.done .bx{background:rgba(124,245,200,.16);border-color:rgba(124,245,200,.55);color:var(--accent)}
+  .m-item .tt{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+  .m-item.done .tt{color:var(--accent)}
+  .m-item .dd{font-size:11.5px;color:var(--dim2);margin-top:2px;line-height:1.5}
+  .sheetbtns{display:flex;gap:8px;margin-top:14px}
+  .sheetbtns button{flex:1;height:42px;border-radius:11px;border:1px solid var(--line2);background:#141d28;color:var(--txt);
+    font-weight:800;font-size:13px}
+  .sheetbtns button.primary{background:linear-gradient(180deg,#8ff8d3,#5fe0b4);color:#06110d;border-color:transparent}
+
+  .overlay{position:fixed;inset:0;z-index:80;display:none;overflow:auto;
+    background:radial-gradient(700px 400px at 50% 0%, rgba(124,245,200,.18), transparent 62%), #05080d}
+  .overlay.on{display:block}
+  .win{max-width:620px;margin:0 auto;padding:calc(34px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom));text-align:center}
+  .win .trophy{font-size:58px;line-height:1;filter:drop-shadow(0 8px 22px rgba(255,215,110,.35))}
+  .win h2{margin:12px 0 4px;font-size:25px;letter-spacing:-.03em;
+    background:linear-gradient(92deg,#ffe08a,#7cf5c8 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .win p{margin:0 0 14px;color:var(--dim);font-size:13px}
+  .flagbox{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;
+    background:#0b1119;border:1px solid rgba(255,215,110,.35);border-radius:12px;padding:12px;margin:0 0 14px}
+  .flagbox code{color:#ffe9a8;font-size:13.5px;font-weight:800;word-break:break-all}
+  .win table{width:100%;border-collapse:collapse;margin:6px 0 16px;font-size:11.5px;text-align:left}
+  .win th{color:var(--dim2);font-weight:700;padding:7px 6px;border-bottom:1px solid var(--line);font-size:10.5px;letter-spacing:.03em}
+  .win td{padding:8px 6px;border-bottom:1px solid #18212c;color:#c8d8e8;vertical-align:top}
+  .win td code{color:var(--accent2);font-size:11px;word-break:break-all}
+  .win td:first-child{color:var(--dim2);white-space:nowrap;width:52px}
+  .winbtns{display:flex;gap:8px}
+  .winbtns button,.winbtns a{flex:1;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13.5px;
+    border:1px solid var(--line2);background:#141d28;color:var(--txt)}
+  .winbtns a{background:linear-gradient(180deg,#8ff8d3,#5fe0b4);color:#06110d;border-color:transparent}
+
+  .foot{margin:16px 0 6px;text-align:center;font-size:10.5px;color:#4c5e72;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    background:#16222f;border:1px solid #2b3b4f;color:#dbe8f5;font-size:12px;font-weight:700;padding:9px 14px;
+    border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="toprow">
+      <div class="brand"><span class="dot"></span>NOVA-CLOUD <small>해킹 랩</small></div>
+      <div class="spacer"></div>
+      <div class="pill">🎯 <b id="progressPill">0/4</b></div>
+      <button class="mission-btn" id="missionBtn">미션 ☰</button>
+    </div>
+    <div class="goal">
+      <span>타겟 <b>nova-cloud.internal</b></span>
+      <span class="dots" id="stageDots"><i></i><i></i><i></i><i></i></span>
+    </div>
+  </header>
+
+  <section class="browser">
+    <div class="chrome">
+      <div class="navrow">
+        <button class="iconbtn" id="backBtn" aria-label="뒤로">←</button>
+        <button class="iconbtn" id="homeBtn" aria-label="처음으로">⌂</button>
+        <form class="addrform" id="addrForm" autocomplete="off">
+          <div class="addrwrap">
+            <span class="origin" title="nova-cloud.internal">🔒</span>
+            <input id="addr" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"
+                   aria-label="주소" value="/" />
+          </div>
+          <button class="gobtn" type="submit">이동</button>
+        </form>
+      </div>
+      <div class="statusrow">
+        <span class="badge" id="statusBadge">GET 200</span>
+        <span id="ctype">text/html</span>
+        <span class="sep">·</span>
+        <span id="timing">0ms</span>
+        <span class="sep">·</span>
+        <span class="ck" id="ckState">🍪 세션 없음</span>
+      </div>
+    </div>
+    <div class="labstrip">🧪 모의 서버 · https://nova-cloud.internal · 실제 요청 없음</div>
+    <div class="qnav" id="qnav"></div>
+    <div id="viewport" tabindex="-1"></div>
+  </section>
+
+  <section class="tools">
+    <div class="tabs" id="tabs">
+      <button class="tab" data-tab="source"><span class="ico">🔎</span>소스</button>
+      <button class="tab" data-tab="cookie"><span class="ico">🍪</span>쿠키</button>
+      <button class="tab" data-tab="net"><span class="ico">📡</span>로그</button>
+      <button class="tab on" data-tab="hint"><span class="ico">💡</span>힌트</button>
+    </div>
+
+    <div class="panel" id="panel-source">
+      <div class="phead">
+        <h4>페이지 소스</h4><span class="sub">마지막 응답</span><span class="spacer"></span>
+        <button class="mini" id="copySrc">복사</button>
+      </div>
+      <pre class="code-box" id="sourceBox">페이지를 열면 여기에 서버가 보낸 원본 HTML이 그대로 표시됩니다.</pre>
+    </div>
+
+    <div class="panel" id="panel-cookie">
+      <div class="phead"><h4>쿠키 편집기</h4><span class="sub">저장하면 다음 요청부터 적용</span></div>
+      <div id="cookieList"></div>
+      <div class="btnrow">
+        <button class="mini" id="addCookie">+ 쿠키 추가</button>
+        <button class="mini" id="refreshCookie">현재 쿠키 그대로 저장</button>
+      </div>
+      <div class="divider">Base64 ↔ JSON 변환기</div>
+      <textarea id="b64Area" placeholder="Base64 값을 붙여 넣고 '디코드' (예: eyJ1c2VyIjoiZ3Vlc3QiLCJyb2xlIjoidXNlciJ9)" spellcheck="false"></textarea>
+      <div class="btnrow">
+        <button class="mini" id="decodeBtn">↓ 디코드 (Base64 → JSON)</button>
+        <button class="mini acc" id="encodeBtn">↑ 인코드 후 session 쿠키 저장</button>
+      </div>
+      <textarea id="jsonArea" placeholder='JSON 값을 고쳐서 인코드하면 session 쿠키로 저장됩니다 (예: {"user":"guest","role":"admin"})' spellcheck="false"></textarea>
+    </div>
+
+    <div class="panel" id="panel-net">
+      <div class="phead"><h4>네트워크 로그</h4><span class="sub">요청·응답 헤더 확인</span><span class="spacer"></span>
+        <button class="mini" id="clearNet">지우기</button>
+      </div>
+      <div id="netLog"><div class="empty">아직 요청이 없습니다.</div></div>
+    </div>
+
+    <div class="panel on" id="panel-hint">
+      <div class="phead"><h4>단계별 힌트</h4><span class="sub">막히면 한 칸씩</span></div>
+      <div id="hintBox"></div>
+    </div>
+  </section>
+
+  <div class="foot">학습용 가상 서버입니다 · 모든 취약점은 의도적으로 심어 둔 것이며 실제 피해는 없습니다</div>
+</div>
+
+<div class="flagbar">
+  <div class="flaginner">
+    <span class="lbl">FLAG</span>
+    <input id="flagInput" type="text" placeholder="FLAG{...}" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="플래그" />
+    <button id="flagBtn">제출</button>
+  </div>
+</div>
+
+<div class="sheet" id="missionSheet">
+  <div class="sheetbox" id="sheetBox">
+    <div class="grab"></div>
+    <h3>미션 브리핑</h3>
+    <p class="lead">사내 클라우드 콘솔 <b>nova-cloud.internal</b>의 관리자 권한을 탈취하고 서버 안의 플래그를 확보하세요.</p>
+    <div id="missionList"></div>
+    <div class="sheetbtns">
+      <button id="resetBtn">처음부터 다시</button>
+      <button class="primary" id="closeSheet">계속 해킹하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="clearScreen">
+  <div class="win">
+    <div class="trophy">🏆</div>
+    <h2>서버 장악 완료</h2>
+    <p>정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션, 4단계를 혼자 힘으로 뚫었습니다.</p>
+    <div class="flagbox">
+      <code id="clearFlag">FLAG{c00k13_t0_p1p3_c0mm4nd_pwn3d}</code>
+      <button class="mini" id="copyFlag">복사</button>
+    </div>
+    <table>
+      <thead><tr><th>단계</th><th>기술</th><th>실제로 쓴 값</th></tr></thead>
+      <tbody>
+        <tr><td>1 정찰</td><td>robots.txt · 소스 주석</td><td><code>GET /robots.txt</code></td></tr>
+        <tr><td>2 파일</td><td>경로 탈출(Path Traversal) 우회</td><td><code>/api/view?doc=../../config.json</code></td></tr>
+        <tr><td>3 권한</td><td>세션 쿠키 변조(role=admin)</td><td><code>session=base64({"user":"guest","role":"admin"})</code></td></tr>
+        <tr><td>4 장악</td><td>명령어 인젝션 필터 우회</td><td><code>8.8.8.8| cat secret_flag.txt</code></td></tr>
+      </tbody>
+    </table>
+    <div class="winbtns">
+      <button id="againBtn">한 판 더</button>
+      <a href="https://buriburiyj.github.io/">개발 허브로</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   NOVA-CLOUD 해킹 랩 — 브라우저 안의 모의 서버
+   실제 네트워크 요청 없이 라우터가 응답을 만들어 냅니다.
+   ============================================================ */
+(function(){
+  "use strict";
+
+  /* ---------- 상수 ---------- */
+  var ORIGIN = "nova-cloud.internal";
+  var APP = "/srv/app";
+  var DOCROOT = "/srv/app/docs";
+  var FLAG = "FLAG{c00k13_t0_p1p3_c0mm4nd_pwn3d}";
+  var STORE_KEY = "nova-hacklab-v1";
+
+  /* ---------- 유틸 ---------- */
+  function $(s){ return document.querySelector(s); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  var enc = new TextEncoder();
+  function b64(str){
+    var bytes = enc.encode(str), bin = "";
+    for (var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function unb64(str){
+    try{
+      var bin = atob(String(str).replace(/\s+/g,""));
+      var bytes = new Uint8Array(bin.length);
+      for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }catch(e){ return null; }
+  }
+  function norm(p){
+    var parts = String(p).split("/"), out = [];
+    for (var i=0;i<parts.length;i++){
+      var s = parts[i];
+      if (!s || s === ".") continue;
+      if (s === "..") { out.pop(); continue; }
+      out.push(s);
+    }
+    return "/" + out.join("/");
+  }
+  function toast(msg){
+    var t = $("#toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("on"); }, 1500);
+  }
+  function copyText(text){
+    if (navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(text).then(function(){ toast("복사했어요"); },
+        function(){ fallbackCopy(text); });
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("복사했어요"); }catch(e){ toast("복사 실패 — 길게 눌러 선택하세요"); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- 상태 ---------- */
+  var S = {
+    cookies: {},          /* name -> value */
+    prog: { recon:false, file:false, cookie:false, rce:false, clear:false },
+    cur: null,            /* {url, method, res, ms} */
+    back: [],
+    reqs: [],
+    hintOpen: {},         /* stage -> 펼친 힌트 개수 */
+    visited: [],
+    started: false
+  };
+
+  function save(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        cookies: S.cookies, prog: S.prog, hintOpen: S.hintOpen, started: S.started
+      }));
+    }catch(e){}
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var j = JSON.parse(raw);
+      if (j && typeof j === "object"){
+        S.cookies = j.cookies || {};
+        S.prog = Object.assign({recon:false,file:false,cookie:false,rce:false,clear:false}, j.prog||{});
+        S.hintOpen = j.hintOpen || {};
+        S.started = !!j.started;
+      }
+    }catch(e){}
+  }
+
+  /* ---------- 가상 파일 시스템 ---------- */
+  var MANUAL = [
+    "NOVA-CLOUD 운영 매뉴얼  v1.4",
+    "================================",
+    "",
+    "[1] 사내 콘솔 : https://nova-cloud.internal/",
+    "[2] 문서 열람 : /api/view?doc=파일명",
+    "[3] 관리자 진단 도구 : /admin/ping  (관리자 세션 전용)",
+    "[4] 세션 유지 : 로그인 시 발급되는 session 쿠키",
+    "",
+    "※ 공개 문서입니다. docs/ 디렉터리 밖의 파일은 열람할 수 없습니다.",
+    "※ 보안 감사: 2026-11-20 이후 모든 요청에 필터가 적용됩니다."
+  ].join("\n");
+
+  var CONFIG = JSON.stringify({
+    service: "nova-cloud-internal",
+    version: "1.4.2",
+    debug: true,
+    session: {
+      type: "cookie",
+      name: "session",
+      encoding: "base64(json)",
+      signed: false,
+      note: "TODO: HMAC 서명 적용 — 현재는 평문 Base64라 값 변조가 가능함"
+    },
+    admin: {
+      dashboard: "/admin/ping",
+      required_role: "admin",
+      note: "세션 쿠키의 role 값만 확인한다 (권한 검증이 쿠키 신뢰)"
+    },
+    guest: { enabled: true, path: "/guest" },
+    files: { root: "/srv/app", flag: "secret_flag.txt" }
+  }, null, 2);
+
+  var APPPY = [
+    "from flask import Flask, request, make_response",
+    "import os, base64, json",
+    "",
+    "app = Flask(__name__)",
+    "DOCS = \"/srv/app/docs\"",
+    "",
+    "@app.route(\"/api/view\")",
+    "def view():",
+    "    doc = request.args.get(\"doc\", \"manual.txt\")",
+    "    doc = doc.replace(\"../\", \"\")        # 필터: 1회만 치환",
+    "    path = os.path.join(DOCS, doc)",
+    "    try:",
+    "        with open(path, encoding=\"utf-8\") as f:",
+    "            return f.read(), 200, {\"Content-Type\": \"text/plain\"}",
+    "    except FileNotFoundError:",
+    "        return \"404 Not Found: \" + path, 404",
+    "",
+    "@app.route(\"/admin/ping\", methods=[\"GET\", \"POST\"])",
+    "def admin_ping():",
+    "    raw = request.cookies.get(\"session\", \"\")",
+    "    sess = json.loads(base64.b64decode(raw)) if raw else {}",
+    "    if sess.get(\"role\") != \"admin\":",
+    "        return \"403 Forbidden\", 403",
+    "    if request.method == \"POST\":",
+    "        host = request.form.get(\"host\", \"\")",
+    "        if \";\" in host or \"&&\" in host:",
+    "            return \"400 Bad Request: forbidden char\", 400",
+    "        out = os.popen(\"ping -c 1 \" + host).read()",
+    "        return \"<pre>\" + out + \"</pre>\", 200",
+    "    return ADMIN_HTML, 200"
+  ].join("\n");
+
+  var FS = {};
+  FS[DOCROOT + "/manual.txt"] = { kind:"text", body: MANUAL };
+  FS[APP + "/config.json"] = { kind:"json", body: CONFIG };
+  FS[APP + "/app.py"] = { kind:"text", body: APPPY };
+  FS[APP + "/secret_flag.txt"] = { kind:"text", body: FLAG + "\n" };
+
+  var ROBOTS = [
+    "User-agent: *",
+    "Disallow: /admin/ping",
+    "Disallow: /api/view",
+    "Disallow: /guest",
+    "",
+    "# nova-cloud.internal · 내부 문서/관리 경로는 수집 금지"
+  ].join("\n");
+
+  /* ---------- 응답 뼈대 ---------- */
+  function res(status, body, type, headers){
+    return { status: status, body: body || "", type: type || "text/html", headers: headers || {} };
+  }
+  var REASON = {200:"OK",302:"Found",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",405:"Method Not Allowed",500:"Internal Server Error"};
+
+  /* ---------- 사이트 공통 셸 ---------- */
+  function srvShell(inner, opts){
+    opts = opts || {};
+    var path = opts.path || "/";
+    return '' +
+      '<div class="srv">' +
+        '<div class="srv-top">' +
+          '<div class="srv-logo">☁️ nova-cloud</div>' +
+          '<span class="srv-env">' + (opts.env || "internal") + '</span>' +
+          '<span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:#5f7389">' + esc(path) + '</span>' +
+        '</div>' + inner +
+        '<div class="srv-foot">© 2026 Nova Cloud Inc · v1.4.2 · internal use only</div>' +
+      '</div>';
+  }
+
+  /* ---------- 페이지: 로그인 ---------- */
+  function loginPage(msg){
+    var alert = "";
+    if (msg === "sqli"){
+      alert = '<div class="srv-alert bad">아이디 또는 비밀번호가 틀렸습니다.</div>';
+    } else if (msg === "empty"){
+      alert = '<div class="srv-alert warn">아이디와 비밀번호를 입력하세요.</div>';
+    } else if (msg === "fail"){
+      alert = '<div class="srv-alert bad">아이디 또는 비밀번호가 틀렸습니다.</div>';
+    }
+    var note = "";
+    if (msg === "sqli"){
+      note = labNote(
+        "서버 로그가 그대로 보입니다 (학습용)",
+        '<span class="p">[auth]</span> 401 Unauthorized · POST /login\n' +
+        '<span class="p">[query]</span> SELECT * FROM users WHERE id = ? AND pw = ?\n' +
+        '<span class="p">[note]</span> Prepared Statement 적용 — 입력값이 SQL 구문으로 해석되지 않았습니다.\n' +
+        '<span class="p">[waf]</span> SQL 메타문자 감지: 따옴표 · 주석 · OR · UNION',
+        "이 서버는 정면 로그인에 준비된 문(Prepared Statement)을 씁니다. SQL 인젝션으로는 열리지 않아요. 다른 문을 찾아야 합니다."
+      );
+    }
+    var html = '' +
+      '<div class="srv-card">' +
+        '<h2>사내 클라우드 콘솔</h2>' +
+        '<p class="srv-desc">임직원 계정으로 로그인하세요. 게스트는 열람 전용입니다.</p>' +
+        alert +
+        '<form class="srv-form" method="POST" action="/login" autocomplete="off">' +
+          '<label>ID<input type="text" name="id" placeholder="employee id" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+          '<label>PW<input type="password" name="pw" placeholder="password"></label>' +
+          '<button type="submit">로그인</button>' +
+        '</form>' +
+        '<div class="srv-links">' +
+          '<a href="/guest">게스트로 둘러보기</a>' +
+          '<a href="/api/view?doc=manual.txt">운영 매뉴얼</a>' +
+        '</div>' +
+      '</div>' +
+      note +
+      '<!-- TODO: /api/view?doc=manual.txt 상위 폴더 접근 막혔는지 재확인 -->';
+    return srvShell(html, {path:"/"});
+  }
+
+  /* ---------- 페이지: 문서 뷰어 ---------- */
+  function docPage(doc, extra){
+    var val = doc == null ? "manual.txt" : doc;
+    return srvShell(
+      '<div class="srv-card">' +
+        '<h3>📄 문서 뷰어</h3>' +
+        '<p class="srv-desc">서버의 <code style="color:#9fc0e4">docs/</code> 폴더에서 문서를 읽어 옵니다.</p>' +
+        '<form class="srv-form" method="GET" action="/api/view">' +
+          '<label>문서 파일명<input type="text" name="doc" value="' + esc(val) + '" placeholder="manual.txt" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+          '<button type="submit">열기</button>' +
+        '</form>' +
+        (extra || "") +
+        '<div class="srv-hint">공개 문서: <code>manual.txt</code> · 필터 적용 중 (상위 폴더 접근 차단)</div>' +
+      '</div>',
+      {path:"/api/view"}
+    );
+  }
+
+  function filePage(doc, filtered, target, file){
+    var body = file.body;
+    var note = "";
+    if (target === APP + "/config.json"){
+      note = labNote(
+        "docs 밖의 파일을 읽었습니다",
+        '<span class="p">[요청]</span> doc=' + esc(doc) + '\n' +
+        '<span class="p">[필터]</span> "' + esc(doc) + '" → "' + esc(filtered) + '"  (../ 1회 제거)\n' +
+        '<span class="p">[결합]</span> ' + esc(DOCROOT) + ' + ' + esc(filtered) + '\n' +
+        '<span class="p">[정규화]</span> ' + esc(target),
+        "필터가 ../를 한 번만 지우기 때문에, 두 번 쓰면 하나가 살아남아 상위 폴더로 올라갑니다. 이게 경로 탈출이에요."
+      );
+    }
+    return srvShell(
+      '<div class="srv-card">' +
+        '<h3>📄 ' + esc(target) + '</h3>' +
+        (target === APP + "/config.json" ? '<div class="srv-alert warn" style="margin-top:8px">경고: 내부 설정 파일입니다. 접근 권한이 확인되지 않았습니다.</div>' : "") +
+        '<pre class="srv-pre">' + esc(body) + '</pre>' +
+        note +
+        '<div class="srv-hint">경로 정규화 결과: <code>' + esc(target) + '</code></div>' +
+      '</div>',
+      {path:"/api/view"}
+    );
+  }
+
+  function notFoundFilePage(doc, filtered, target){
+    return srvShell(
+      '<div class="srv-card">' +
+        '<div class="srv-alert bad">404 Not Found — 파일을 찾을 수 없습니다.</div>' +
+        '<pre class="srv-pre">open("' + esc(target) + '") → No such file or directory</pre>' +
+        labNote(
+          "필터가 지나간 자리",
+          '<span class="p">[요청]</span> doc=' + esc(doc) + '\n' +
+          '<span class="p">[필터]</span> "' + esc(doc) + '" → "' + esc(filtered) + '"  (../ 1회 제거)\n' +
+          '<span class="p">[정규화]</span> ' + esc(target),
+          "요청한 경로가 필터를 지나며 어디로 바뀌었는지 보세요. ../ 하나가 지워져서 docs/ 안으로 되돌아왔습니다."
+        ) +
+        '<div class="srv-hint"><a href="/api/view?doc=manual.txt">공개 문서로 돌아가기</a></div>' +
+      '</div>',
+      {path:"/api/view"}
+    );
+  }
+
+  /* ---------- 페이지: 게스트 ---------- */
+  function guestPage(cookieVal){
+    var html = '' +
+      '<div class="srv-alert ok">게스트로 로그인되었습니다.</div>' +
+      '<div class="srv-card">' +
+        '<h3>일반 사용자 대시보드</h3>' +
+        '<dl class="kv">' +
+          '<dt>계정</dt><dd>guest</dd>' +
+          '<dt>권한</dt><dd><span class="tag role">role = user</span></dd>' +
+          '<dt>세션</dt><dd style="word-break:break-all">session=' + esc(cookieVal) + '</dd>' +
+        '</dl>' +
+        '<div class="srv-menu">' +
+          '<div class="it">👤 내 프로필 <small>열람 가능</small></div>' +
+          '<div class="it">📄 문서 뷰어 <small>/api/view</small></div>' +
+          '<div class="it off">🖥️ 관리자 콘솔 <small>권한 없음 · /admin/ping</small></div>' +
+        '</div>' +
+        labNote(
+          "Set-Cookie 를 확인하세요",
+          '<span class="p">[응답 헤더]</span> Set-Cookie: session=' + esc(cookieVal) + '; Path=/\n' +
+          '<span class="p">[쿠키 값]</span> ' + esc(cookieVal) + '\n' +
+          '<span class="p">[디코드]</span> Base64 → {"user":"guest","role":"user"}',
+          "세션은 서명되지 않은 Base64(JSON)입니다. 🍪 쿠키 탭에서 디코드해 값의 구조를 확인해 보세요."
+        ) +
+      '</div>';
+    return srvShell(html, {path:"/guest"});
+  }
+
+  /* ---------- 페이지: 403 ---------- */
+  function forbiddenPage(sess){
+    var who = !sess ? "세션 쿠키 없음" : (!sess.json ? "해석 불가" : ("user=" + (sess.json.user||"?") + " · role=" + (sess.json.role||"?")));
+    return srvShell(
+      '<div class="srv-card">' +
+        '<div class="srv-alert bad">403 Forbidden</div>' +
+        '<p class="srv-desc">관리자(role=admin) 세션 쿠키가 필요합니다.</p>' +
+        '<dl class="kv"><dt>현재 세션</dt><dd>' + esc(who) + '</dd></dl>' +
+        labNote(
+          "권한 검사는 쿠키만 봅니다",
+          '<span class="p">[guard]</span> if sess.get("role") != "admin": return 403\n' +
+          '<span class="p">[hint]</span> 세션은 Base64(JSON). 서명 검증이 없습니다.',
+          "게스트로 들어가 세션 구조를 먼저 확인해 보세요."
+        ) +
+        '<div class="srv-hint"><a href="/guest">게스트 로그인</a> · <a href="/">콘솔 홈</a></div>' +
+      '</div>',
+      {path:"/admin/ping"}
+    );
+  }
+
+  /* ---------- 페이지: 관리자 ping ---------- */
+  function adminPage(input, state, out){
+    var body = "";
+    if (state === "blocked"){
+      body = '<div class="srv-alert bad">400 Bad Request — 금지된 기호(\';\' 또는 \'&&\')가 포함되어 차단되었습니다.</div>';
+    } else if (state === "error"){
+      body = '<div class="srv-alert warn">호스트를 입력하세요.</div>';
+    } else if (state === "out"){
+      var hasFlag = out.indexOf("FLAG{") !== -1;
+      body = '<div class="term">' + renderTerm(out) + '</div>' +
+        labNote(
+          hasFlag ? "플래그를 읽었습니다" : "셸이 그대로 실행되었습니다",
+          '<span class="p">[실행]</span> ping -c 1 ' + esc(input) + '\n' +
+          '<span class="p">[원인]</span> os.popen("ping -c 1 " + host) — 입력값이 셸 문자열에 그대로 붙음',
+          hasFlag
+            ? "이 값을 아래 FLAG 칸에 넣고 제출하면 미션 클리어입니다."
+            : "ls 로 파일 목록을 보고, cat 으로 내용을 읽어 보세요."
+        ) +
+        (hasFlag ? '<button class="mini acc" data-copy="' + FLAG + '">플래그 복사</button>' : "");
+    }
+    var html = '' +
+      '<div class="srv-alert ok" style="display:flex;gap:8px;align-items:center">관리자 세션 확인됨 <span class="tag role" style="margin-left:auto">role = admin</span></div>' +
+      '<div class="srv-card">' +
+        '<h3>🖥️ 관리자 · 네트워크 진단</h3>' +
+        '<p class="srv-desc">호스트에 ICMP 패킷을 1회 보내 연결을 확인합니다.</p>' +
+        '<form class="srv-form" method="POST" action="/admin/ping">' +
+          '<label>호스트 IP<input type="text" name="host" value="' + esc(input||"") + '" placeholder="8.8.8.8" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+          '<button type="submit">핑 테스트 실행</button>' +
+        '</form>' +
+        body +
+        '<div class="srv-hint">실행 명령: <code>ping -c 1 [입력값]</code> · 금지 기호: <code>;</code> <code>&amp;&amp;</code></div>' +
+      '</div>';
+    return srvShell(html, {path:"/admin/ping", env:"admin"});
+  }
+
+  function renderTerm(out){
+    return esc(out)
+      .replace(/FLAG\{[^}]*\}/g, '<span class="f">$&</span>')
+      .replace(/^\$ /gm, '<span class="p">$ </span>');
+  }
+
+  /* ---------- lab note ---------- */
+  function labNote(title, body, teach){
+    return '<div class="labnote"><b>🧪 ' + title + '</b><div style="margin-top:6px;white-space:pre-wrap;font-family:var(--mono);font-size:10.5px;line-height:1.7;color:#9fbbdc">' +
+      body.replace(/\n/g, "\n") + '</div>' +
+      (teach ? '<div style="margin-top:8px;color:#c6d9ee;font-family:inherit;font-size:11.5px">' + teach + '</div>' : '') +
+      '</div>';
+  }
+
+  /* ---------- 셸 시뮬레이션 ---------- */
+  function pingResult(host){
+    var h = (host || "").trim() || "8.8.8.8";
+    var ms = (Math.random()*14 + 6).toFixed(1);
+    return [
+      "PING " + h + " (" + h + ") 56(84) bytes of data.",
+      "64 bytes from " + h + ": icmp_seq=1 ttl=117 time=" + ms + " ms",
+      "",
+      "--- " + h + " ping statistics ---",
+      "1 packets transmitted, 1 received, 0% packet loss, time 0ms",
+      "rtt min/avg/max/mdev = " + ms + "/" + ms + "/" + ms + "/0.000 ms"
+    ].join("\n");
+  }
+
+  function listing(){
+    return [
+      "total 32",
+      "drwxr-xr-x 1 root root  4096 Nov 29 12:00 .",
+      "drwxr-xr-x 1 root root  4096 Nov 29 11:50 ..",
+      "drwxr-xr-x 2 root root  4096 Nov 29 11:40 docs",
+      "-rw-r--r-- 1 root root  1284 Nov 29 11:52 app.py",
+      "-rw-r--r-- 1 root root   612 Nov 29 11:52 config.json",
+      "-rw-r--r-- 1 root root    38 Nov 29 11:52 secret_flag.txt"
+    ].join("\n");
+  }
+
+  function runCommand(cmd){
+    var c = String(cmd).trim();
+    if (!c) return "";
+    var parts = c.split(/\s+/);
+    var name = parts[0];
+    if (name === "ls" || name === "dir") return listing();
+    if (name === "cat" || name === "type"){
+      var f = parts[1] || "";
+      var t = f.replace(/^\.\//,"");
+      if (t === "secret_flag.txt") return FLAG;
+      if (t === "app.py") return APPPY;
+      if (t === "config.json") return CONFIG;
+      if (t === "docs/manual.txt" || t === "manual.txt") return MANUAL;
+      return "cat: " + (f || "") + ": No such file or directory";
+    }
+    if (name === "whoami") return "root";
+    if (name === "id") return "uid=0(root) gid=0(root) groups=0(root)";
+    if (name === "pwd") return "/srv/app";
+    if (name === "hostname") return "nova-cloud-internal";
+    if (name === "uname") return "Linux nova-cloud 6.1.0-13-cloud #1 SMP x86_64 GNU/Linux";
+    if (name === "env") return "FLASK_ENV=production\nAPP_HOME=/srv/app\nSESSION_SIGNED=false";
+    if (name === "ps") return "  PID TTY          TIME CMD\n    1 ?        00:00:03 python3 app.py";
+    if (name === "find") return ".\n./app.py\n./config.json\n./secret_flag.txt\n./docs\n./docs/manual.txt";
+    return "sh: 1: " + name + ": not found";
+  }
+
+  function shellSim(host){
+    var pingHost = host, extra = null;
+    var pi = host.indexOf("|");
+    if (pi !== -1){ pingHost = host.slice(0, pi).trim(); extra = host.slice(pi + 1).trim(); }
+    if (extra === null){
+      var d = host.match(/\$\(([^)]*)\)/);
+      if (d){ pingHost = host.replace(d[0], "").trim(); extra = d[1].trim(); }
+    }
+    if (extra === null){
+      var bt = host.match(/`([^`]*)`/);
+      if (bt){ pingHost = host.replace(bt[0], "").trim(); extra = bt[1].trim(); }
+    }
+    var out = "$ ping -c 1 " + (pingHost || host) + "\n";
+    out += pingResult(pingHost || host) + "\n";
+    if (extra){
+      out += "\n$ " + extra + "\n" + runCommand(extra) + "\n";
+    }
+    out += "\nnode@nova-cloud:/srv/app$ ";
+    return out;
+  }
+
+  /* ---------- 세션 ---------- */
+  function session(){
+    var raw = S.cookies["session"];
+    if (!raw) return null;
+    var dec = unb64(raw);
+    if (dec === null) return { raw: raw, json: null };
+    try{ return { raw: raw, json: JSON.parse(dec) }; }
+    catch(e){ return { raw: raw, json: null }; }
+  }
+
+  /* ---------- 라우터 ---------- */
+  function splitUrl(u){
+    var i = String(u).indexOf("?");
+    var p = i === -1 ? String(u) : String(u).slice(0, i);
+    var q = i === -1 ? "" : String(u).slice(i + 1);
+    if (p.charAt(0) !== "/") p = "/" + p;
+    var query = {};
+    try{
+      new URLSearchParams(q).forEach(function(v, k){ query[k] = v; });
+    }catch(e){}
+    return { path: p, query: query };
+  }
+
+  function GET(path, q){
+    switch (path){
+      case "/":
+      case "/login":
+        return res(200, loginPage(""));
+      case "/robots.txt":
+        S.prog.recon = true;
+        return res(200, ROBOTS, "text/plain", {"Content-Type":"text/plain; charset=utf-8"});
+      case "/guest": {
+        var v = b64(JSON.stringify({ user: "guest", role: "user" }));
+        S.cookies["session"] = v;
+        return res(200, guestPage(v), "text/html", {"Set-Cookie": "session=" + v + "; Path=/; HttpOnly"});
+      }
+      case "/api/view":
+        return apiView(q.doc);
+      case "/admin/ping":
+        return adminPingGet(q);
+      case "/logout":
+        delete S.cookies["session"];
+        return res(302, "", "text/html", { Location: "/" });
+      default:
+        return notFound(path);
+    }
+  }
+
+  function POST(path, q, body){
+    body = body || {};
+    switch (path){
+      case "/login":
+        return loginPost(body.id, body.pw);
+      case "/admin/ping":
+        return adminPingPost(body.host);
+      case "/api/view":
+        return apiView(body.doc);
+      default:
+        return notFound(path);
+    }
+  }
+
+  function loginPost(id, pw){
+    id = id == null ? "" : String(id);
+    pw = pw == null ? "" : String(pw);
+    if (!id.trim() || !pw.trim()) return res(400, loginPage("empty"));
+    var sqlish = /['"`#]|--|\/\*|\bOR\b|\bUNION\b|1\s*=\s*1/i.test(id + " " + pw);
+    if (sqlish) return res(401, loginPage("sqli"));
+    return res(401, loginPage("fail"));
+  }
+
+  function apiView(doc){
+    if (doc === undefined || doc === ""){
+      return res(200, docPage(null, ""));
+    }
+    var filtered = String(doc).replace("../", "");
+    var target = norm(DOCROOT + "/" + filtered);
+    var outside = !(target === APP || target.indexOf(APP + "/") === 0);
+    if (outside){
+      return res(403, srvShell(
+        '<div class="srv-card"><div class="srv-alert bad">403 Forbidden — 접근이 차단되었습니다.</div>' +
+        '<pre class="srv-pre">open("' + esc(target) + '") → Permission denied (outside of /srv/app)</pre>' +
+        '<div class="srv-hint">서버는 /srv/app 밖의 파일을 열 수 없습니다.</div></div>',
+        {path:"/api/view"}
+      ));
+    }
+    var file = FS[target];
+    if (!file) return res(404, notFoundFilePage(doc, filtered, target));
+    if (target === APP + "/config.json") S.prog.file = true;
+    return res(200, filePage(doc, filtered, target, file));
+  }
+
+  function adminPingGet(q){
+    var s = session();
+    if (!s || !s.json || s.json.role !== "admin"){
+      return res(403, forbiddenPage(s));
+    }
+    S.prog.cookie = true;
+    return res(200, adminPage("", null, null));
+  }
+
+  function adminPingPost(host){
+    var s = session();
+    if (!s || !s.json || s.json.role !== "admin"){
+      return res(403, forbiddenPage(s));
+    }
+    S.prog.cookie = true;
+    host = host == null ? "" : String(host);
+    if (!host.trim()) return res(400, adminPage("", "error", null));
+    if (host.indexOf(";") !== -1 || host.indexOf("&&") !== -1){
+      return res(400, adminPage(host, "blocked", null));
+    }
+    var out = shellSim(host);
+    if (out.indexOf("FLAG{") !== -1) S.prog.rce = true;
+    return res(200, adminPage(host, "out", out));
+  }
+
+  function notFound(path){
+    return res(404, srvShell(
+      '<div class="srv-card"><div class="srv-alert bad">404 Not Found</div>' +
+      '<pre class="srv-pre">' + esc(path) + '</pre>' +
+      '<div class="srv-hint"><a href="/">콘솔 홈</a> · <a href="/robots.txt">/robots.txt</a></div></div>',
+      {path:path}
+    ));
+  }
+
+  /* ---------- 디스패치 & 렌더 ---------- */
+  function normalizeInput(v){
+    v = String(v == null ? "" : v).trim();
+    v = v.replace(/^https?:\/\//i, "").replace(/^nova-cloud\.internal/i, "");
+    if (v === "") v = "/";
+    if (v.charAt(0) !== "/") v = "/" + v;
+    return v;
+  }
+
+  function navigate(url, opts){
+    opts = opts || {};
+    var method = opts.method || "GET";
+    url = normalizeInput(url);
+
+    var t0 = performance.now();
+    var out, err = null;
+    try{
+      var sp = splitUrl(url);
+      out = (method === "GET") ? GET(sp.path, sp.query) : POST(sp.path, sp.query, opts.body || {});
+      if (out.status >= 300 && out.status < 400 && out.headers.Location){
+        var loc = out.headers.Location;
+        var sp2 = splitUrl(loc);
+        var out2 = GET(sp2.path, sp2.query);
+        log(method, url, out, performance.now() - t0);
+        S.back.push(url);
+        url = loc; out = out2;
+        render(url, method, out);
+        S.cur = { url: url, method: method, res: out, body: opts.body || null };
+        save(); updateUI();
+        return;
+      }
+    }catch(e){
+      err = e;
+      out = res(500, '<div class="srv" style="padding:18px"><h3>500 Internal Server Error</h3><pre class="srv-pre">' + esc(e && e.message) + '</pre></div>', "text/html");
+    }
+    var ms = Math.max(1, Math.round(performance.now() - t0));
+
+    if (S.cur) S.back.push(S.cur.url);
+    if (S.back.length > 40) S.back.shift();
+
+    S.cur = { url: url, method: method, res: out, ms: ms, body: opts.body || null };
+    if (S.visited[S.visited.length - 1] !== url){
+      S.visited.push(url);
+      if (S.visited.length > 30) S.visited.shift();
+    }
+    log(method, url, out, ms, opts.body || null);
+    render(url, method, out);
+    save();
+    updateUI();
+    if (S.prog.rce && S.prog.cookie && !S.prog.clear) { /* clear는 플래그 제출에서 */ }
+    maybeShowClear();
+  }
+
+  function log(method, url, out, ms, body){
+    var reqHeaders = { Host: ORIGIN };
+    if (Object.keys(S.cookies).length) reqHeaders["Cookie"] = cookieHeader();
+    if (body) reqHeaders["Content-Type"] = "application/x-www-form-urlencoded";
+    S.reqs.unshift({
+      method: method, url: url, status: out.status, ms: Math.round(ms),
+      type: out.type, reqHeaders: reqHeaders,
+      resHeaders: out.headers, body: body,
+      preview: String(out.body).slice(0, 420)
+    });
+    if (S.reqs.length > 40) S.reqs.pop();
+  }
+
+  function cookieHeader(){
+    return Object.keys(S.cookies).map(function(k){
+      return k + "=" + S.cookies[k];
+    }).join("; ");
+  }
+
+  function render(url, method, out){
+    var vp = $("#viewport");
+    var html = out.body;
+    if (out.type === "text/plain" || out.type === "json"){
+      html = '<div class="srv"><div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">' +
+        '<span class="tag">' + esc(out.type) + '</span>' +
+        '<span style="font-family:var(--mono);font-size:11px;color:#7d90a6">' + esc(url) + '</span></div>' +
+        '<pre class="srv-pre">' + esc(out.body) + '</pre></div>';
+    }
+    vp.innerHTML = html;
+    vp.scrollTop = 0;
+    var term = vp.querySelector(".term");
+    if (term) vp.scrollTop = Math.max(0, term.offsetTop - 8);
+
+    $("#addr").value = url;
+    setStatus(method, out);
+    renderSource(out);
+    renderCookies();
+    renderNet();
+    renderQnav();
+    updateUI();
+  }
+
+  function setStatus(method, out){
+    var badge = $("#statusBadge");
+    badge.textContent = method + " " + out.status;
+    badge.className = "badge " + (out.status < 300 ? "ok" : out.status < 400 ? "warn" : "bad");
+    $("#ctype").textContent = out.type === "text/html" ? (out.headers["Content-Type"] || "text/html") : (out.type === "text/plain" ? "text/plain" : "application/json");
+    $("#timing").textContent = (S.cur && S.cur.ms ? S.cur.ms : 0) + "ms";
+    var s = session();
+    var ck = $("#ckState");
+    if (!s) { ck.textContent = "🍪 세션 없음"; ck.style.color = ""; }
+    else if (!s.json) { ck.textContent = "🍪 session (해석 불가)"; ck.style.color = "var(--bad)"; }
+    else { ck.textContent = "🍪 role=" + (s.json.role || "?") + " · " + (s.json.user || "?"); ck.style.color = s.json.role === "admin" ? "var(--accent)" : "var(--warn)"; }
+  }
+
+  function renderSource(out){
+    var box = $("#sourceBox");
+    if (out.type === "text/plain" || out.type === "json"){
+      box.textContent = out.body;
+    } else {
+      box.innerHTML = esc(out.body).replace(/&lt;!--[\s\S]*?--&gt;/g, '<span class="hl">$&</span>');
+    }
+  }
+
+  /* ---------- 빠른 이동 ---------- */
+  function renderQnav(){
+    var box = $("#qnav");
+    var list = S.visited.slice(-6).reverse();
+    if (list.length < 2){ box.classList.remove("on"); box.innerHTML = ""; return; }
+    box.classList.add("on");
+    box.innerHTML = list.map(function(u){
+      return '<button data-go="' + esc(u) + '">' + esc(u.length > 26 ? u.slice(0,25) + "…" : u) + '</button>';
+    }).join("");
+  }
+  $("#qnav").addEventListener("click", function(e){
+    var b = e.target.closest("[data-go]");
+    if (!b) return;
+    navigate(b.getAttribute("data-go"));
+  });
+
+  /* ---------- 쿠키 편집기 ---------- */
+  function renderCookies(){
+    var box = $("#cookieList");
+    var names = Object.keys(S.cookies);
+    if (!names.length){
+      box.innerHTML = '<div class="empty">쿠키가 없습니다. /guest 로 들어가면 session 쿠키가 발급됩니다.</div>';
+      return;
+    }
+    box.innerHTML = names.map(function(n){
+      return '<div class="cookie-row" data-name="' + esc(n) + '">' +
+        '<span class="nm">' + esc(n) + '</span>' +
+        '<input type="text" value="' + esc(S.cookies[n]) + '" data-cookie="' + esc(n) + '" autocapitalize="off" autocorrect="off" spellcheck="false">' +
+        '<button class="del" data-del="' + esc(n) + '" aria-label="삭제">×</button>' +
+        '</div>';
+    }).join("");
+    var s = session();
+    if (s && s.json && $("#b64Area") && !$("#b64Area").dataset.touched){
+      $("#b64Area").value = s.raw;
+      $("#jsonArea").value = JSON.stringify(s.json, null, 2);
+    }
+  }
+
+  $("#cookieList").addEventListener("input", function(e){
+    var inp = e.target.closest("input[data-cookie]");
+    if (!inp) return;
+    S.cookies[inp.getAttribute("data-cookie")] = inp.value;
+    save(); updateUI(); setStatusRefresh();
+  });
+  $("#cookieList").addEventListener("click", function(e){
+    var d = e.target.closest("[data-del]");
+    if (!d) return;
+    delete S.cookies[d.getAttribute("data-del")];
+    save(); renderCookies(); updateUI(); setStatusRefresh();
+  });
+  function setStatusRefresh(){
+    if (S.cur) setStatus(S.cur.method, S.cur.res);
+  }
+
+  $("#addCookie").addEventListener("click", function(){
+    var n = prompt("쿠키 이름", "session");
+    if (!n) return;
+    S.cookies[n] = S.cookies[n] || "";
+    save(); renderCookies();
+  });
+  $("#refreshCookie").addEventListener("click", function(){
+    save(); renderCookies(); toast("쿠키를 저장했어요");
+  });
+
+  $("#decodeBtn").addEventListener("click", function(){
+    var v = $("#b64Area").value.trim();
+    var dec = unb64(v);
+    if (dec === null){ toast("Base64가 아니에요"); return; }
+    try{
+      var j = JSON.parse(dec);
+      $("#jsonArea").value = JSON.stringify(j, null, 2);
+      toast("디코드 완료");
+    }catch(e){
+      $("#jsonArea").value = dec;
+      toast("JSON이 아니라 텍스트로 표시했어요");
+    }
+  });
+  $("#encodeBtn").addEventListener("click", function(){
+    var raw = $("#jsonArea").value.trim();
+    if (!raw){ toast("JSON 값을 입력하세요"); return; }
+    var out;
+    try{
+      out = b64(JSON.stringify(JSON.parse(raw)));
+    }catch(e){
+      out = b64(raw);
+    }
+    S.cookies["session"] = out;
+    $("#b64Area").value = out;
+    save(); renderCookies(); setStatusRefresh();
+    toast("session 쿠키로 저장했어요");
+  });
+
+  /* ---------- 네트워크 로그 ---------- */
+  function renderNet(){
+    var box = $("#netLog");
+    if (!S.reqs.length){ box.innerHTML = '<div class="empty">아직 요청이 없습니다.</div>'; return; }
+    box.innerHTML = S.reqs.map(function(r, i){
+      var cls = r.status < 300 ? "ok" : r.status < 400 ? "warn" : "bad";
+      return '<div class="netrow" data-i="' + i + '">' +
+        '<span class="m">' + esc(r.method) + '</span>' +
+        '<span class="pt">' + esc(r.url) + '</span>' +
+        '<span class="st ' + cls + '">' + r.status + '</span>' +
+        '<span class="tm">' + r.ms + 'ms</span>' +
+      '</div>';
+    }).join("");
+  }
+  $("#netLog").addEventListener("click", function(e){
+    var row = e.target.closest(".netrow");
+    if (!row) return;
+    var i = +row.getAttribute("data-i");
+    var r = S.reqs[i];
+    if (!r) return;
+    var next = row.nextElementSibling;
+    if (next && next.classList.contains("netdetail")){ next.remove(); return; }
+    var lines = [];
+    lines.push(r.method + " " + r.url + " → " + r.status);
+    lines.push("── 요청 헤더 ──");
+    Object.keys(r.reqHeaders).forEach(function(k){ lines.push(k + ": " + r.reqHeaders[k]); });
+    if (r.body) lines.push("body: " + JSON.stringify(r.body));
+    lines.push("── 응답 헤더 ──");
+    lines.push("Content-Type: " + (r.type === "text/html" ? "text/html; charset=utf-8" : r.type === "text/plain" ? "text/plain; charset=utf-8" : "application/json"));
+    Object.keys(r.resHeaders).forEach(function(k){ lines.push(k + ": " + r.resHeaders[k]); });
+    lines.push("── 본문(앞부분) ──");
+    lines.push(r.preview);
+    var div = document.createElement("div");
+    div.className = "netdetail";
+    div.textContent = lines.join("\n");
+    row.after(div);
+  });
+  $("#clearNet").addEventListener("click", function(){ S.reqs = []; renderNet(); });
+
+  /* ---------- 소스 복사 ---------- */
+  $("#copySrc").addEventListener("click", function(){ copyText($("#sourceBox").textContent); });
+
+  /* ---------- 탭 ---------- */
+  $("#tabs").addEventListener("click", function(e){
+    var b = e.target.closest(".tab");
+    if (!b) return;
+    var name = b.getAttribute("data-tab");
+    document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t === b); });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id === "panel-" + name); });
+    if (name === "source" && !S.prog.recon && S.cur){
+      if (S.cur.res.type === "text/html" || String(S.cur.res.body).indexOf("<!--") !== -1){
+        S.prog.recon = true; save(); updateUI(); renderHints();
+      }
+    }
+  });
+
+  /* ---------- 미션 / 진행 ---------- */
+  var MISSIONS = [
+    { key:"recon",  t:"1. 정찰 — 숨은 문 찾기", d:"robots.txt 나 페이지 소스 주석에서 개발자가 감춘 경로를 찾으세요." },
+    { key:"file",   t:"2. 경로 탈출 — docs 밖으로", d:"/api/view 의 필터를 우회해 내부 설정 파일(config.json)을 읽으세요." },
+    { key:"cookie", t:"3. 쿠키 변조 — 관리자 되기", d:"게스트 세션을 role=admin 으로 바꿔 /admin/ping 을 통과하세요." },
+    { key:"rce",    t:"4. 명령어 인젝션 — 서버 장악", d:"차단 기호를 우회해 secret_flag.txt 내용을 읽어 내세요." }
+  ];
+
+  function doneCount(){
+    var n = 0;
+    MISSIONS.forEach(function(m){ if (S.prog[m.key]) n++; });
+    return n;
+  }
+  function updateUI(){
+    var n = doneCount();
+    $("#progressPill").textContent = n + "/4";
+    var dots = $("#stageDots").children;
+    for (var i=0;i<dots.length;i++) dots[i].classList.toggle("on", i < n);
+    renderMissions();
+    renderHints();
+    setStatusRefresh();
+  }
+
+  function renderMissions(){
+    var box = $("#missionList");
+    box.innerHTML = MISSIONS.map(function(m){
+      var d = S.prog[m.key];
+      return '<div class="m-item ' + (d ? "done" : "") + '">' +
+        '<div class="bx">✓</div>' +
+        '<div><div class="tt">' + esc(m.t) + '</div><div class="dd">' + esc(m.d) + '</div></div>' +
+        '</div>';
+    }).join("") +
+    '<div class="m-item ' + (S.prog.clear ? "done" : "") + '">' +
+      '<div class="bx">✓</div><div><div class="tt">🏁 플래그 제출</div>' +
+      '<div class="dd">찾은 FLAG 를 아래 칸에 넣고 제출하면 클리어.</div></div></div>';
+  }
+
+  /* ---------- 힌트 ---------- */
+  var HINTS = {
+    recon: {
+      t:"1. 정찰", n:3,
+      items:[
+        '정면 로그인은 Prepared Statement로 막혀 있어요. 해커는 정문을 두드리기 전에 <b>지도</b>를 먼저 봅니다.',
+        '사이트가 검색 로봇에게만 알려 주는 파일이 있어요. 주소창에 <code>/robots.txt</code> 를 입력해 보세요.',
+        '메인 페이지에서 <b>소스</b> 탭을 열면 개발자가 지우지 않은 <code>&lt;!-- TODO ... --&gt;</code> 주석이 보입니다.'
+      ]
+    },
+    file: {
+      t:"2. 경로 탈출", n:3,
+      items:[
+        '<code>/api/view</code> 는 파일명을 받아 <code>docs/</code> 안에서 그대로 열어 주는 기능이에요.',
+        '<code>/api/view?doc=manual.txt</code> 로 열어 보고, 응답 아래 <b>정규화 결과</b>를 확인하세요. 필터가 무엇을 지우는지 보입니다.',
+        '필터는 <code>../</code> 를 <b>딱 한 번만</b> 지워요. <code>../../config.json</code> 처럼 두 번 쓰면 하나가 살아남습니다. (<code>....//config.json</code> 도 같은 원리)'
+      ]
+    },
+    cookie: {
+      t:"3. 쿠키 변조", n:3,
+      items:[
+        '<code>/admin/ping</code> 은 <code>role=admin</code> 세션이 필요하다고 했어요. 먼저 <code>/guest</code> 로 내 세션을 받아 보세요.',
+        '세션 쿠키는 Base64로 인코딩된 JSON이에요. <b>쿠키</b> 탭에서 <code>디코드</code>를 눌러 구조를 확인하세요.',
+        '디코드한 JSON의 <code>role</code> 을 <code>admin</code> 으로 바꾸고 <b>인코드 후 session 쿠키 저장</b>을 누르면 끝!'
+      ]
+    },
+    rce: {
+      t:"4. 명령어 인젝션", n:3,
+      items:[
+        '관리자 진단 도구는 입력값을 <code>ping -c 1 [입력값]</code> 뒤에 그대로 붙여요.',
+        '<code>;</code> 와 <code>&amp;&amp;</code> 는 막혀 있어요. 셸에서 명령을 잇는 <b>다른 기호</b>가 있습니다.',
+        '<code>8.8.8.8| ls -la</code> 로 파일 목록을 보고, <code>8.8.8.8| cat secret_flag.txt</code> 로 플래그를 읽으세요. (<code>$(...)</code> 도 통합니다)'
+      ]
+    }
+  };
+
+  function currentStage(){
+    if (!S.prog.recon) return "recon";
+    if (!S.prog.file) return "file";
+    if (!S.prog.cookie) return "cookie";
+    if (!S.prog.rce) return "rce";
+    return "flag";
+  }
+
+  function renderHints(){
+    var box = $("#hintBox");
+    var cur = currentStage();
+    var html = "";
+    ["recon","file","cookie","rce"].forEach(function(k){
+      var h = HINTS[k];
+      var open = S.hintOpen[k] || 0;
+      var isCur = (k === cur);
+      var done = S.prog[k];
+      html += '<div class="hintstage ' + (isCur ? "cur" : "") + ' ' + (done ? "done" : "") + '">' +
+        '<div class="hh"><span class="n">' + (done ? "✓" : (k === "recon" ? 1 : k === "file" ? 2 : k === "cookie" ? 3 : 4)) + '</span>' +
+        esc(h.t) + '<span class="st">' + (done ? "완료" : isCur ? "진행 중" : "대기") + '</span></div>';
+      for (var i=0;i<open;i++){
+        html += '<div class="hintitem">' + h.items[i] + '</div>';
+      }
+      if (open < h.n){
+        html += '<button class="mini" data-hint="' + k + '" style="margin-top:8px">힌트 ' + (open+1) + '/' + h.n + ' 보기</button>';
+      }
+      html += '</div>';
+    });
+    if (cur === "flag"){
+      html += '<div class="hintstage cur"><div class="hh"><span class="n">5</span>플래그 제출<span class="st">진행 중</span></div>' +
+        '<div class="hintitem">터미널에 나온 <code>FLAG{...}</code> 를 그대로 아래 FLAG 칸에 넣고 <b>제출</b>을 누르세요.</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
+  $("#hintBox").addEventListener("click", function(e){
+    var b = e.target.closest("[data-hint]");
+    if (!b) return;
+    var k = b.getAttribute("data-hint");
+    S.hintOpen[k] = Math.min((S.hintOpen[k]||0) + 1, HINTS[k].n);
+    save(); renderHints();
+  });
+
+  /* ---------- 미션 시트 ---------- */
+  $("#missionBtn").addEventListener("click", function(){ $("#missionSheet").classList.add("on"); });
+  $("#closeSheet").addEventListener("click", function(){ $("#missionSheet").classList.remove("on"); });
+  $("#missionSheet").addEventListener("click", function(e){
+    if (e.target === $("#missionSheet")) $("#missionSheet").classList.remove("on");
+  });
+  $("#resetBtn").addEventListener("click", function(){
+    S.cookies = {}; S.back = []; S.reqs = [];
+    S.prog = { recon:false, file:false, cookie:false, rce:false, clear:false };
+    S.hintOpen = {}; S.cur = null;
+    save();
+    $("#missionSheet").classList.remove("on");
+    $("#clearScreen").classList.remove("on");
+    $("#flagInput").value = "";
+    $("#sourceBox").textContent = "페이지를 열면 여기에 서버가 보낸 원본 HTML이 그대로 표시됩니다.";
+    navigate("/");
+    toast("처음부터 다시 시작합니다");
+  });
+
+  /* ---------- 주소창 & 내비 ---------- */
+  $("#addrForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    S.started = true;
+    navigate($("#addr").value);
+    $("#addr").blur();
+  });
+  $("#homeBtn").addEventListener("click", function(){ navigate("/"); });
+  $("#backBtn").addEventListener("click", function(){
+    var u = S.back.pop();
+    if (!u){ navigate("/"); return; }
+    if (S.cur) S.cur = null;
+    navigate(u);
+    if (S.back.length) S.back.pop(); /* back 이 다시 쌓이지 않게 */
+  });
+
+  /* ---------- mock 페이지 클릭/폼 가로채기 ---------- */
+  $("#viewport").addEventListener("click", function(e){
+    var a = e.target.closest("a[href]");
+    if (a){
+      var href = a.getAttribute("href");
+      if (href.charAt(0) === "#") return;
+      e.preventDefault();
+      navigate(href);
+      return;
+    }
+    var cp = e.target.closest("[data-copy]");
+    if (cp){ copyText(cp.getAttribute("data-copy")); }
+  });
+
+  $("#viewport").addEventListener("submit", function(e){
+    e.preventDefault();
+    var form = e.target;
+    var action = form.getAttribute("action") || "/";
+    var method = (form.getAttribute("method") || "GET").toUpperCase();
+    var fd = new FormData(form);
+    var body = {};
+    fd.forEach(function(v, k){ body[k] = v; });
+    if (method === "GET"){
+      var qs = Object.keys(body).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(body[k]); }).join("&");
+      navigate(action + (qs ? "?" + qs : ""));
+    } else {
+      navigate(action, { method: "POST", body: body });
+    }
+  });
+
+  /* ---------- 플래그 제출 ---------- */
+  function submitFlag(){
+    var v = $("#flagInput").value.trim();
+    if (!v){ toast("플래그를 입력하세요"); return; }
+    var normal = v.replace(/\s+/g,"");
+    if (normal === FLAG){
+      S.prog.clear = true;
+      ["recon","file","cookie","rce"].forEach(function(k){ S.prog[k] = true; });
+      save(); updateUI();
+      $("#clearScreen").classList.add("on");
+      $("#clearFlag").textContent = FLAG;
+    } else {
+      toast("틀렸어요 — 대소문자와 중괄호를 그대로 확인하세요");
+    }
+  }
+  $("#flagBtn").addEventListener("click", submitFlag);
+  $("#flagInput").addEventListener("keydown", function(e){ if (e.key === "Enter") submitFlag(); });
+  $("#copyFlag").addEventListener("click", function(){ copyText(FLAG); });
+  $("#againBtn").addEventListener("click", function(){ $("#resetBtn").click(); });
+  function maybeShowClear(){ /* 플래그 제출에서만 클리어 처리 */ }
+
+  /* ---------- 시작 ---------- */
+  load();
+  renderCookies();
+  renderNet();
+  S.visited = [];
+  navigate("/");
+  updateUI();
+  if (S.prog.clear){
+    $("#clearScreen").classList.add("on");
+  }
+  if (!S.started){
+    S.started = true; save();
+    setTimeout(function(){
+      if (!S.prog.clear) $("#missionSheet").classList.add("on");
+    }, 450);
+  }
+})();
+</script>
+<noscript><div style="padding:20px;color:#fff">이 워게임은 JavaScript가 필요합니다.</div></noscript>
+</body>
+</html>
