@@ -6,7 +6,7 @@
  "seed_hex": "de62920a845ef1d4",
  "seed_int": 16024530998005789140,
  "tag": "LSEF",
- "generated_utc": "2026-11-29T15:08:37Z",
+ "generated_utc": "2026-11-29T15:11:00Z",
  "title": "NEON CORE — 2026-11-30",
  "theme": {
   "id": "neon-park",
@@ -103,17 +103,17 @@
   "goal": "웨이브를 버티고 얼어붙은 ECLIPSE를 쓰러뜨린다"
  },
  "server": {
-  "engine": "local (dispatch failed)",
+  "engine": "strawberry-runner",
   "collector": "strawberry-runner/scripts/daily_seed.py",
-  "task_id": null,
-  "run_id": null,
-  "run_url": null,
-  "conclusion": null,
-  "matched_local": false,
-  "stored_at": "2026-11-29T15:08:38Z",
+  "task_id": "seed-20261130-20261129T151045Z",
+  "run_id": 46276927432,
+  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46276927432",
+  "conclusion": "success",
+  "matched_local": true,
+  "stored_at": "2026-11-29T15:11:03Z",
   "d1_key": "surprise:daily",
-  "published_utc": "2026-11-29T15:08:38Z",
-  "published_kst": "2026-11-30 00:08 KST"
+  "published_utc": "2026-11-29T15:11:03Z",
+  "published_kst": "2026-11-30 00:11 KST"
  },
  "history": [
   "2026-11-24",
