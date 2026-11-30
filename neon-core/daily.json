@@ -1,23 +1,23 @@
 {
  "schema": 1,
  "version": "1.0.0",
- "date_kst": "2026-11-30",
- "weekday_kr": "월",
- "seed_hex": "de62920a845ef1d4",
- "seed_int": 16024530998005789140,
- "tag": "LSEF",
- "generated_utc": "2026-11-29T15:11:00Z",
- "title": "NEON CORE — 2026-11-30",
+ "date_kst": "2026-12-01",
+ "weekday_kr": "화",
+ "seed_hex": "ba477f62dd37b7ca",
+ "seed_int": 13422837276995991498,
+ "tag": "C59Q",
+ "generated_utc": "2026-11-30T15:06:40Z",
+ "title": "NEON CORE — 2026-12-01",
  "theme": {
-  "id": "neon-park",
-  "name": "네온 파크",
-  "primary": "#ff2ea6",
-  "secondary": "#2effd5",
-  "accent": "#faff00",
-  "floor": "#1e0722",
-  "fog": "#0b0210",
-  "sky": "#06010a",
-  "boss": "#faff00"
+  "id": "chrome-dawn",
+  "name": "크로뮴 여명",
+  "primary": "#cfd8ff",
+  "secondary": "#7a8cff",
+  "accent": "#00ffe1",
+  "floor": "#121420",
+  "fog": "#07080f",
+  "sky": "#040409",
+  "boss": "#00ffe1"
  },
  "arena": {
   "id": "plateau",
@@ -27,15 +27,15 @@
   "cover": 3
  },
  "boss": {
-  "codename": "ECLIPSE",
-  "name": "얼어붙은 ECLIPSE",
-  "behavior": "spiral",
-  "behaviorName": "나선 탄막",
-  "desc": "시계·반시계를 번갈아 감는다. 리듬을 읽어라.",
-  "hp": 1160,
+  "codename": "NOVA",
+  "name": "갈라진 NOVA",
+  "behavior": "radial",
+  "behaviorName": "방사 폭격",
+  "desc": "전 방향 방사. 한 번에 24발, 골이 뚫린다.",
+  "hp": 1190,
   "phases": 3,
-  "color": "#faff00",
-  "scale": 1.0
+  "color": "#00ffe1",
+  "scale": 1.15
  },
  "modifiers": [
   {
@@ -56,17 +56,17 @@
    }
   },
   {
-   "id": "regeneration",
-   "name": "재생",
-   "desc": "보스가 8초마다 최대 체력의 0.8%를 회복한다.",
+   "id": "bounty",
+   "name": "현상금",
+   "desc": "점수 +22%.",
    "effects": {
-    "boss_regen": 0.008
+    "score_mul": 1.22
    }
   }
  ],
  "waves": 5,
- "target_score": 14300,
- "boss_hp": 1160,
+ "target_score": 18300,
+ "boss_hp": 1190,
  "spawn": {
   "enemy_hp": 1.25,
   "enemy_speed": 1.0,
@@ -74,13 +74,13 @@
   "player_hp": 1.0,
   "player_bullet_speed": 1.0,
   "dash_cd": 1.35,
-  "score_mul": 1.1,
+  "score_mul": 1.342,
   "spawn_mul": 1.0,
   "elite_add": 0.0,
   "gravity": 0.0,
   "meteor": 0.0,
   "bounce": 0,
-  "boss_regen": 0.008
+  "boss_regen": 0.0
  },
  "music": {
   "scale": "pentatonic",
@@ -92,37 +92,37 @@
    7,
    10
   ],
-  "root": 104,
-  "tempo": 135,
+  "root": 116,
+  "tempo": 139,
   "mode": "major"
  },
- "quote": "탄막의 끝에는 항상 빈틈이 있다.",
+ "quote": "한 번의 시드는 한 번의 하루.",
  "rules": {
   "control": "WASD/방향키 이동 · Space 대시 · 자동 사격",
   "touch": "왼쪽 드래그 이동 · 오른쪽 대시 버튼 · 자동 사격",
-  "goal": "웨이브를 버티고 얼어붙은 ECLIPSE를 쓰러뜨린다"
+  "goal": "웨이브를 버티고 갈라진 NOVA를 쓰러뜨린다"
  },
  "server": {
   "engine": "strawberry-runner",
   "collector": "strawberry-runner/scripts/daily_seed.py",
-  "task_id": "seed-20261130-20261129T151045Z",
-  "run_id": 46276927432,
-  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46276927432",
+  "task_id": "seed-20261201-20261130T150631Z",
+  "run_id": 46446462272,
+  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46446462272",
   "conclusion": "success",
   "matched_local": true,
-  "stored_at": "2026-11-29T15:11:03Z",
+  "stored_at": "2026-11-30T15:06:46Z",
   "d1_key": "surprise:daily",
-  "published_utc": "2026-11-29T15:11:03Z",
-  "published_kst": "2026-11-30 00:11 KST"
+  "published_utc": "2026-11-30T15:06:46Z",
+  "published_kst": "2026-12-01 00:06 KST"
  },
  "history": [
-  "2026-11-24",
   "2026-11-25",
   "2026-11-26",
   "2026-11-27",
   "2026-11-28",
   "2026-11-29",
-  "2026-11-30"
+  "2026-11-30",
+  "2026-12-01"
  ],
  "next_rotation_kst": "매일 00:05 KST"
 }
