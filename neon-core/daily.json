@@ -1,58 +1,49 @@
 {
  "schema": 1,
  "version": "1.0.0",
- "date_kst": "2026-12-01",
- "weekday_kr": "화",
- "seed_hex": "ba477f62dd37b7ca",
- "seed_int": 13422837276995991498,
- "tag": "C59Q",
- "generated_utc": "2026-11-30T15:06:40Z",
- "title": "NEON CORE — 2026-12-01",
+ "date_kst": "2026-12-02",
+ "weekday_kr": "수",
+ "seed_hex": "1fd46e4adbf1d585",
+ "seed_int": 2293579378035119493,
+ "tag": "LU5J",
+ "generated_utc": "2026-12-01T15:08:35Z",
+ "title": "NEON CORE — 2026-12-02",
  "theme": {
-  "id": "chrome-dawn",
-  "name": "크로뮴 여명",
-  "primary": "#cfd8ff",
-  "secondary": "#7a8cff",
-  "accent": "#00ffe1",
-  "floor": "#121420",
-  "fog": "#07080f",
-  "sky": "#040409",
-  "boss": "#00ffe1"
+  "id": "ultraviolet",
+  "name": "자외선 성운",
+  "primary": "#8b5cff",
+  "secondary": "#22e3ff",
+  "accent": "#ff2e93",
+  "floor": "#160a2e",
+  "fog": "#08010f",
+  "sky": "#04010a",
+  "boss": "#ff2e93"
  },
  "arena": {
-  "id": "plateau",
-  "name": "고원",
-  "radius": 29.0,
-  "grid": 2.2,
-  "cover": 3
+  "id": "ring",
+  "name": "링 아레나",
+  "radius": 27.0,
+  "grid": 2.0,
+  "cover": 0
  },
  "boss": {
-  "codename": "NOVA",
-  "name": "갈라진 NOVA",
-  "behavior": "radial",
-  "behaviorName": "방사 폭격",
-  "desc": "전 방향 방사. 한 번에 24발, 골이 뚫린다.",
-  "hp": 1190,
+  "codename": "ECLIPSE",
+  "name": "잊힌 ECLIPSE",
+  "behavior": "spiral",
+  "behaviorName": "나선 탄막",
+  "desc": "시계·반시계를 번갈아 감는다. 리듬을 읽어라.",
+  "hp": 1360,
   "phases": 3,
-  "color": "#00ffe1",
+  "color": "#ff2e93",
   "scale": 1.15
  },
  "modifiers": [
   {
-   "id": "dampener",
-   "name": "감쇠 장",
-   "desc": "대시 쿨다운 +35%.",
+   "id": "regeneration",
+   "name": "재생",
+   "desc": "보스가 8초마다 최대 체력의 0.8%를 회복한다.",
    "effects": {
-    "dash_cd": 1.35
-   }
-  },
-  {
-   "id": "iron-skin",
-   "name": "강철 껍질",
-   "desc": "적 체력 +25%, 대신 점수 +10%.",
-   "effects": {
-    "enemy_hp": 1.25,
-    "score_mul": 1.1
+    "boss_regen": 0.008
    }
   },
   {
@@ -64,65 +55,67 @@
    }
   }
  ],
- "waves": 5,
- "target_score": 18300,
- "boss_hp": 1190,
+ "waves": 7,
+ "target_score": 18600,
+ "boss_hp": 1360,
  "spawn": {
-  "enemy_hp": 1.25,
+  "enemy_hp": 1.0,
   "enemy_speed": 1.0,
   "enemy_fire": 1.0,
   "player_hp": 1.0,
   "player_bullet_speed": 1.0,
-  "dash_cd": 1.35,
-  "score_mul": 1.342,
+  "dash_cd": 1.0,
+  "score_mul": 1.22,
   "spawn_mul": 1.0,
   "elite_add": 0.0,
   "gravity": 0.0,
   "meteor": 0.0,
   "bounce": 0,
-  "boss_regen": 0.0
+  "boss_regen": 0.008
  },
  "music": {
-  "scale": "pentatonic",
-  "scaleName": "펜타토닉",
+  "scale": "minor",
+  "scaleName": "단조",
   "steps": [
    0,
+   2,
    3,
    5,
    7,
+   8,
    10
   ],
-  "root": 116,
-  "tempo": 139,
-  "mode": "major"
+  "root": 105,
+  "tempo": 138,
+  "mode": "dark"
  },
- "quote": "한 번의 시드는 한 번의 하루.",
+ "quote": "대시는 공격이 아니라 호흡이다.",
  "rules": {
   "control": "WASD/방향키 이동 · Space 대시 · 자동 사격",
   "touch": "왼쪽 드래그 이동 · 오른쪽 대시 버튼 · 자동 사격",
-  "goal": "웨이브를 버티고 갈라진 NOVA를 쓰러뜨린다"
+  "goal": "웨이브를 버티고 잊힌 ECLIPSE를 쓰러뜨린다"
  },
  "server": {
   "engine": "strawberry-runner",
   "collector": "strawberry-runner/scripts/daily_seed.py",
-  "task_id": "seed-20261201-20261130T150631Z",
-  "run_id": 46446462272,
-  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46446462272",
+  "task_id": "seed-20261202-20261201T150822Z",
+  "run_id": 46675513516,
+  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46675513516",
   "conclusion": "success",
   "matched_local": true,
-  "stored_at": "2026-11-30T15:06:46Z",
+  "stored_at": "2026-12-01T15:08:37Z",
   "d1_key": "surprise:daily",
-  "published_utc": "2026-11-30T15:06:46Z",
-  "published_kst": "2026-12-01 00:06 KST"
+  "published_utc": "2026-12-01T15:08:37Z",
+  "published_kst": "2026-12-02 00:08 KST"
  },
  "history": [
-  "2026-11-25",
   "2026-11-26",
   "2026-11-27",
   "2026-11-28",
   "2026-11-29",
   "2026-11-30",
-  "2026-12-01"
+  "2026-12-01",
+  "2026-12-02"
  ],
  "next_rotation_kst": "매일 00:05 KST"
 }
