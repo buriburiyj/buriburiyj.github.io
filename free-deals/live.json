@@ -1,13 +1,13 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-02T01:47:31Z",
- "generated_kst": "2026-12-02 10:47 KST",
- "collected_utc": "2026-12-02T01:47:20Z",
- "collected_kst": "2026-12-02 10:47 KST",
- "run_id": "deals-20261202T0147Z",
- "task_id": "deals-20261202T014707Z",
- "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/46789969433",
- "engine": "strawberry-runner",
+ "generated_utc": "2026-12-02T07:47:17Z",
+ "generated_kst": "2026-12-02 16:47 KST",
+ "collected_utc": "2026-12-02T07:47:14Z",
+ "collected_kst": "2026-12-02 16:47 KST",
+ "run_id": "deals-20261202T0747Z",
+ "task_id": "deals-20261202T074712Z",
+ "run_url": null,
+ "engine": "local fallback",
  "collector": "strawberry-runner/scripts/collect_deals.py",
  "totals": {
   "sources": 13,
@@ -18,7 +18,7 @@
   "games_soon": 1,
   "curated_total": 22,
   "curated_alive": 22,
-  "duration_ms": 1763
+  "duration_ms": 3155
  },
  "catalogs": [
   {
@@ -26,7 +26,7 @@
    "name": "Kilo AI Gateway",
    "url": "https://ai-gateway.kilo.ai/api/v1/models",
    "status": 200,
-   "ms": 527,
+   "ms": 300,
    "ok": true,
    "total_models": 461,
    "free_models": 11,
@@ -48,7 +48,7 @@
    "name": "NVIDIA NIM (build.nvidia.com)",
    "url": "https://integrate.api.nvidia.com/v1/models",
    "status": 200,
-   "ms": 164,
+   "ms": 125,
    "ok": true,
    "total_models": 30,
    "free_models": 30,
@@ -70,7 +70,7 @@
    "name": "OpenRouter",
    "url": "https://openrouter.ai/api/v1/models",
    "status": 200,
-   "ms": 198,
+   "ms": 165,
    "ok": true,
    "total_models": 469,
    "free_models": 13,
@@ -92,7 +92,7 @@
    "name": "OVHcloud AI Endpoints",
    "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models",
    "status": 200,
-   "ms": 603,
+   "ms": 740,
    "ok": true,
    "total_models": 33,
    "free_models": 33,
@@ -114,7 +114,7 @@
    "name": "Pollinations",
    "url": "https://text.pollinations.ai/models",
    "status": 200,
-   "ms": 207,
+   "ms": 129,
    "ok": true,
    "total_models": 1,
    "free_models": 1,
@@ -145,7 +145,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 203
+   "ms": 130
   },
   {
    "id": "github-copilot-free",
@@ -162,7 +162,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 323
+   "ms": 376
   },
   {
    "id": "google-cloud-free",
@@ -183,7 +183,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 495
+   "ms": 661
   },
   {
    "id": "kiro-free",
@@ -200,7 +200,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 55
+   "ms": 139
   },
   {
    "id": "oracle-cloud-free",
@@ -221,7 +221,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 203
+   "ms": 185
   }
  ],
  "games": [
@@ -269,7 +269,7 @@
    "name": "Kilo AI Gateway",
    "kind": "catalog",
    "status": 200,
-   "ms": 527,
+   "ms": 300,
    "ok": true,
    "items": 11,
    "error": null,
@@ -280,7 +280,7 @@
    "name": "NVIDIA NIM (build.nvidia.com)",
    "kind": "catalog",
    "status": 200,
-   "ms": 164,
+   "ms": 125,
    "ok": true,
    "items": 30,
    "error": null,
@@ -291,7 +291,7 @@
    "name": "OpenRouter",
    "kind": "catalog",
    "status": 200,
-   "ms": 198,
+   "ms": 165,
    "ok": true,
    "items": 13,
    "error": null,
@@ -302,7 +302,7 @@
    "name": "OVHcloud AI Endpoints",
    "kind": "catalog",
    "status": 200,
-   "ms": 603,
+   "ms": 740,
    "ok": true,
    "items": 33,
    "error": null,
@@ -313,7 +313,7 @@
    "name": "Pollinations",
    "kind": "catalog",
    "status": 200,
-   "ms": 207,
+   "ms": 129,
    "ok": true,
    "items": 1,
    "error": null,
@@ -324,7 +324,7 @@
    "name": "buriburiyj.github.io/free-deals 데이터",
    "kind": "curated",
    "status": 200,
-   "ms": 100,
+   "ms": 188,
    "ok": true,
    "items": 22,
    "error": null,
@@ -335,7 +335,7 @@
    "name": "Epic Games 무료 배포 (KR)",
    "kind": "free_games",
    "status": 200,
-   "ms": 210,
+   "ms": 646,
    "ok": true,
    "items": 3,
    "error": null,
@@ -346,7 +346,7 @@
    "name": "Steam 100% 할인 (KR 스토어)",
    "kind": "free_games",
    "status": 200,
-   "ms": 157,
+   "ms": 84,
    "ok": true,
    "items": 0,
    "error": null,
@@ -357,7 +357,7 @@
    "name": "Cloudflare Workers",
    "kind": "offer",
    "status": 200,
-   "ms": 203,
+   "ms": 130,
    "ok": true,
    "items": 2,
    "error": null,
@@ -368,7 +368,7 @@
    "name": "GitHub",
    "kind": "offer",
    "status": 200,
-   "ms": 323,
+   "ms": 376,
    "ok": true,
    "items": 1,
    "error": null,
@@ -379,7 +379,7 @@
    "name": "Google Cloud",
    "kind": "offer",
    "status": 200,
-   "ms": 495,
+   "ms": 661,
    "ok": true,
    "items": 2,
    "error": null,
@@ -390,7 +390,7 @@
    "name": "AWS Kiro",
    "kind": "offer",
    "status": 200,
-   "ms": 55,
+   "ms": 139,
    "ok": true,
    "items": 1,
    "error": null,
@@ -401,7 +401,7 @@
    "name": "Oracle Cloud",
    "kind": "offer",
    "status": 200,
-   "ms": 203,
+   "ms": 185,
    "ok": true,
    "items": 2,
    "error": null,
@@ -410,7 +410,7 @@
  ],
  "d1": {
   "latest_key": "deals:latest",
-  "run_key": "deals:run:deals-20261202T0147Z",
+  "run_key": "deals:run:deals-20261202T0747Z",
   "history_runs": 2,
   "server": "strawberry-server (Cloudflare Workers + D1)"
  },
