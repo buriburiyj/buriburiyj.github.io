@@ -589,7 +589,7 @@
     prog: { recon:false, file:false, cookie:false, rce:false, clear:false },
     progStore: { a:false, b:false, c:false, clear:false },
     submitted: { a:false, b:false, c:false },
-    shop: { points:5000, seq:105 },
+    shop: { points:5000, seq:105, bought:[] },
     cur: null,            /* {url, method, res, ms} */
     back: [],
     reqs: [],
@@ -622,6 +622,7 @@
       var sp = j.shop || {};
       S.shop.points = (typeof sp.points === "number") ? sp.points : 5000;
       S.shop.seq = (typeof sp.seq === "number") ? sp.seq : 105;
+      S.shop.bought = Array.isArray(sp.bought) ? sp.bought : [];
       S.hintOpen = j.hintOpen || {};
       S.hintStore = j.hintStore || {};
       S.started = !!j.started;
@@ -946,8 +947,12 @@
     return storeShell(
       '<div class="srv-card">' +
         '<h3>주문 내역</h3>' +
-        '<p class="srv-desc">최근 주문 1건</p>' +
+        '<p class="srv-desc">최근 주문 ' + (S.shop.bought.length + 1) + '건</p>' +
         '<div class="srv-menu">' +
+          S.shop.bought.map(function(o){
+            return '<div class="it"><span class="oid">#' + o.id + '</span> ' + esc(o.item) +
+              ' <small>' + num(o.paid) + 'P · 결제완료</small></div>';
+          }).join("") +
           '<div class="it"><span class="oid">#104</span> 딸기 스티커 팩 <small>배송완료</small></div>' +
         '</div>' +
         '<button type="button" class="srv-go" style="margin-top:10px" data-api=\'' + apiAttr + '\'>주문 상세 보기 (JSON)</button>' +
@@ -1002,7 +1007,7 @@
         '<pre class="srv-pre">' + esc(rt) + '</pre>' +
         '<div class="divider">회원 목록 (최근 가입)</div>' +
         '<div class="srv-menu">' +
-          '<div class="it">u_104 · fan01 <small>VIP · 5,000P</small></div>' +
+          '<div class="it">u_104 · fan01 <small>VIP · ' + num(S.shop.points) + 'P</small></div>' +
           '<div class="it">u_102 · lee** <small>9,000P</small></div>' +
           '<div class="it">u_001 · ops_team <small>staff</small></div>' +
         '</div>' +
@@ -1060,6 +1065,7 @@
     /* 의도된 취약점: 서버가 상품 가격표와 대조하지 않고 클라이언트 price 를 그대로 사용 */
     S.shop.points -= price;
     var oid = S.shop.seq++;
+    S.shop.bought.unshift({ id:oid, item:p.name, paid:price });
     S.progStore.b = true;
     return jsonRes(200, {
       ok:true,
@@ -2081,7 +2087,7 @@
       delete S.cookies["ns"];
       S.progStore = { a:false, b:false, c:false, clear:false };
       S.submitted = { a:false, b:false, c:false };
-      S.shop = { points:5000, seq:105 };
+      S.shop = { points:5000, seq:105, bought:[] };
       S.hintStore = {};
     } else {
       S.prog = { recon:false, file:false, cookie:false, rce:false, clear:false };
