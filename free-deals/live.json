@@ -1,12 +1,12 @@
 {
  "schema": 1,
- "generated_utc": "2026-12-03T13:47:29Z",
- "generated_kst": "2026-12-03 22:47 KST",
- "collected_utc": "2026-12-03T13:47:20Z",
- "collected_kst": "2026-12-03 22:47 KST",
- "run_id": "deals-20261203T1347Z",
- "task_id": "deals-20261203T134704Z",
- "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/47119359112",
+ "generated_utc": "2026-12-03T19:47:43Z",
+ "generated_kst": "2026-12-04 04:47 KST",
+ "collected_utc": "2026-12-03T19:47:27Z",
+ "collected_kst": "2026-12-04 04:47 KST",
+ "run_id": "deals-20261203T1947Z",
+ "task_id": "deals-20261203T194718Z",
+ "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/47188842376",
  "engine": "strawberry-runner",
  "collector": "strawberry-runner/scripts/collect_deals.py",
  "totals": {
@@ -14,11 +14,11 @@
   "sources_ok": 13,
   "free_models": 93,
   "offer_claims": 8,
-  "games_now": 2,
+  "games_now": 1,
   "games_soon": 1,
   "curated_total": 22,
   "curated_alive": 22,
-  "duration_ms": 2359
+  "duration_ms": 3007
  },
  "catalogs": [
   {
@@ -26,7 +26,7 @@
    "name": "Kilo AI Gateway",
    "url": "https://ai-gateway.kilo.ai/api/v1/models",
    "status": 200,
-   "ms": 566,
+   "ms": 551,
    "ok": true,
    "total_models": 465,
    "free_models": 13,
@@ -48,7 +48,7 @@
    "name": "NVIDIA NIM (build.nvidia.com)",
    "url": "https://integrate.api.nvidia.com/v1/models",
    "status": 200,
-   "ms": 193,
+   "ms": 183,
    "ok": true,
    "total_models": 31,
    "free_models": 31,
@@ -70,7 +70,7 @@
    "name": "OpenRouter",
    "url": "https://openrouter.ai/api/v1/models",
    "status": 200,
-   "ms": 215,
+   "ms": 172,
    "ok": true,
    "total_models": 468,
    "free_models": 15,
@@ -92,19 +92,19 @@
    "name": "OVHcloud AI Endpoints",
    "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/models",
    "status": 200,
-   "ms": 613,
+   "ms": 794,
    "ok": true,
    "total_models": 33,
    "free_models": 33,
    "free_ids": [
-    "whisper-large-v3-turbo",
-    "whisper-large-v3",
+    "clef-flash",
     "solaria-3",
-    "nvr-tts-it-it",
-    "nvr-tts-de-de",
-    "nvr-tts-en-us",
-    "nvr-tts-es-es",
-    "Qwen3.6-27B"
+    "whisper-large-v3",
+    "whisper-large-v3-turbo",
+    "Qwen3-Embedding-8B",
+    "bge-multilingual-gemma2",
+    "bge-m3",
+    "stable-diffusion-xl-base-v10"
    ],
    "basis": "카탈로그 모델 전체가 무료 한도로 호출 가능(가격표 필드 없음)",
    "error": null
@@ -114,7 +114,7 @@
    "name": "Pollinations",
    "url": "https://text.pollinations.ai/models",
    "status": 200,
-   "ms": 192,
+   "ms": 260,
    "ok": true,
    "total_models": 1,
    "free_models": 1,
@@ -145,7 +145,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 220
+   "ms": 168
   },
   {
    "id": "github-copilot-free",
@@ -162,7 +162,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 331
+   "ms": 1622
   },
   {
    "id": "google-cloud-free",
@@ -183,7 +183,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 500
+   "ms": 329
   },
   {
    "id": "kiro-free",
@@ -200,7 +200,7 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 42
+   "ms": 116
   },
   {
    "id": "oracle-cloud-free",
@@ -221,36 +221,27 @@
    ],
    "card_claim": null,
    "note": null,
-   "ms": 250
+   "ms": 211
   }
  ],
  "games": [
   {
-   "title": "파이어스톤  - 방치 클릭커 온라인 RPG",
-   "store": "Epic Games",
-   "status": "now",
-   "price_krw": 0,
-   "free_from_utc": "2026-11-26T16:00:00.000Z",
-   "free_until_utc": "2026-12-03T16:00:00.000Z",
-   "url": "https://store.epicgames.com/ko/p/firestone-online-idle-rpg-bfd04b"
-  },
-  {
-   "title": "Bread and Fred",
-   "store": "Epic Games",
-   "status": "now",
-   "price_krw": 15300,
-   "free_from_utc": "2026-11-26T16:00:00.000Z",
-   "free_until_utc": "2026-12-03T16:00:00.000Z",
-   "url": "https://store.epicgames.com/ko/p/bread-and-fred-1db362"
-  },
-  {
    "title": "Strange Antiquities",
    "store": "Epic Games",
-   "status": "soon",
+   "status": "now",
    "price_krw": 18400,
    "free_from_utc": "2026-12-03T16:00:00.000Z",
    "free_until_utc": "2026-12-10T16:00:00.000Z",
    "url": "https://store.epicgames.com/ko/p/strange-antiquities-e37660"
+  },
+  {
+   "title": "Mystery Game 1 - Holiday Sale 2026",
+   "store": "Epic Games",
+   "status": "soon",
+   "price_krw": 0,
+   "free_from_utc": "2026-12-10T16:00:00.000Z",
+   "free_until_utc": "2026-12-17T16:00:00.000Z",
+   "url": "https://store.epicgames.com/ko/p/[]"
   }
  ],
  "curated": {
@@ -269,7 +260,7 @@
    "name": "Kilo AI Gateway",
    "kind": "catalog",
    "status": 200,
-   "ms": 566,
+   "ms": 551,
    "ok": true,
    "items": 13,
    "error": null,
@@ -280,7 +271,7 @@
    "name": "NVIDIA NIM (build.nvidia.com)",
    "kind": "catalog",
    "status": 200,
-   "ms": 193,
+   "ms": 183,
    "ok": true,
    "items": 31,
    "error": null,
@@ -291,7 +282,7 @@
    "name": "OpenRouter",
    "kind": "catalog",
    "status": 200,
-   "ms": 215,
+   "ms": 172,
    "ok": true,
    "items": 15,
    "error": null,
@@ -302,7 +293,7 @@
    "name": "OVHcloud AI Endpoints",
    "kind": "catalog",
    "status": 200,
-   "ms": 613,
+   "ms": 794,
    "ok": true,
    "items": 33,
    "error": null,
@@ -313,7 +304,7 @@
    "name": "Pollinations",
    "kind": "catalog",
    "status": 200,
-   "ms": 192,
+   "ms": 260,
    "ok": true,
    "items": 1,
    "error": null,
@@ -324,7 +315,7 @@
    "name": "buriburiyj.github.io/free-deals 데이터",
    "kind": "curated",
    "status": 200,
-   "ms": 99,
+   "ms": 156,
    "ok": true,
    "items": 22,
    "error": null,
@@ -335,9 +326,9 @@
    "name": "Epic Games 무료 배포 (KR)",
    "kind": "free_games",
    "status": 200,
-   "ms": 497,
+   "ms": 337,
    "ok": true,
-   "items": 3,
+   "items": 2,
    "error": null,
    "note": null
   },
@@ -346,7 +337,7 @@
    "name": "Steam 100% 할인 (KR 스토어)",
    "kind": "free_games",
    "status": 200,
-   "ms": 152,
+   "ms": 182,
    "ok": true,
    "items": 0,
    "error": null,
@@ -357,7 +348,7 @@
    "name": "Cloudflare Workers",
    "kind": "offer",
    "status": 200,
-   "ms": 220,
+   "ms": 168,
    "ok": true,
    "items": 2,
    "error": null,
@@ -368,7 +359,7 @@
    "name": "GitHub",
    "kind": "offer",
    "status": 200,
-   "ms": 331,
+   "ms": 1622,
    "ok": true,
    "items": 1,
    "error": null,
@@ -379,7 +370,7 @@
    "name": "Google Cloud",
    "kind": "offer",
    "status": 200,
-   "ms": 500,
+   "ms": 329,
    "ok": true,
    "items": 2,
    "error": null,
@@ -390,7 +381,7 @@
    "name": "AWS Kiro",
    "kind": "offer",
    "status": 200,
-   "ms": 42,
+   "ms": 116,
    "ok": true,
    "items": 1,
    "error": null,
@@ -401,7 +392,7 @@
    "name": "Oracle Cloud",
    "kind": "offer",
    "status": 200,
-   "ms": 250,
+   "ms": 211,
    "ok": true,
    "items": 2,
    "error": null,
@@ -410,7 +401,7 @@
  ],
  "d1": {
   "latest_key": "deals:latest",
-  "run_key": "deals:run:deals-20261203T1347Z",
+  "run_key": "deals:run:deals-20261203T1947Z",
   "history_runs": 2,
   "server": "strawberry-server (Cloudflare Workers + D1)"
  },
