@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>NOVA-CLOUD 해킹 랩 · 모의해킹 워게임</title>
-<meta name="description" content="아이폰·태블릿에서 바로 뚫어 보는 한국어 모의해킹 워게임. 가상 사내 서버 nova-cloud.internal을 정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션 순서로 공략한다." />
+<title>HACK LAB · 모의해킹 워게임 (NOVA-CLOUD · NEON STORE)</title>
+<meta name="description" content="아이폰·태블릿에서 바로 뚫어 보는 한국어 모의해킹 워게임. CH.01 가상 사내 서버 nova-cloud.internal을 정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션으로 공략하고, CH.02 가짜 쇼핑몰 neon-store.shop에서 주문 조회 IDOR · 결제 금액 변조 · 숨은 관리자 경로를 실습한다." />
 <meta name="theme-color" content="#080b10" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -197,6 +197,105 @@
   .hintitem code{background:#131c27;border:1px solid #23303f;border-radius:5px;padding:1px 5px;font-size:11px;color:#cfe0f2}
   .hintlock{font-size:11.5px;color:var(--dim2);margin-top:8px}
 
+  /* ---------- chapter bar ---------- */
+  .chbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .chb{display:block;border:1px solid var(--line);background:#0d141d;color:var(--dim);border-radius:12px;
+    padding:7px 9px 8px;text-align:left;min-width:0;font-family:inherit}
+  .chb .kind{display:flex;align-items:baseline;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;color:#5f7c98}
+  .chb .kind .st{margin-left:auto;font-style:normal;font-weight:800;color:var(--dim2);font-variant-numeric:tabular-nums}
+  .chb b{display:block;margin-top:2px;font-size:12px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chb.on{border-color:rgba(124,245,200,.42);background:linear-gradient(180deg,rgba(124,245,200,.1),rgba(124,245,200,.015));color:var(--txt)}
+  .chb.on .kind{color:var(--accent)}
+  .chb.on .kind .st{color:var(--accent)}
+  .chb:active{transform:scale(.985)}
+
+  /* ---------- request method + body ---------- */
+  .msel{display:none;height:26px;width:72px;border:1px solid #2a3d52;background:#101a26;color:#cfe3ff;font-family:var(--mono);
+    font-size:10.5px;font-weight:800;border-radius:7px;padding:0 1px;margin-right:5px;flex:0 0 auto}
+  .msel.on{display:block}
+  body[data-ch=neon] #addr{font-size:13.5px}
+  .reqbody{display:none;border-bottom:1px solid var(--line);background:#0a0f16}
+  .reqbody.on{display:block}
+  .rb-head{width:100%;display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--dim);
+    font-family:inherit;font-size:11.5px;font-weight:800;padding:8px 11px;text-align:left}
+  .rb-head b{color:var(--txt);font-size:11.5px}
+  .rb-head .tag{font-size:9px;padding:1px 5px}
+  .rb-prev{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:#6c8095;max-width:42%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rb-chev{font-size:10px;color:var(--dim2);transition:.18s}
+  .reqbody.open .rb-chev{transform:rotate(180deg)}
+  .rb-box{display:none;padding:0 10px 10px}
+  .reqbody.open .rb-box{display:block}
+  #reqBody{width:100%;min-height:74px;border-radius:9px;border:1px solid var(--line2);background:#070b11;color:#d6e5f5;
+    font-family:var(--mono);font-size:12px;line-height:1.5;padding:9px;outline:none;resize:vertical;-webkit-appearance:none}
+  #reqBody:focus{border-color:#3f6ea8}
+  .rb-foot{display:flex;align-items:center;gap:6px;margin-top:6px}
+  .jsst{font-family:var(--mono);font-size:10px;color:var(--dim2)}
+  .jsst.ok{color:var(--accent)} .jsst.bad{color:var(--bad)}
+
+  /* ---------- neon store skin ---------- */
+  .shop .srv-top{gap:7px}
+  .shop-me{margin-left:auto;font-size:10.5px;font-weight:800;color:#9fb6cd;white-space:nowrap}
+  .shop-me b{color:var(--flag)}
+  .shop-nav{display:flex;gap:11px;flex-wrap:wrap;font-size:11.5px;font-weight:700;
+    margin:-6px 0 12px;padding-bottom:9px;border-bottom:1px solid #1d2836}
+  .shop-nav a{color:#8fb6e6}
+  .shop-hero{border:1px solid #2b3d62;border-radius:14px;padding:13px 14px;
+    background:linear-gradient(135deg,rgba(255,122,208,.13),rgba(87,166,255,.09))}
+  .shop-hero h2{margin:6px 0 3px;font-size:18px;letter-spacing:-.02em}
+  .shop-hero p{margin:0;font-size:12px;color:#a9bdd4}
+  .shop-flag{display:inline-block;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.06em;
+    color:#ffb8e6;border:1px solid rgba(255,122,208,.4);background:rgba(255,122,208,.1);
+    border-radius:999px;padding:2px 8px}
+  .prodlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .prod{display:flex;align-items:center;gap:10px;border:1px solid var(--srv-line);border-radius:13px;
+    padding:10px 11px;background:#0f1620;color:inherit;text-decoration:none}
+  .prod .thumb{width:46px;height:46px;flex:0 0 46px;border-radius:11px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(140deg,#1b3446,#2b1f45)}
+  .prod .pinfo{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .prod .nm{font-size:12.5px;font-weight:800;color:#e6f0fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prod .tg{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.05em;color:#8fb6e6;
+    border:1px solid #2a3d52;border-radius:999px;padding:1px 5px;margin-left:4px}
+  .prod .pr{font-size:12px;font-weight:800;color:var(--flag);font-variant-numeric:tabular-nums}
+  .prod .go{margin-left:auto;color:#5f7c98;font-size:18px}
+  .prod:active{background:#131d29}
+  .price{font-size:24px;font-weight:900;color:var(--flag);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .pointbar{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:11.5px;color:#9fb6cd;
+    background:#0b1220;border:1px solid #22303f;border-radius:10px;padding:8px 10px}
+  .pointbar b{color:var(--flag)}
+  .pointbar .lack{margin-left:auto;color:var(--bad);font-weight:800}
+  .pointbar .ok{margin-left:auto;color:var(--accent);font-weight:800}
+  .buybtn{display:block;margin-top:11px;text-align:center;border:0;border-radius:11px;width:100%;
+    background:linear-gradient(180deg,#ff86d6,#c026d3);color:#fff;font-family:inherit;
+    font-size:14.5px;font-weight:900;padding:13px;text-decoration:none;letter-spacing:-.01em}
+  .buybtn:active{filter:brightness(.94)}
+  .ticker{margin-top:12px;border:1px dashed #2b4560;background:#0a1220;border-radius:10px;padding:9px 11px;
+    font-family:var(--mono);font-size:10.5px;color:#8fa8c2;line-height:1.6}
+  .ticker b{color:#cfe4ff}
+  .srv-menu .it .oid{font-family:var(--mono);font-size:11px;color:var(--flag);font-weight:800;margin-right:2px}
+
+  /* ---------- hints accordion / mission groups ---------- */
+  .hintstage button.hh{width:100%;border:0;background:transparent;padding:0;color:var(--txt);
+    font-family:inherit;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:7px;text-align:left}
+  .hintstage .hh .st{margin-left:auto}
+  .hintstage .chev{margin-left:6px;font-size:10px;color:var(--dim2);transition:.18s}
+  .hintstage.open .chev{transform:rotate(180deg)}
+  .hintbody{display:none}
+  .hintstage.open .hintbody{display:block}
+  .hintbody .hintitem:first-child{margin-top:9px}
+  .ms-ch{display:flex;align-items:center;gap:6px;margin:14px 0 2px;font-size:11px;font-weight:800;
+    letter-spacing:.04em;color:var(--dim2);font-family:var(--mono)}
+  .ms-ch i{margin-left:auto;font-style:normal;color:var(--dim)}
+  .ms-ch:first-child{margin-top:2px}
+  .m-win{padding:2px 0 10px 32px}
+  .labnote code{background:#131c27;border:1px solid #23303f;border-radius:5px;padding:1px 5px;font-size:11px;color:#cfe0f2}
+  .win .flags{display:flex;flex-direction:column;gap:6px;margin:0 0 14px}
+  .win .flags .flagbox{margin:0;justify-content:flex-start;padding:9px 10px;flex-direction:column;align-items:stretch;gap:5px}
+  .win .flags .fl{display:flex;align-items:center;gap:6px}
+  .win .flags .fk{font-size:9.5px;font-weight:800;color:var(--dim2);letter-spacing:.04em;font-family:var(--mono);text-align:left}
+  .win .flags code{font-size:12px;text-align:left;flex:1;min-width:0;word-break:break-all;line-height:1.35}
+  .win .flags .mini{flex:0 0 auto;padding:4px 9px}
+
   /* ---------- flag bar ---------- */
   .flagbar{position:fixed;left:0;right:0;bottom:0;z-index:40;
     background:rgba(9,13,19,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -251,7 +350,7 @@
   .winbtns{display:flex;gap:8px}
   .winbtns button,.winbtns a{flex:1;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:13.5px;
     border:1px solid var(--line2);background:#141d28;color:var(--txt)}
-  .winbtns a{background:linear-gradient(180deg,#8ff8d3,#5fe0b4);color:#06110d;border-color:transparent}
+  .winbtns a,.winbtns button.primary{background:linear-gradient(180deg,#8ff8d3,#5fe0b4);color:#06110d;border-color:transparent}
 
   .foot{margin:16px 0 6px;text-align:center;font-size:10.5px;color:#4c5e72;line-height:1.7}
   .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
@@ -264,13 +363,17 @@
 <div class="app">
   <header class="top">
     <div class="toprow">
-      <div class="brand"><span class="dot"></span>NOVA-CLOUD <small>해킹 랩</small></div>
+      <div class="brand"><span class="dot"></span>HACK LAB <small>워게임</small></div>
       <div class="spacer"></div>
       <div class="pill">🎯 <b id="progressPill">0/4</b></div>
       <button class="mission-btn" id="missionBtn">미션 ☰</button>
     </div>
+    <div class="chbar" id="chbar">
+      <button class="chb on" data-ch="nova"><span class="kind">CH.01 <i class="st" data-st="nova">0/4</i></span><b>NOVA-CLOUD</b></button>
+      <button class="chb" data-ch="neon"><span class="kind">CH.02 <i class="st" data-st="neon">0/3</i></span><b>NEON STORE</b></button>
+    </div>
     <div class="goal">
-      <span>타겟 <b>nova-cloud.internal</b></span>
+      <span>타겟 <b id="targetName">nova-cloud.internal</b></span>
       <span class="dots" id="stageDots"><i></i><i></i><i></i><i></i></span>
     </div>
   </header>
@@ -282,11 +385,15 @@
         <button class="iconbtn" id="homeBtn" aria-label="처음으로">⌂</button>
         <form class="addrform" id="addrForm" autocomplete="off">
           <div class="addrwrap">
-            <span class="origin" title="nova-cloud.internal">🔒</span>
+            <span class="origin" id="originTag" title="nova-cloud.internal">🔒</span>
+            <select class="msel" id="methodSel" aria-label="요청 메서드">
+              <option value="GET">GET</option>
+              <option value="POST">POST</option>
+            </select>
             <input id="addr" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"
                    aria-label="주소" value="/" />
           </div>
-          <button class="gobtn" type="submit">이동</button>
+          <button class="gobtn" type="submit" id="goBtn">이동</button>
         </form>
       </div>
       <div class="statusrow">
@@ -297,8 +404,24 @@
         <span class="sep">·</span>
         <span class="ck" id="ckState">🍪 세션 없음</span>
       </div>
+      <div class="reqbody" id="reqBodyWrap">
+        <button type="button" class="rb-head" id="rbToggle" aria-expanded="false" aria-controls="rbBox">
+          <span>📦</span><b>요청 본문</b><span class="tag">JSON</span>
+          <span class="rb-prev" id="rbPrev">비어 있음</span><span class="rb-chev">▾</span>
+        </button>
+        <div class="rb-box" id="rbBox">
+          <textarea id="reqBody" spellcheck="false" autocapitalize="off" autocorrect="off"
+                    placeholder='{"product_id":"hoodie01","price":150000}' aria-label="요청 본문 JSON"></textarea>
+          <div class="rb-foot">
+            <span class="jsst" id="jsonState">JSON 문법 검사</span>
+            <span style="flex:1"></span>
+            <button type="button" class="mini" id="rbPretty">정리</button>
+            <button type="button" class="mini" id="rbClear">비우기</button>
+          </div>
+        </div>
+      </div>
     </div>
-    <div class="labstrip">🧪 모의 서버 · https://nova-cloud.internal</div>
+    <div class="labstrip" id="labstrip">🧪 모의 서버 · https://nova-cloud.internal</div>
     <div class="qnav" id="qnav"></div>
     <div id="viewport" tabindex="-1"></div>
   </section>
@@ -348,7 +471,7 @@
     </div>
   </section>
 
-  <div class="foot">학습용 가상 서버입니다 · 모든 취약점은 의도적으로 심어 둔 것이며 실제 피해는 없습니다</div>
+  <div class="foot">학습용 가상 서비스입니다 · 모든 취약점은 의도적으로 심어 둔 것이며 실제 피해는 없습니다</div>
 </div>
 
 <div class="flagbar">
@@ -363,10 +486,10 @@
   <div class="sheetbox" id="sheetBox">
     <div class="grab"></div>
     <h3>미션 브리핑</h3>
-    <p class="lead">사내 클라우드 콘솔 <b>nova-cloud.internal</b>의 관리자 권한을 탈취하고 서버 안의 플래그를 확보하세요.</p>
+    <p class="lead">가상의 두 서비스를 뚫는 실습 워게임입니다. <b>CH.01</b> 사내 클라우드 콘솔을 끝냈다면 <b>CH.02</b> 가짜 쇼핑몰에서 실전 수법 3가지를 이어서 풀어 보세요.</p>
     <div id="missionList"></div>
     <div class="sheetbtns">
-      <button id="resetBtn">처음부터 다시</button>
+      <button id="resetBtn">이 챕터 다시</button>
       <button class="primary" id="closeSheet">계속 해킹하기</button>
     </div>
   </div>
@@ -374,26 +497,15 @@
 
 <div class="overlay" id="clearScreen">
   <div class="win">
-    <div class="trophy">🏆</div>
-    <h2>서버 장악 완료</h2>
-    <p>정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션, 4단계를 혼자 힘으로 뚫었습니다.</p>
-    <div class="flagbox">
-      <code id="clearFlag">FLAG{c00k13_t0_p1p3_c0mm4nd_pwn3d}</code>
-      <button class="mini" id="copyFlag">복사</button>
-    </div>
+    <div class="trophy" id="winIcon">🏆</div>
+    <h2 id="winTitle">서버 장악 완료</h2>
+    <p id="winDesc">정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션, 4단계를 혼자 힘으로 뚫었습니다.</p>
+    <div class="flags" id="winFlags"></div>
     <table>
-      <thead><tr><th>단계</th><th>기술</th><th>실제로 쓴 값</th></tr></thead>
-      <tbody>
-        <tr><td>1 정찰</td><td>robots.txt · 소스 주석</td><td><code>GET /robots.txt</code></td></tr>
-        <tr><td>2 파일</td><td>경로 탈출(Path Traversal) 우회</td><td><code>/api/view?doc=../../config.json</code></td></tr>
-        <tr><td>3 권한</td><td>세션 쿠키 변조(role=admin)</td><td><code>session=base64({"user":"guest","role":"admin"})</code></td></tr>
-        <tr><td>4 장악</td><td>명령어 인젝션 필터 우회</td><td><code>8.8.8.8| cat secret_flag.txt</code></td></tr>
-      </tbody>
+      <thead id="winThead"></thead>
+      <tbody id="winTbody"></tbody>
     </table>
-    <div class="winbtns">
-      <button id="againBtn">한 판 더</button>
-      <a href="https://buriburiyj.github.io/">개발 허브로</a>
-    </div>
+    <div class="winbtns" id="winBtns"></div>
   </div>
 </div>
 
@@ -409,10 +521,15 @@
 
   /* ---------- 상수 ---------- */
   var ORIGIN = "nova-cloud.internal";
+  var STORE_ORIGIN = "neon-store.shop";
   var APP = "/srv/app";
   var DOCROOT = "/srv/app/docs";
   var FLAG = "FLAG{c00k13_t0_p1p3_c0mm4nd_pwn3d}";
-  var STORE_KEY = "nova-hacklab-v1";
+  var FLAG_A = "FLAG{1d0r_0rd3r_101_l34k}";
+  var FLAG_B = "FLAG{pr1c3_t4mp3r_p01nts_pwn3d}";
+  var FLAG_C = "FLAG{0ps_c0ns0l3_l3g4cy_pwn3d}";
+  var SAVE_KEY = "hacklab-v2";
+  var LEGACY_KEY = "nova-hacklab-v1";
 
   /* ---------- 유틸 ---------- */
   function $(s){ return document.querySelector(s); }
@@ -467,34 +584,47 @@
 
   /* ---------- 상태 ---------- */
   var S = {
-    cookies: {},          /* name -> value */
+    ch: "nova",            /* nova | neon */
+    cookies: {},          /* name -> value (두 챕터 공용 저장소) */
     prog: { recon:false, file:false, cookie:false, rce:false, clear:false },
+    progStore: { a:false, b:false, c:false, clear:false },
+    submitted: { a:false, b:false, c:false },
+    shop: { points:5000, seq:105 },
     cur: null,            /* {url, method, res, ms} */
     back: [],
     reqs: [],
     hintOpen: {},         /* stage -> 펼친 힌트 개수 */
+    hintStore: {},        /* A/B/C -> 펼침 여부 */
     visited: [],
     started: false
   };
 
   function save(){
     try{
-      localStorage.setItem(STORE_KEY, JSON.stringify({
-        cookies: S.cookies, prog: S.prog, hintOpen: S.hintOpen, started: S.started
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        ch: S.ch, cookies: S.cookies, prog: S.prog, progStore: S.progStore, submitted: S.submitted,
+        shop: S.shop, hintOpen: S.hintOpen, hintStore: S.hintStore, started: S.started
       }));
     }catch(e){}
   }
   function load(){
     try{
-      var raw = localStorage.getItem(STORE_KEY);
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) raw = localStorage.getItem(LEGACY_KEY);   /* v1 → v2 이사 */
       if (!raw) return;
       var j = JSON.parse(raw);
-      if (j && typeof j === "object"){
-        S.cookies = j.cookies || {};
-        S.prog = Object.assign({recon:false,file:false,cookie:false,rce:false,clear:false}, j.prog||{});
-        S.hintOpen = j.hintOpen || {};
-        S.started = !!j.started;
-      }
+      if (!j || typeof j !== "object") return;
+      S.ch = (j.ch === "neon") ? "neon" : "nova";
+      S.cookies = j.cookies || {};
+      S.prog = Object.assign({recon:false,file:false,cookie:false,rce:false,clear:false}, j.prog||{});
+      S.progStore = Object.assign({a:false,b:false,c:false,clear:false}, j.progStore||{});
+      S.submitted = Object.assign({a:false,b:false,c:false}, j.submitted||{});
+      var sp = j.shop || {};
+      S.shop.points = (typeof sp.points === "number") ? sp.points : 5000;
+      S.shop.seq = (typeof sp.seq === "number") ? sp.seq : 105;
+      S.hintOpen = j.hintOpen || {};
+      S.hintStore = j.hintStore || {};
+      S.started = !!j.started;
     }catch(e){}
   }
 
@@ -579,6 +709,425 @@
     "",
     "# nova-cloud.internal · 내부 문서/관리 경로는 수집 금지"
   ].join("\n");
+
+  /* ============================================================
+     CH.02 · NEON STORE — 브라우저 안의 가상 쇼핑몰
+     ============================================================ */
+  var DEMO_ID = "fan01";
+  var DEMO_PW = "neon1234";
+
+  var PRODUCTS = [
+    { id:"hoodie01", name:"한정판 NEON 후드티", price:150000, tag:"LIMITED", emoji:"🧥",
+      desc:"형광 리플렉티브 프린트. 전 세계 100벌 한정, 회원 1인 1벌." },
+    { id:"keycap", name:"사이버 키캡 세트", price:45000, tag:"인기", emoji:"⌨️",
+      desc:"야광 PBT 키캡 108개. 체리 프로파일." },
+    { id:"sticker", name:"딸기 스티커 팩", price:3000, tag:"할인", emoji:"🍓",
+      desc:"홀로그램 스티커 12장. 노트북에 붙이세요." }
+  ];
+
+  var STORE_ORDERS = {
+    101: { id:101, buyer:"ops_team", uid:"u_001", item:"재고 점검 패키지", qty:1, paid:0,
+           status:"internal", created:"2026-12-02 09:14", memo:"직원 전용 — 고객에게 노출 금지",
+           admin_note:"정산 배치 토큰: " + FLAG_A },
+    102: { id:102, buyer:"kim**", uid:"u_087", item:"사이버 키캡 세트", qty:1, paid:45000,
+           status:"배송중", created:"2026-12-03 21:02", memo:"문 앞에 놓아 주세요" },
+    103: { id:103, buyer:"lee**", uid:"u_102", item:"딸기 스티커 팩", qty:3, paid:9000,
+           status:"결제완료", created:"2026-12-03 22:41", memo:"-" },
+    104: { id:104, buyer:"fan01", uid:"u_104", item:"딸기 스티커 팩", qty:1, paid:3000,
+           status:"배송완료", created:"2026-11-28 18:20", memo:"문 앞에 놔주세요" }
+  };
+
+  var STORE_ROBOTS = [
+    "User-agent: *",
+    "Disallow: /account",
+    "Disallow: /account/orders",
+    "Disallow: /checkout",
+    "Disallow: /api/",
+    "Disallow: /ops-console",
+    "",
+    "# 운영팀 메모 · 2026-11-30",
+    "#  - 신규 운영 콘솔(/ops-console)은 staff 토큰이 있어야 열립니다",
+    "#  - 구 콘솔(/ops-console/legacy)은 연말 정산 확인용으로 아직 열어 둠",
+    "#    (잠금 해제된 상태 그대로. 삭제하지 말 것)",
+    "",
+    "Sitemap: https://neon-store.shop/sitemap.xml"
+  ].join("\n");
+
+  var STORE_SITEMAP = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url><loc>https://neon-store.shop/</loc><priority>1.0</priority></url>',
+    '  <url><loc>https://neon-store.shop/product/hoodie01</loc><priority>0.9</priority></url>',
+    '  <url><loc>https://neon-store.shop/product/keycap</loc><priority>0.7</priority></url>',
+    '  <url><loc>https://neon-store.shop/product/sticker</loc><priority>0.6</priority></url>',
+    '  <url><loc>https://neon-store.shop/login</loc><priority>0.5</priority></url>',
+    '</urlset>'
+  ].join("\n");
+
+  function num(n){
+    var v = Math.round(Number(n) || 0);
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function findProduct(id){
+    for (var i=0;i<PRODUCTS.length;i++) if (PRODUCTS[i].id === id) return PRODUCTS[i];
+    return null;
+  }
+  function jsonRes(status, obj){
+    return res(status, JSON.stringify(obj, null, 2), "json", { "Content-Type":"application/json; charset=utf-8" });
+  }
+  function bodyObj(raw){
+    if (raw == null || raw === "") return {};
+    if (typeof raw === "object") return raw;
+    try { return JSON.parse(raw); } catch(e){ return null; }
+  }
+  function storeSession(){
+    var raw = S.cookies["ns"];
+    if (!raw) return null;
+    var dec = unb64(raw);
+    if (dec === null) return { raw: raw, json: null };
+    try { return { raw: raw, json: JSON.parse(dec) }; }
+    catch(e){ return { raw: raw, json: null }; }
+  }
+  function needLogin(){
+    return '<div class="srv-card">' +
+      '<div class="srv-alert warn">로그인이 필요한 페이지입니다.</div>' +
+      '<p class="srv-desc">체험용 계정으로 로그인하면 주문 내역과 포인트를 볼 수 있어요.</p>' +
+      '<a class="buybtn" href="/login">로그인하러 가기</a>' +
+      '</div>';
+  }
+
+  /* ---------- 쇼핑몰 공통 셀 ---------- */
+  function storeShell(inner, opts){
+    opts = opts || {};
+    var s = storeSession();
+    var who = (s && s.json)
+      ? '<span class="shop-me">' + esc(s.json.nick || "member") + ' · <b>' + num(S.shop.points) + 'P</b></span>'
+      : '<a class="shop-me" href="/login">로그인</a>';
+    return '' +
+      '<div class="srv shop">' +
+        '<div class="srv-top">' +
+          '<div class="srv-logo">🛍️ NEON STORE</div>' +
+          '<span class="srv-env">' + esc(opts.env || "live") + '</span>' +
+          who +
+        '</div>' +
+        '<div class="shop-nav">' +
+          '<a href="/">홈</a>' +
+          '<a href="/product/hoodie01">한정판</a>' +
+          '<a href="/account/orders">주문내역</a>' +
+          '<a href="/account">마이페이지</a>' +
+          ((s && s.json) ? '<a href="/logout">로그아웃</a>' : '') +
+        '</div>' +
+        inner +
+        '<div class="srv-foot">© 2026 NEON STORE · 결제대행 PAYNEON · 학습용 가상 상점</div>' +
+      '</div>';
+  }
+
+  /* ---------- 페이지: 홈 ---------- */
+  function storeHome(){
+    var s = storeSession();
+    var list = PRODUCTS.map(function(p){
+      return '<a class="prod" href="/product/' + p.id + '">' +
+        '<span class="thumb">' + p.emoji + '</span>' +
+        '<span class="pinfo"><span class="nm">' + esc(p.name) + ' <i class="tg">' + esc(p.tag) + '</i></span>' +
+        '<span class="pr">' + num(p.price) + 'P</span></span>' +
+        '<span class="go">›</span></a>';
+    }).join("");
+    return storeShell(
+      '<div class="shop-hero">' +
+        '<span class="shop-flag">DROP 12.04 · 24:00 까지</span>' +
+        '<h2>겨울 한정 드롭</h2>' +
+        '<p>한정판 후드티가 다시 돌아왔어요. 이번 드롭은 회원만 구매할 수 있어요.</p>' +
+      '</div>' +
+      '<div class="prodlist">' + list + '</div>' +
+      ((s && s.json)
+        ? '<div class="ticker">👤 ' + esc(s.json.nick) + ' 님 · 보유 포인트 <b>' + num(S.shop.points) + 'P</b> · 주문 내역은 <b>/account/orders</b></div>'
+        : '<div class="ticker">🔑 체험용 계정 — 아이디 <b>fan01</b> / 비밀번호 <b>neon1234</b></div>'),
+      { path:"/" }
+    );
+  }
+
+  /* ---------- 페이지: 상품 ---------- */
+  function storeProduct(p){
+    var s = storeSession();
+    var lack = (s && s.json && S.shop.points < p.price);
+    var inner =
+      '<div class="srv-card">' +
+        '<span class="shop-flag">' + esc(p.tag) + '</span>' +
+        '<h2 style="margin:9px 0 2px">' + esc(p.name) + '</h2>' +
+        '<div class="price">' + num(p.price) + 'P</div>' +
+        '<p class="srv-desc" style="margin-top:8px">' + esc(p.desc) + '</p>' +
+        ((s && s.json)
+          ? '<div class="pointbar">보유 포인트 <b>' + num(S.shop.points) + 'P</b>' +
+            (lack ? '<span class="lack">포인트 부족</span>' : '<span class="ok">구매 가능</span>') + '</div>'
+          : '') +
+        '<a class="buybtn" href="/checkout?pid=' + p.id + '">구매하기</a>' +
+        '<div class="srv-hint">결제는 포인트로만 가능해요. 배송비 무료.</div>' +
+      '</div>' +
+      '<div class="srv-card" style="margin-top:10px"><h3>상품 정보</h3><dl class="kv">' +
+        '<dt>상품 코드</dt><dd>' + esc(p.id) + '</dd>' +
+        '<dt>재고</dt><dd>한정 수량 (100벌)</dd>' +
+        '<dt>배송</dt><dd>12/06 발송 예정</dd>' +
+      '</dl></div>';
+    return storeShell(inner, { path:"/product/" + p.id });
+  }
+
+  /* ---------- 페이지: 주문서 ---------- */
+  function storeCheckout(p){
+    var s = storeSession();
+    if (!s || !s.json) return storeShell(needLogin(), { path:"/checkout" });
+    var payload = { product_id: p.id, price: p.price };
+    var apiAttr = esc(JSON.stringify({ method:"POST", path:"/api/checkout", body: payload }));
+    return storeShell(
+      '<div class="srv-card">' +
+        '<h3>주문서</h3>' +
+        '<div class="prod" style="margin:10px 0">' +
+          '<span class="thumb">' + p.emoji + '</span>' +
+          '<span class="pinfo"><span class="nm">' + esc(p.name) + '</span>' +
+          '<span class="pr">' + num(p.price) + 'P × 1</span></span>' +
+        '</div>' +
+        '<div class="pointbar">보유 포인트 <b>' + num(S.shop.points) + 'P</b></div>' +
+        '<div class="divider">결제 요청</div>' +
+        '<pre class="srv-pre">POST /api/checkout\nContent-Type: application/json\n\n' + esc(JSON.stringify(payload, null, 2)) + '</pre>' +
+        '<button type="button" class="srv-go" style="margin-top:10px" data-api=\'' + apiAttr + '\'>' + num(p.price) + 'P 결제하기</button>' +
+        '<div class="btnrow"><button type="button" class="mini" data-edit=\'' + apiAttr + '\'>✏️ 요청 편집기로 열기</button></div>' +
+        '<div class="srv-hint">결제는 위 JSON 본문을 서버로 그대로 보내 처리해요.</div>' +
+      '</div>', { path:"/checkout" });
+  }
+
+  /* ---------- 페이지: 로그인 ---------- */
+  function storeLogin(msg){
+    var alert = "";
+    if (msg === "fail") alert = '<div class="srv-alert bad">아이디 또는 비밀번호가 틀렸습니다.</div>';
+    if (msg === "empty") alert = '<div class="srv-alert warn">아이디와 비밀번호를 입력하세요.</div>';
+    return storeShell(
+      '<div class="srv-card">' +
+        '<h2 style="margin-top:0">로그인</h2>' +
+        '<p class="srv-desc">포인트로 결제하려면 회원 계정이 필요해요.</p>' +
+        alert +
+        '<form class="srv-form" method="POST" action="/login" autocomplete="off">' +
+          '<label>아이디<input type="text" name="id" placeholder="fan01" autocapitalize="off" autocorrect="off" spellcheck="false"></label>' +
+          '<label>비밀번호<input type="password" name="pw" placeholder="neon1234"></label>' +
+          '<button type="submit">로그인</button>' +
+        '</form>' +
+        '<div class="labnote"><b>🎫 체험용 계정</b><div style="margin-top:6px">아이디 <code>fan01</code> · 비밀번호 <code>neon1234</code></div></div>' +
+      '</div>', { path:"/login" });
+  }
+
+  /* ---------- 페이지: 마이페이지 ---------- */
+  function storeAccount(){
+    var s = storeSession();
+    if (!s || !s.json) return storeShell(needLogin(), { path:"/account" });
+    return storeShell(
+      '<div class="srv-alert ok">' + esc(s.json.nick) + ' 님, 환영합니다.</div>' +
+      '<div class="srv-card">' +
+        '<h3>마이페이지</h3>' +
+        '<dl class="kv">' +
+          '<dt>아이디</dt><dd>' + esc(s.json.nick) + '</dd>' +
+          '<dt>회원 번호</dt><dd>' + esc(s.json.uid) + '</dd>' +
+          '<dt>등급</dt><dd><span class="tag role">' + esc(s.json.grade || "MEMBER") + '</span></dd>' +
+          '<dt>포인트</dt><dd>' + num(S.shop.points) + 'P</dd>' +
+          '<dt>세션</dt><dd style="word-break:break-all">ns=' + esc(s.raw) + '</dd>' +
+        '</dl>' +
+        '<div class="srv-menu">' +
+          '<div class="it">🧾 주문 내역 <small>열람 가능</small></div>' +
+        '</div>' +
+        labNote("Set-Cookie 를 확인하세요",
+          '<span class="p">[응답 헤더]</span> Set-Cookie: ns=' + esc(s.raw) + '; Path=/; HttpOnly\n' +
+          '<span class="p">[디코드]</span> Base64 → ' + esc(JSON.stringify(s.json)),
+          "세션은 서명되지 않은 Base64(JSON)이에요. 이번 챕터 미션은 아니지만, 쿠키 탭에서 구조를 눈으로 확인해 두세요.") +
+      '</div>', { path:"/account" });
+  }
+
+  /* ---------- 페이지: 주문 내역 ---------- */
+  function storeOrders(){
+    var s = storeSession();
+    if (!s || !s.json) return storeShell(needLogin(), { path:"/account/orders" });
+    var apiAttr = esc(JSON.stringify({ method:"GET", path:"/api/orders/104", body:null }));
+    return storeShell(
+      '<div class="srv-card">' +
+        '<h3>주문 내역</h3>' +
+        '<p class="srv-desc">최근 주문 1건</p>' +
+        '<div class="srv-menu">' +
+          '<div class="it"><span class="oid">#104</span> 딸기 스티커 팩 <small>배송완료</small></div>' +
+        '</div>' +
+        '<button type="button" class="srv-go" style="margin-top:10px" data-api=\'' + apiAttr + '\'>주문 상세 보기 (JSON)</button>' +
+        '<div class="srv-hint">주문 상세는 쇼핑몰 앱과 같은 JSON API <code>/api/orders/{주문번호}</code> 로 불러옵니다.</div>' +
+      '</div>' +
+      '<div class="ticker">📡 실시간 주문 · <b>#103</b> 결제완료 · <b>#101</b> 내부테스트 · <b>#102</b> 배송중</div>',
+      { path:"/account/orders" });
+  }
+
+  /* ---------- 페이지: 404 ---------- */
+  function storeNotFound(path, method){
+    method = String(method || "GET").toUpperCase();
+    return res(404, storeShell(
+      '<div class="srv-card">' +
+        '<div class="srv-alert bad">404 Not Found</div>' +
+        '<pre class="srv-pre">' + esc(method + " " + path) + '</pre>' +
+        (method !== "GET" ? '<div class="srv-hint">이 주소는 <b>GET</b> 요청으로 열어야 합니다. 주소창 앞의 메서드를 GET 으로 바꿔 보세요.</div>' : '') +
+        '<div class="srv-links"><a href="/">홈으로</a><a href="/robots.txt">/robots.txt</a></div>' +
+      '</div>', { path:path }));
+  }
+
+  function storeOpsBlocked(){
+    return storeShell(
+      '<div class="srv-card">' +
+        '<div class="srv-alert bad">403 Forbidden — 접근이 거부되었습니다.</div>' +
+        '<p class="srv-desc">이 콘솔은 운영팀(staff) 전용입니다. 유효한 staff 토큰이 있어야 열립니다.</p>' +
+        '<dl class="kv"><dt>요청</dt><dd>GET /ops-console</dd><dt>토큰</dt><dd>없음</dd></dl>' +
+        '<div class="srv-links"><a href="/">상점으로 돌아가기</a></div>' +
+      '</div>', { path:"/ops-console", env:"staff" });
+  }
+
+  function storeOpsLegacy(){
+    S.progStore.c = true;
+    var rt = [
+      "[12-04 00:10] batch settle start",
+      "[12-04 00:10] payout target: 138 orders",
+      "[12-04 00:11] staff token rotation ... skipped",
+      "[12-04 00:11] settle key: " + FLAG_C,
+      "[12-04 00:11] batch settle done (1.24s)"
+    ].join("\n");
+    return storeShell(
+      '<div class="srv-alert warn">구 운영 콘솔 (legacy) · 인증 모듈이 제거된 상태입니다.</div>' +
+      '<div class="srv-card">' +
+        '<h3>운영 콘솔 v1.9</h3>' +
+        '<dl class="kv">' +
+          '<dt>오늘 매출</dt><dd>12,480,000원</dd>' +
+          '<dt>주문</dt><dd>138건</dd>' +
+          '<dt>반품</dt><dd>4건</dd>' +
+          '<dt>회원</dt><dd>9,412명</dd>' +
+        '</dl>' +
+        '<div class="divider">정산 배치 로그</div>' +
+        '<pre class="srv-pre">' + esc(rt) + '</pre>' +
+        '<div class="divider">회원 목록 (최근 가입)</div>' +
+        '<div class="srv-menu">' +
+          '<div class="it">u_104 · fan01 <small>VIP · 5,000P</small></div>' +
+          '<div class="it">u_102 · lee** <small>9,000P</small></div>' +
+          '<div class="it">u_001 · ops_team <small>staff</small></div>' +
+        '</div>' +
+        labNote("잠금이 풀린 구 콘솔",
+          '<span class="p">[경로]</span> /ops-console/legacy\n' +
+          '<span class="p">[원인]</span> 인증 미들웨어가 제거된 채로 배포됨\n' +
+          '<span class="p">[영향]</span> 매출·회원 목록·배치 토큰 노출',
+          "robots.txt 의 Disallow 목록과 운영팀 주석만으로도 이런 문을 찾을 수 있어요. 이게 정찰(Recon)입니다.") +
+        '<div style="margin-top:10px"><button type="button" class="mini acc" data-copy="' + FLAG_C + '">플래그 복사</button></div>' +
+      '</div>', { path:"/ops-console/legacy", env:"staff" });
+  }
+
+  /* ---------- API: 주문 조회 (IDOR) ---------- */
+  function storeApiOrder(id){
+    var s = storeSession();
+    if (!s || !s.json){
+      return jsonRes(401, { ok:false, error:"로그인이 필요합니다", usage:"POST /login" });
+    }
+    var oid = parseInt(id, 10);
+    if (!isFinite(oid)) return jsonRes(400, { ok:false, error:"주문 번호는 숫자여야 합니다", got:String(id) });
+    var o = STORE_ORDERS[oid];
+    if (!o) return jsonRes(404, { ok:false, error:"주문 #" + oid + " 을(를) 찾을 수 없습니다" });
+    var mine = (o.uid === s.json.uid);
+    var out = { ok:true, viewer:s.json.nick, order:o };
+    if (!mine){
+      S.progStore.a = true;
+      out._debug = "로그인 세션만 확인하고 주문 소유자(uid)는 확인하지 않았습니다. 이것이 IDOR 입니다.";
+    }
+    return jsonRes(200, out);
+  }
+
+  /* ---------- API: 결제 ---------- */
+  function storeCheckoutPost(raw){
+    var s = storeSession();
+    if (!s || !s.json) return jsonRes(401, { ok:false, error:"로그인이 필요합니다", usage:"POST /login" });
+    var b = bodyObj(raw);
+    if (b === null){
+      return jsonRes(400, { ok:false, error:"요청 본문이 JSON 이 아닙니다", hint:'Content-Type: application/json' });
+    }
+    var p = findProduct(b.product_id);
+    if (!p) return jsonRes(400, { ok:false, error:"알 수 없는 상품입니다", product_id:String(b.product_id) });
+    if (b.price === undefined || b.price === null || b.price === ""){
+      return jsonRes(400, { ok:false, error:"필수 항목 누락: price" });
+    }
+    var price = Number(b.price);
+    if (!isFinite(price) || price <= 0) return jsonRes(400, { ok:false, error:"price 는 1 이상의 숫자여야 합니다" });
+    price = Math.round(price);
+    if (price > S.shop.points){
+      return jsonRes(402, {
+        ok:false, error:"포인트가 부족합니다",
+        need: price, have: S.shop.points,
+        hint:"결제 금액은 요청 본문의 price 값으로 정해집니다."
+      });
+    }
+    /* 의도된 취약점: 서버가 상품 가격표와 대조하지 않고 클라이언트 price 를 그대로 사용 */
+    S.shop.points -= price;
+    var oid = S.shop.seq++;
+    S.progStore.b = true;
+    return jsonRes(200, {
+      ok:true,
+      order_id: oid,
+      product: p.name,
+      paid: price,
+      remaining_points: S.shop.points,
+      delivery: "한정판 굿즈는 12/06 발송 예정입니다.",
+      perk: "한정판 인증 토큰: " + FLAG_B,
+      _debug: "서버는 상품 가격표 대신 요청 본문의 price 를 결제 금액으로 사용했습니다 (검증 누락)."
+    });
+  }
+
+  function storeLoginPost(body){
+    var b = bodyObj(body) || {};
+    var id = String(b.id == null ? "" : b.id).trim().toLowerCase();
+    var pw = String(b.pw == null ? "" : b.pw);
+    if (!id || !pw) return res(400, storeLogin("empty"));
+    if (id !== DEMO_ID || pw !== DEMO_PW) return res(401, storeLogin("fail"));
+    var tok = b64(JSON.stringify({ uid:"u_104", nick:"fan01", grade:"VIP" }));
+    S.cookies["ns"] = tok;
+    return res(302, "", "text/html", { Location:"/account", "Set-Cookie":"ns=" + tok + "; Path=/; HttpOnly" });
+  }
+
+  /* ---------- 쇼핑몰 라우터 ---------- */
+  function storeRoute(method, path, q, body){
+    var m = String(method || "GET").toUpperCase();
+    if (m === "GET"){
+      switch (path){
+        case "/": return res(200, storeHome());
+        case "/login": return res(200, storeLogin(""));
+        case "/logout":
+          delete S.cookies["ns"];
+          return res(302, "", "text/html", { Location:"/" });
+        case "/robots.txt":
+          return res(200, STORE_ROBOTS, "text/plain", { "Content-Type":"text/plain; charset=utf-8" });
+        case "/sitemap.xml":
+          return res(200, STORE_SITEMAP, "text/plain", { "Content-Type":"application/xml; charset=utf-8" });
+        case "/account": return res(200, storeAccount());
+        case "/account/orders": return res(200, storeOrders());
+        case "/checkout": {
+          var pp = findProduct(q.pid || "hoodie01");
+          if (!pp) return storeNotFound(path, "GET");
+          return res(200, storeCheckout(pp));
+        }
+        case "/ops-console": return res(403, storeOpsBlocked());
+        case "/ops-console/legacy": return res(200, storeOpsLegacy());
+        case "/api/orders":
+          return jsonRes(400, { ok:false, error:"주문 번호가 필요합니다", usage:"GET /api/orders/{id}" });
+      }
+      if (path.indexOf("/product/") === 0){
+        var prod = findProduct(path.slice(9));
+        if (!prod) return storeNotFound(path, "GET");
+        return res(200, storeProduct(prod));
+      }
+      var mo = path.match(/^\/api\/orders\/([^\/]+)$/);
+      if (mo) return storeApiOrder(mo[1]);
+      return storeNotFound(path, "GET");
+    }
+    if (m === "POST"){
+      if (path === "/login") return storeLoginPost(body);
+      if (path === "/api/checkout") return storeCheckoutPost(body);
+      return storeNotFound(path, "POST");
+    }
+    return res(405, storeShell(
+      '<div class="srv-card"><div class="srv-alert bad">405 Method Not Allowed</div>' +
+      '<pre class="srv-pre">' + esc(m + " " + path) + '</pre></div>', { path:path }));
+  }
 
   /* ---------- 응답 뼈대 ---------- */
   function res(status, body, type, headers){
@@ -1009,28 +1558,35 @@
 
   function navigate(url, opts){
     opts = opts || {};
-    var method = opts.method || "GET";
+    var method = String(opts.method || "GET").toUpperCase();
     url = normalizeInput(url);
+    var rawBody = null, ctype = null;
+    if (method !== "GET"){
+      rawBody = (opts.body == null) ? "" : opts.body;
+      ctype = (typeof rawBody === "string") ? "application/json" : "application/x-www-form-urlencoded";
+    }
 
     var t0 = performance.now();
-    var out, err = null;
+    var out;
     try{
       var sp = splitUrl(url);
-      out = (method === "GET") ? GET(sp.path, sp.query) : POST(sp.path, sp.query, opts.body || {});
+      out = dispatch(method, sp.path, sp.query, rawBody);
       if (out.status >= 300 && out.status < 400 && out.headers.Location){
         var loc = out.headers.Location;
         var sp2 = splitUrl(loc);
-        var out2 = GET(sp2.path, sp2.query);
-        log(method, url, out, performance.now() - t0);
+        log(method, url, out, performance.now() - t0, rawBody, ctype);
         S.back.push(url);
-        url = loc; out = out2;
-        render(url, method, out);
-        S.cur = { url: url, method: method, res: out, body: opts.body || null };
+        if (S.back.length > 40) S.back.shift();
+        var out2 = dispatch("GET", sp2.path, sp2.query, null);
+        url = normalizeInput(loc);
+        var ms2 = Math.max(1, Math.round(performance.now() - t0));
+        log("GET", url, out2, ms2, null, null);
+        S.cur = { url: url, method: "GET", res: out2, ms: ms2, body: null };
+        render(url, "GET", out2);
         save(); updateUI();
         return;
       }
     }catch(e){
-      err = e;
       out = res(500, '<div class="srv" style="padding:18px"><h3>500 Internal Server Error</h3><pre class="srv-pre">' + esc(e && e.message) + '</pre></div>', "text/html");
     }
     var ms = Math.max(1, Math.round(performance.now() - t0));
@@ -1038,23 +1594,26 @@
     if (S.cur) S.back.push(S.cur.url);
     if (S.back.length > 40) S.back.shift();
 
-    S.cur = { url: url, method: method, res: out, ms: ms, body: opts.body || null };
+    S.cur = { url: url, method: method, res: out, ms: ms, body: rawBody };
     if (S.visited[S.visited.length - 1] !== url){
       S.visited.push(url);
       if (S.visited.length > 30) S.visited.shift();
     }
-    log(method, url, out, ms, opts.body || null);
+    log(method, url, out, ms, rawBody, ctype);
     render(url, method, out);
     save();
     updateUI();
-    if (S.prog.rce && S.prog.cookie && !S.prog.clear) { /* clear는 플래그 제출에서 */ }
-    maybeShowClear();
   }
 
-  function log(method, url, out, ms, body){
-    var reqHeaders = { Host: ORIGIN };
+  function dispatch(method, path, q, body){
+    if (S.ch === "neon") return storeRoute(method, path, q, body);
+    return (method === "GET") ? GET(path, q) : POST(path, q, body || {});
+  }
+
+  function log(method, url, out, ms, body, ctype){
+    var reqHeaders = { Host: (S.ch === "neon" ? STORE_ORIGIN : ORIGIN) };
     if (Object.keys(S.cookies).length) reqHeaders["Cookie"] = cookieHeader();
-    if (body) reqHeaders["Content-Type"] = "application/x-www-form-urlencoded";
+    if (body) reqHeaders["Content-Type"] = ctype || "application/x-www-form-urlencoded";
     S.reqs.unshift({
       method: method, url: url, status: out.status, ms: Math.round(ms),
       type: out.type, reqHeaders: reqHeaders,
@@ -1085,6 +1644,8 @@
     if (term) vp.scrollTop = Math.max(0, term.offsetTop - 8);
 
     $("#addr").value = url;
+    if (S.ch === "neon" && method) $("#methodSel").value = method;
+    updateChrome();
     setStatus(method, out);
     renderSource(out);
     renderCookies();
@@ -1093,14 +1654,31 @@
     updateUI();
   }
 
+  function updateChrome(){
+    var neon = (S.ch === "neon");
+    $("#labstrip").textContent = neon
+      ? "🧪 가상 상점 · https://neon-store.shop · 학습용 결제"
+      : "🧪 모의 서버 · https://nova-cloud.internal";
+    document.title = neon
+      ? "NEON STORE 침투 · HACK LAB 워게임"
+      : "NOVA-CLOUD 해킹 랩 · HACK LAB 워게임";
+  }
+
   function setStatus(method, out){
     var badge = $("#statusBadge");
     badge.textContent = method + " " + out.status;
     badge.className = "badge " + (out.status < 300 ? "ok" : out.status < 400 ? "warn" : "bad");
-    $("#ctype").textContent = out.type === "text/html" ? (out.headers["Content-Type"] || "text/html") : (out.type === "text/plain" ? "text/plain" : "application/json");
+    $("#ctype").textContent = out.type === "text/html" ? (out.headers["Content-Type"] || "text/html") : (out.type === "text/plain" ? ((out.headers["Content-Type"] || "text/plain").replace(/; charset=.*/, "")) : "json");
     $("#timing").textContent = (S.cur && S.cur.ms ? S.cur.ms : 0) + "ms";
-    var s = session();
     var ck = $("#ckState");
+    if (S.ch === "neon"){
+      var ss = storeSession();
+      if (!ss) { ck.textContent = "🍪 ns 없음 · 로그인 전"; ck.style.color = ""; }
+      else if (!ss.json) { ck.textContent = "🍪 ns (해석 불가)"; ck.style.color = "var(--bad)"; }
+      else { ck.textContent = "🍪 " + (ss.json.nick || "?") + " · " + num(S.shop.points) + "P"; ck.style.color = "var(--accent)"; }
+      return;
+    }
+    var s = session();
     if (!s) { ck.textContent = "🍪 세션 없음"; ck.style.color = ""; }
     else if (!s.json) { ck.textContent = "🍪 session (해석 불가)"; ck.style.color = "var(--bad)"; }
     else { ck.textContent = "🍪 role=" + (s.json.role || "?") + " · " + (s.json.user || "?"); ck.style.color = s.json.role === "admin" ? "var(--accent)" : "var(--warn)"; }
@@ -1132,11 +1710,14 @@
   });
 
   /* ---------- 쿠키 편집기 ---------- */
+  function chapterCookieName(){ return S.ch === "neon" ? "ns" : "session"; }
   function renderCookies(){
     var box = $("#cookieList");
     var names = Object.keys(S.cookies);
     if (!names.length){
-      box.innerHTML = '<div class="empty">쿠키가 없습니다. /guest 로 들어가면 session 쿠키가 발급됩니다.</div>';
+      box.innerHTML = '<div class="empty">쿠키가 없습니다. ' +
+        (S.ch === "neon" ? "/login 에서 체험 계정으로 로그인하면 ns 쿠키가 발급됩니다."
+                         : "/guest 로 들어가면 session 쿠키가 발급됩니다.") + '</div>';
       return;
     }
     box.innerHTML = names.map(function(n){
@@ -1146,7 +1727,7 @@
         '<button class="del" data-del="' + esc(n) + '" aria-label="삭제">×</button>' +
         '</div>';
     }).join("");
-    var s = session();
+    var s = (S.ch === "neon") ? storeSession() : session();
     if (s && s.json && $("#b64Area") && !$("#b64Area").dataset.touched){
       $("#b64Area").value = s.raw;
       $("#jsonArea").value = JSON.stringify(s.json, null, 2);
@@ -1201,10 +1782,11 @@
     }catch(e){
       out = b64(raw);
     }
-    S.cookies["session"] = out;
+    var nm = chapterCookieName();
+    S.cookies[nm] = out;
     $("#b64Area").value = out;
     save(); renderCookies(); setStatusRefresh();
-    toast("session 쿠키로 저장했어요");
+    toast(nm + " 쿠키로 저장했어요");
   });
 
   /* ---------- 네트워크 로그 ---------- */
@@ -1233,7 +1815,7 @@
     lines.push(r.method + " " + r.url + " → " + r.status);
     lines.push("── 요청 헤더 ──");
     Object.keys(r.reqHeaders).forEach(function(k){ lines.push(k + ": " + r.reqHeaders[k]); });
-    if (r.body) lines.push("body: " + JSON.stringify(r.body));
+    if (r.body) lines.push("body: " + (typeof r.body === "string" ? r.body : JSON.stringify(r.body)));
     lines.push("── 응답 헤더 ──");
     lines.push("Content-Type: " + (r.type === "text/html" ? "text/html; charset=utf-8" : r.type === "text/plain" ? "text/plain; charset=utf-8" : "application/json"));
     Object.keys(r.resHeaders).forEach(function(k){ lines.push(k + ": " + r.resHeaders[k]); });
@@ -1256,7 +1838,7 @@
     var name = b.getAttribute("data-tab");
     document.querySelectorAll(".tab").forEach(function(t){ t.classList.toggle("on", t === b); });
     document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("on", p.id === "panel-" + name); });
-    if (name === "source" && !S.prog.recon && S.cur){
+    if (name === "source" && S.ch === "nova" && !S.prog.recon && S.cur){
       if (S.cur.res.type === "text/html" || String(S.cur.res.body).indexOf("<!--") !== -1){
         S.prog.recon = true; save(); updateUI(); renderHints();
       }
@@ -1270,35 +1852,72 @@
     { key:"cookie", t:"3. 쿠키 변조 — 관리자 되기", d:"게스트 세션을 role=admin 으로 바꿔 /admin/ping 을 통과하세요." },
     { key:"rce",    t:"4. 명령어 인젝션 — 서버 장악", d:"차단 기호를 우회해 secret_flag.txt 내용을 읽어 내세요." }
   ];
+  var MISSIONS_STORE = [
+    { key:"a", t:"A. 주문 조회 IDOR", d:"주문 번호만 바꿔 다른 사람의 주문과 직원용 메모를 열람하세요." },
+    { key:"b", t:"B. 결제 금액 변조", d:"보유 5,000P 로 150,000P 한정판 후드티를 결제하세요." },
+    { key:"c", t:"C. 숨은 관리자 경로", d:"robots.txt 의 Disallow 목록에서 관리자 콘솔을 찾아 여세요." }
+  ];
+  var KEYS_NOVA = ["recon","file","cookie","rce"];
+  var KEYS_STORE = ["a","b","c"];
 
-  function doneCount(){
+  function chapterKeys(){ return (S.ch === "neon") ? KEYS_STORE : KEYS_NOVA; }
+  function chapterProg(){ return (S.ch === "neon") ? S.progStore : S.prog; }
+  function countOf(prog, keys){
     var n = 0;
-    MISSIONS.forEach(function(m){ if (S.prog[m.key]) n++; });
+    keys.forEach(function(k){ if (prog[k]) n++; });
     return n;
   }
+  function doneCount(){ return countOf(chapterProg(), chapterKeys()); }
+
   function updateUI(){
-    var n = doneCount();
-    $("#progressPill").textContent = n + "/4";
-    var dots = $("#stageDots").children;
-    for (var i=0;i<dots.length;i++) dots[i].classList.toggle("on", i < n);
+    var keys = chapterKeys();
+    var n = countOf(chapterProg(), keys);
+    $("#progressPill").textContent = n + "/" + keys.length;
+    renderDots();
+    var stNova = document.querySelector('[data-st="nova"]');
+    var stNeon = document.querySelector('[data-st="neon"]');
+    if (stNova) stNova.textContent = countOf(S.prog, KEYS_NOVA) + "/4";
+    if (stNeon) stNeon.textContent = countOf(S.progStore, KEYS_STORE) + "/3";
     renderMissions();
     renderHints();
     setStatusRefresh();
   }
 
+  function renderDots(){
+    var keys = chapterKeys();
+    var n = countOf(chapterProg(), keys);
+    $("#stageDots").innerHTML = keys.map(function(k, i){
+      return '<i class="' + (i < n ? "on" : "") + '"></i>';
+    }).join("");
+  }
+
+  function mItem(done, t, d){
+    return '<div class="m-item ' + (done ? "done" : "") + '">' +
+      '<div class="bx">✓</div>' +
+      '<div><div class="tt">' + esc(t) + '</div><div class="dd">' + esc(d) + '</div></div>' +
+      '</div>';
+  }
+
   function renderMissions(){
     var box = $("#missionList");
-    box.innerHTML = MISSIONS.map(function(m){
-      var d = S.prog[m.key];
-      return '<div class="m-item ' + (d ? "done" : "") + '">' +
-        '<div class="bx">✓</div>' +
-        '<div><div class="tt">' + esc(m.t) + '</div><div class="dd">' + esc(m.d) + '</div></div>' +
-        '</div>';
-    }).join("") +
-    '<div class="m-item ' + (S.prog.clear ? "done" : "") + '">' +
-      '<div class="bx">✓</div><div><div class="tt">🏁 플래그 제출</div>' +
-      '<div class="dd">찾은 FLAG 를 아래 칸에 넣고 제출하면 클리어.</div></div></div>';
+    box.innerHTML =
+      '<div class="ms-ch"><span>CH.01 · NOVA-CLOUD</span><i>' + countOf(S.prog, KEYS_NOVA) + '/4</i></div>' +
+      MISSIONS.map(function(m){ return mItem(S.prog[m.key], m.t, m.d); }).join("") +
+      mItem(S.prog.clear, "🏁 플래그 제출", "nova-cloud 에서 찾은 FLAG 를 아래 칸에 제출하면 챕터 클리어.") +
+      (S.prog.clear ? '<div class="m-win"><button type="button" class="mini" data-win="nova">🏆 클리어 기록 보기</button></div>' : '') +
+      '<div class="ms-ch"><span>CH.02 · NEON STORE</span><i>' + countOf(S.progStore, KEYS_STORE) + '/3</i></div>' +
+      MISSIONS_STORE.map(function(m){ return mItem(S.progStore[m.key], m.t, m.d); }).join("") +
+      mItem(S.progStore.clear, "🏁 플래그 3개 제출",
+        (function(){ var n=0; KEYS_STORE.forEach(function(k){ if (S.submitted[k]) n++; }); return n; })() +
+        "/3 제출됨 · A·B·C 플래그를 각각 제출하면 챕터 클리어.") +
+      (S.progStore.clear ? '<div class="m-win"><button type="button" class="mini" data-win="neon">🏆 클리어 기록 보기</button></div>' : "");
   }
+  $("#missionList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-win]");
+    if (!b) return;
+    $("#missionSheet").classList.remove("on");
+    showClear(b.getAttribute("data-win"));
+  });
 
   /* ---------- 힌트 ---------- */
   var HINTS = {
@@ -1336,6 +1955,33 @@
     }
   };
 
+  var HINTS_STORE = {
+    a: {
+      t:"A. 주문 조회 IDOR",
+      items:[
+        "내 주문은 <b>#104</b> 하나예요. 상세는 <code>/api/orders/104</code> 처럼 주문 번호를 받는 JSON API 로 불러와요. 위 주소창에서 직접 보내 보세요.",
+        "서버는 <b>로그인했는지</b>만 확인하고, <b>이 주문이 내 것인지</b>는 확인하지 않아요. 주문 번호만 <code>101</code> 로 바꿔 보세요.",
+        "<code>GET /api/orders/101</code> → 운영팀 주문에 달린 <b>admin_note</b> 에 플래그가 있어요."
+      ]
+    },
+    b: {
+      t:"B. 결제 금액 변조",
+      items:[
+        "후드티는 <b>150,000P</b>, 내 포인트는 <b>5,000P</b> 예요. 그냥 결제하면 실패해요.",
+        "주문서에서 <b>✏️ 요청 편집기로 열기</b>를 누르면 결제 요청 JSON 이 그대로 열려요. 서버는 이 <code>price</code> 를 다시 계산하지 않아요.",
+        "메서드를 <code>POST</code> 로 두고 <code>/api/checkout</code> 에 <code>price</code> 를 5000 이하로 바꿔 보내면 5,000P 로 결제돼요."
+      ]
+    },
+    c: {
+      t:"C. 숨은 관리자 경로",
+      items:[
+        "쇼핑몰도 검색 로봇에게 지도를 보여 줘요. 주소창에 <code>/robots.txt</code> 를 입력해 보세요.",
+        "<code>Disallow</code> 목록에 관리자 경로가 있고, 아래 운영팀 주석에 예전 콘솔 이야기가 있어요.",
+        "<code>/ops-console/legacy</code> 로 들어가면 잠금이 풀린 구 콘솔에서 플래그를 볼 수 있어요."
+      ]
+    }
+  };
+
   function currentStage(){
     if (!S.prog.recon) return "recon";
     if (!S.prog.file) return "file";
@@ -1345,6 +1991,7 @@
   }
 
   function renderHints(){
+    if (S.ch === "neon") return renderStoreHints();
     var box = $("#hintBox");
     var cur = currentStage();
     var html = "";
@@ -1371,7 +2018,48 @@
     box.innerHTML = html;
   }
 
+  function storeStage(){
+    if (!S.progStore.a) return "a";
+    if (!S.progStore.b) return "b";
+    if (!S.progStore.c) return "c";
+    return "flag";
+  }
+
+  function renderStoreHints(){
+    var box = $("#hintBox");
+    var cur = storeStage();
+    var html = "";
+    ["a","b","c"].forEach(function(k){
+      var h = HINTS_STORE[k];
+      var open = !!S.hintStore[k];
+      var done = S.progStore[k];
+      var isCur = (k === cur);
+      html += '<div class="hintstage ' + (isCur ? "cur" : "") + ' ' + (done ? "done" : "") + ' ' + (open ? "open" : "") + '">' +
+        '<button type="button" class="hh" data-acc="' + k + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '<span class="n">' + (done ? "✓" : k.toUpperCase()) + '</span>' + esc(h.t) +
+          '<span class="st">' + (done ? "완료" : isCur ? "진행 중" : "대기") + '</span>' +
+          '<span class="chev">▾</span></button>' +
+        '<div class="hintbody">' +
+          h.items.map(function(x){ return '<div class="hintitem">' + x + '</div>'; }).join("") +
+        '</div></div>';
+    });
+    if (S.progStore.clear){
+      html += '<div class="hintstage done"><div class="hh"><span class="n">✓</span>챕터 클리어<span class="st">완료</span></div></div>';
+    } else if (cur === "flag"){
+      html += '<div class="hintstage cur"><div class="hh"><span class="n">🏁</span>플래그 제출<span class="st">진행 중</span></div>' +
+        '<div class="hintitem">모은 플래그 3개를 아래 FLAG 칸에 하나씩 넣고 제출하세요.</div></div>';
+    }
+    box.innerHTML = html;
+  }
+
   $("#hintBox").addEventListener("click", function(e){
+    var acc = e.target.closest("[data-acc]");
+    if (acc){
+      var ak = acc.getAttribute("data-acc");
+      S.hintStore[ak] = !S.hintStore[ak];
+      save(); renderHints();
+      return;
+    }
     var b = e.target.closest("[data-hint]");
     if (!b) return;
     var k = b.getAttribute("data-hint");
@@ -1380,29 +2068,107 @@
   });
 
   /* ---------- 미션 시트 ---------- */
-  $("#missionBtn").addEventListener("click", function(){ $("#missionSheet").classList.add("on"); });
+  $("#missionBtn").addEventListener("click", function(){
+    $("#missionSheet").classList.add("on");
+    $("#sheetBox").scrollTop = 0;
+  });
   $("#closeSheet").addEventListener("click", function(){ $("#missionSheet").classList.remove("on"); });
   $("#missionSheet").addEventListener("click", function(e){
     if (e.target === $("#missionSheet")) $("#missionSheet").classList.remove("on");
   });
   $("#resetBtn").addEventListener("click", function(){
-    S.cookies = {}; S.back = []; S.reqs = []; S.visited = [];
-    S.prog = { recon:false, file:false, cookie:false, rce:false, clear:false };
-    S.hintOpen = {}; S.cur = null;
+    if (S.ch === "neon"){
+      delete S.cookies["ns"];
+      S.progStore = { a:false, b:false, c:false, clear:false };
+      S.submitted = { a:false, b:false, c:false };
+      S.shop = { points:5000, seq:105 };
+      S.hintStore = {};
+    } else {
+      S.prog = { recon:false, file:false, cookie:false, rce:false, clear:false };
+      S.hintOpen = {};
+      delete S.cookies["session"];
+    }
+    S.back = []; S.reqs = []; S.visited = []; S.cur = null;
     save();
     $("#missionSheet").classList.remove("on");
     $("#clearScreen").classList.remove("on");
     $("#flagInput").value = "";
     $("#sourceBox").textContent = "페이지를 열면 여기에 서버가 보낸 원본 HTML이 그대로 표시됩니다.";
+    $("#reqBody").value = ""; $("#methodSel").value = "GET"; syncBodyUI();
     navigate("/");
-    toast("처음부터 다시 시작합니다");
+    toast("이 챕터를 처음부터 다시 시작합니다");
+  });
+
+  /* ---------- 요청 본문 편집기 ---------- */
+  function setJsonState(msg, cls){
+    var el = $("#jsonState");
+    el.textContent = msg;
+    el.className = "jsst" + (cls ? " " + cls : "");
+  }
+  function syncBodyUI(){
+    var t = $("#reqBody").value;
+    var v = t.trim();
+    $("#rbPrev").textContent = v ? (v.length > 34 ? v.slice(0,33) + "…" : v) : "비어 있음";
+    if (!v){ setJsonState("비어 있음 (본문 없이 전송)", ""); return true; }
+    try { JSON.parse(v); setJsonState("JSON ✓  " + v.length + "자", "ok"); return true; }
+    catch(e){ setJsonState("JSON 오류 — 문법을 확인하세요", "bad"); return false; }
+  }
+  function applyApi(cfg, go){
+    if (cfg.method) $("#methodSel").value = String(cfg.method).toUpperCase();
+    if (cfg.path) $("#addr").value = cfg.path;
+    $("#reqBody").value = (cfg.body == null) ? "" : JSON.stringify(cfg.body, null, 2);
+    syncBodyUI();
+    if (go){
+      navigate($("#addr").value, {
+        method: cfg.method || "GET",
+        body: (cfg.body == null) ? null : JSON.stringify(cfg.body)
+      });
+      return;
+    }
+    $("#reqBodyWrap").classList.add("open");
+    $("#rbToggle").setAttribute("aria-expanded", "true");
+    try { $("#reqBodyWrap").scrollIntoView({ block:"nearest" }); } catch(e){}
+    setTimeout(function(){ try{ $("#reqBody").focus(); }catch(e){} }, 140);
+    toast("편집기에 불러왔어요 — 값을 고치고 전송하세요");
+  }
+  $("#rbToggle").addEventListener("click", function(){
+    var on = $("#reqBodyWrap").classList.toggle("open");
+    this.setAttribute("aria-expanded", on ? "true" : "false");
+  });
+  $("#reqBody").addEventListener("input", function(){ syncBodyUI(); });
+  $("#rbPretty").addEventListener("click", function(){
+    var v = $("#reqBody").value.trim();
+    if (!v){ toast("본문이 비어 있어요"); return; }
+    try { $("#reqBody").value = JSON.stringify(JSON.parse(v), null, 2); syncBodyUI(); toast("정리했어요"); }
+    catch(e){ setJsonState("JSON 오류 — 문법을 확인하세요", "bad"); toast("JSON 문법이 틀렸어요"); }
+  });
+  $("#rbClear").addEventListener("click", function(){
+    $("#reqBody").value = ""; syncBodyUI();
+  });
+  /* 주소를 직접 고쳐 쓰면 "페이지 열기(GET)"로 본다 */
+  $("#addr").addEventListener("input", function(){
+    if (S.ch === "neon" && $("#methodSel").value !== "GET") $("#methodSel").value = "GET";
   });
 
   /* ---------- 주소창 & 내비 ---------- */
   $("#addrForm").addEventListener("submit", function(e){
     e.preventDefault();
     S.started = true;
-    navigate($("#addr").value);
+    if (S.ch === "neon"){
+      var m = $("#methodSel").value;
+      var raw = null;
+      if (m !== "GET"){
+        var t = $("#reqBody").value.trim();
+        if (t){
+          try { JSON.parse(t); }
+          catch(err){ setJsonState("JSON 오류 — 문법을 확인하세요", "bad"); toast("본문 JSON 문법이 틀렸어요"); return; }
+          raw = t;
+        }
+      }
+      navigate($("#addr").value, { method:m, body:raw });
+    } else {
+      navigate($("#addr").value);
+    }
     $("#addr").blur();
   });
   $("#homeBtn").addEventListener("click", function(){ navigate("/"); });
@@ -1416,6 +2182,18 @@
 
   /* ---------- mock 페이지 클릭/폼 가로채기 ---------- */
   $("#viewport").addEventListener("click", function(e){
+    var api = e.target.closest("[data-api]");
+    if (api){
+      try { applyApi(JSON.parse(api.getAttribute("data-api")), true); }
+      catch(err){ toast("요청을 읽을 수 없어요"); }
+      return;
+    }
+    var ed = e.target.closest("[data-edit]");
+    if (ed){
+      try { applyApi(JSON.parse(ed.getAttribute("data-edit")), false); }
+      catch(err){ toast("요청을 읽을 수 없어요"); }
+      return;
+    }
     var a = e.target.closest("a[href]");
     if (a){
       var href = a.getAttribute("href");
@@ -1445,40 +2223,153 @@
   });
 
   /* ---------- 플래그 제출 ---------- */
+  var FLAGS = { nova:FLAG, a:FLAG_A, b:FLAG_B, c:FLAG_C };
+
   function submitFlag(){
     var v = $("#flagInput").value.trim();
     if (!v){ toast("플래그를 입력하세요"); return; }
-    var normal = v.replace(/\s+/g,"");
-    if (normal === FLAG){
-      S.prog.clear = true;
-      ["recon","file","cookie","rce"].forEach(function(k){ S.prog[k] = true; });
-      save(); updateUI();
-      $("#clearScreen").classList.add("on");
-      $("#clearFlag").textContent = FLAG;
-    } else {
+    var normal = v.replace(/\s+/g, "");
+    var key = null;
+    Object.keys(FLAGS).forEach(function(k){ if (FLAGS[k] === normal) key = k; });
+    if (!key){
       toast("틀렸어요 — 대소문자와 중괄호를 그대로 확인하세요");
+      return;
     }
+    if (key === "nova"){
+      S.prog.clear = true;
+      KEYS_NOVA.forEach(function(k){ S.prog[k] = true; });
+      save();
+      if (S.ch === "neon") setChapter("nova");
+      updateUI();
+      showClear("nova");
+      $("#flagInput").value = "";
+      return;
+    }
+    S.progStore[key] = true;
+    S.submitted[key] = true;
+    save();
+    if (S.ch !== "neon") setChapter("neon");
+    updateUI();
+    if (S.submitted.a && S.submitted.b && S.submitted.c){
+      S.progStore.clear = true;
+      save(); updateUI();
+      showClear("neon");
+    } else {
+      var sc = 0; KEYS_STORE.forEach(function(k){ if (S.submitted[k]) sc++; });
+      toast("미션 " + key.toUpperCase() + " 플래그 확인! (플래그 " + sc + "/3)");
+    }
+    $("#flagInput").value = "";
   }
+
+  function showClear(ch){
+    var neon = (ch === "neon");
+    $("#winIcon").textContent = neon ? "🛍️" : "🏆";
+    $("#winTitle").textContent = neon ? "NEON STORE 장악 완료" : "서버 장악 완료";
+    $("#winDesc").textContent = neon
+      ? "IDOR · 결제 금액 변조 · 숨은 관리자 경로. 진짜 쇼핑몰에서 통하는 3가지 수법을 혼자 힘으로 뚫었습니다."
+      : "정찰 → 경로 탈출 → 쿠키 변조 → 명령어 인젝션, 4단계를 혼자 힘으로 뚫었습니다.";
+    if (neon){
+      $("#winFlags").innerHTML = [
+        ["A · IDOR", FLAG_A],
+        ["B · 결제 변조", FLAG_B],
+        ["C · 숨은 콘솔", FLAG_C]
+      ].map(function(x){
+        return '<div class="flagbox"><span class="fk">' + x[0] + '</span>' +
+          '<div class="fl"><code>' + x[1] + '</code>' +
+          '<button type="button" class="mini" data-copy="' + x[1] + '">복사</button></div></div>';
+      }).join("");
+      $("#winBtns").innerHTML = '<button id="againBtn">한 판 더</button>' +
+        '<a href="https://buriburiyj.github.io/">개발 허브로</a>';
+      $("#winThead").innerHTML = '<tr><th>단계</th><th>기술</th><th>실제로 쓴 요청</th></tr>';
+      $("#winTbody").innerHTML =
+        '<tr><td>A IDOR</td><td>주문 번호 변조 · 소유자 검사 누락</td><td><code>GET /api/orders/101</code></td></tr>' +
+        '<tr><td>B 결제</td><td>클라이언트가 보낸 price 를 그대로 결제</td><td><code>POST /api/checkout {"price":5000}</code></td></tr>' +
+        '<tr><td>C 정찰</td><td>robots.txt · 레거시 관리자 콘솔</td><td><code>GET /ops-console/legacy</code></td></tr>';
+    } else {
+      $("#winFlags").innerHTML = '<div class="flagbox"><div class="fl"><code>' + FLAG + '</code>' +
+        '<button type="button" class="mini" data-copy="' + FLAG + '">복사</button></div></div>';
+      $("#winBtns").innerHTML = '<button id="againBtn">한 판 더</button>' +
+        '<button class="primary" id="nextCh">NEON STORE 도전</button>';
+      $("#winThead").innerHTML = '<tr><th>단계</th><th>기술</th><th>실제로 쓴 값</th></tr>';
+      $("#winTbody").innerHTML =
+        '<tr><td>1 정찰</td><td>robots.txt · 소스 주석</td><td><code>GET /robots.txt</code></td></tr>' +
+        '<tr><td>2 파일</td><td>경로 탈출(Path Traversal) 우회</td><td><code>/api/view?doc=../../config.json</code></td></tr>' +
+        '<tr><td>3 권한</td><td>세션 쿠키 변조(role=admin)</td><td><code>session=base64({"user":"guest","role":"admin"})</code></td></tr>' +
+        '<tr><td>4 장악</td><td>명령어 인젝션 필터 우회</td><td><code>8.8.8.8| cat secret_flag.txt</code></td></tr>';
+    }
+    $("#clearScreen").classList.add("on");
+  }
+
   $("#flagBtn").addEventListener("click", submitFlag);
   $("#flagInput").addEventListener("keydown", function(e){ if (e.key === "Enter") submitFlag(); });
-  $("#copyFlag").addEventListener("click", function(){ copyText(FLAG); });
-  $("#againBtn").addEventListener("click", function(){ $("#resetBtn").click(); });
-  function maybeShowClear(){ /* 플래그 제출에서만 클리어 처리 */ }
+  $("#winFlags").addEventListener("click", function(e){
+    var b = e.target.closest("[data-copy]");
+    if (b) copyText(b.getAttribute("data-copy"));
+  });
+  $("#clearScreen").addEventListener("click", function(e){
+    if (e.target === this) this.classList.remove("on");
+  });
+  $("#winBtns").addEventListener("click", function(e){
+    if (e.target.closest("#againBtn")){ $("#resetBtn").click(); return; }
+    if (e.target.closest("#nextCh")){
+      $("#clearScreen").classList.remove("on");
+      setChapter("neon");
+      toast("CH.02 NEON STORE 로 이동했어요");
+    }
+  });
+
+  /* ---------- 챕터 전환 ---------- */
+  function applyChapterUI(){
+    var neon = (S.ch === "neon");
+    document.body.setAttribute("data-ch", S.ch);
+    Array.prototype.forEach.call(document.querySelectorAll(".chb"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-ch") === S.ch);
+    });
+    $("#targetName").textContent = neon ? STORE_ORIGIN : ORIGIN;
+    $("#originTag").style.display = neon ? "none" : "";
+    $("#methodSel").classList.toggle("on", neon);
+    $("#goBtn").textContent = neon ? "전송" : "이동";
+    $("#reqBodyWrap").classList.toggle("on", neon);
+    $("#addr").placeholder = neon ? "/product/hoodie01" : "/";
+    $("#encodeBtn").textContent = "↑ 인코드 후 " + (neon ? "ns" : "session") + " 쿠키 저장";
+    updateChrome();
+    renderDots();
+  }
+  function setChapter(ch){
+    if (ch !== "nova" && ch !== "neon") return;
+    if (S.ch === ch) return;
+    S.ch = ch;
+    S.back = []; S.reqs = []; S.visited = []; S.cur = null;
+    $("#reqBody").value = "";
+    $("#methodSel").value = "GET";
+    syncBodyUI();
+    applyChapterUI();
+    renderNet();
+    save();
+    navigate("/");
+    updateUI();
+  }
+  $("#chbar").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ch]");
+    if (b) setChapter(b.getAttribute("data-ch"));
+  });
 
   /* ---------- 시작 ---------- */
   load();
+  applyChapterUI();
   renderCookies();
   renderNet();
+  syncBodyUI();
   S.visited = [];
   navigate("/");
   updateUI();
-  if (S.prog.clear){
-    $("#clearScreen").classList.add("on");
-  }
+  if (S.ch === "neon" && S.progStore.clear) showClear("neon");
+  if (S.ch === "nova" && S.prog.clear) showClear("nova");
   if (!S.started){
     S.started = true; save();
     setTimeout(function(){
-      if (!S.prog.clear) $("#missionSheet").classList.add("on");
+      var done = (S.ch === "neon") ? S.progStore.clear : S.prog.clear;
+      if (!done) $("#missionSheet").classList.add("on");
     }, 450);
   }
 })();
