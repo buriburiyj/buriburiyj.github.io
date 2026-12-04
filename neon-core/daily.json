@@ -6,7 +6,7 @@
  "seed_hex": "79bac01ccc771ad1",
  "seed_int": 8771534454179437265,
  "tag": "6ASX",
- "generated_utc": "2026-12-04T15:09:16Z",
+ "generated_utc": "2026-12-04T15:11:45Z",
  "title": "NEON CORE — 2026-12-05",
  "theme": {
   "id": "ember-rain",
@@ -95,17 +95,17 @@
   "goal": "웨이브를 버티고 무한한 RAZOR를 쓰러뜨린다"
  },
  "server": {
-  "engine": "local (dispatch failed)",
+  "engine": "strawberry-runner",
   "collector": "strawberry-runner/scripts/daily_seed.py",
-  "task_id": null,
-  "run_id": null,
-  "run_url": null,
-  "conclusion": null,
-  "matched_local": false,
-  "stored_at": "2026-12-04T15:09:17Z",
+  "task_id": "seed-20261205-20261204T151125Z",
+  "run_id": 47362048617,
+  "run_url": "https://github.com/buriburiyj/strawberry-runner/actions/runs/47362048617",
+  "conclusion": "success",
+  "matched_local": true,
+  "stored_at": "2026-12-04T15:11:49Z",
   "d1_key": "surprise:daily",
-  "published_utc": "2026-12-04T15:09:17Z",
-  "published_kst": "2026-12-05 00:09 KST"
+  "published_utc": "2026-12-04T15:11:49Z",
+  "published_kst": "2026-12-05 00:11 KST"
  },
  "history": [
   "2026-11-29",
