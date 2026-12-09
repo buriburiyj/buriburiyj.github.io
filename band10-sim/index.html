@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Band 10 워치페이스 시뮬레이터 · Yjun Lab</title>
+<meta name="theme-color" content="#0a0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="샤오미 스마트 밴드 10 (212×520) 워치페이스 시안 3종 실시간 시뮬레이터">
+<style>
+  @font-face{
+    font-family:"UniPix";
+    src:url(data:font/woff2;base64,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) format("woff2");
+    font-display:block;
+  }
+  :root{
+    --bg:#0a0d12; --line:#22303f; --txt:#e8eef6; --dim:#8fa2b6;
+    --accent:#7cf5c8; --accent2:#6aa9ff;
+    --safe-b:env(safe-area-inset-bottom,0px);
+    --safe-t:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(700px 420px at 78% -8%, #14323f 0%, transparent 62%),
+      radial-gradient(600px 380px at -12% 6%, #1a2440 0%, transparent 58%),
+      var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;flex-direction:column;overflow:hidden;
+    padding-top:var(--safe-t);padding-bottom:var(--safe-b);
+    overscroll-behavior:none;
+  }
+  header{padding:9px 18px 2px;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  header .k{font-size:9.5px;letter-spacing:2.6px;color:#5f92b4;font-weight:800}
+  header h1{margin:0;font-size:15.5px;letter-spacing:-.3px;font-weight:700}
+  header .tag{margin-left:auto;font-size:10px;color:var(--dim);border:1px solid var(--line);
+    border-radius:999px;padding:3px 9px;letter-spacing:.4px;white-space:nowrap}
+
+  .stage{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px 6px}
+  .device{
+    position:relative;aspect-ratio:212/520;height:100%;
+    border-radius:50%/20.38%;
+    background:linear-gradient(158deg,#3a3f48 0%,#1b1e24 38%,#0b0d11 100%);
+    padding:3.5%;
+    box-shadow:0 30px 54px -20px rgba(0,0,0,.9),
+               0 0 0 1px rgba(150,170,200,.16) inset,
+               0 0 46px -8px var(--halo,rgba(180,190,200,.2));
+    transition:box-shadow .4s ease;
+  }
+  svg#face{display:block;width:100%;height:100%;border-radius:50%/20.38%;overflow:hidden}
+
+  .panel{flex:0 0 auto;padding:6px 14px 12px}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}
+  .tabs button{
+    appearance:none;border:1px solid var(--line);background:#101722;color:var(--dim);
+    border-radius:13px;height:46px;font:inherit;font-size:12.5px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:-.2px;
+    transition:background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;cursor:pointer;
+  }
+  .tabs button b{font-size:9.5px;letter-spacing:1.4px;color:#4c687f;font-weight:800}
+  .tabs button.on{background:linear-gradient(180deg,#172433,#111a26);border-color:#3b6b8c;color:#fff;
+    box-shadow:0 0 0 1px rgba(124,245,200,.26),0 8px 20px -12px rgba(124,245,200,.65)}
+  .tabs button.on b{color:var(--accent)}
+  .tabs button:active{transform:scale(.98)}
+
+  .ctls{background:linear-gradient(180deg,rgba(20,28,40,.92),rgba(14,20,29,.94));
+    border:1px solid var(--line);border-radius:16px;padding:9px 12px 10px;display:grid;gap:4px}
+  .row{display:grid;grid-template-columns:62px 1fr 54px;align-items:center;gap:8px}
+  .row label{font-size:11px;color:var(--dim);letter-spacing:.2px}
+  .row output{font-size:12.5px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;color:#dbe7f3}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{
+    height:6px;border-radius:999px;
+    background:linear-gradient(90deg,var(--c1) 0%,var(--c2) var(--p,50%),#1d2a38 var(--p,50%),#1d2a38 100%);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:22px;height:22px;border-radius:50%;margin-top:-8px;
+    background:#eef6ff;border:2px solid #0b1017;box-shadow:0 2px 8px rgba(0,0,0,.65);
+  }
+  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 0}
+  .hint{font-size:10px;color:#59708a;letter-spacing:.1px;line-height:1.35}
+  .switch{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+  .switch input{display:none}
+  .switch .tg{width:34px;height:20px;border-radius:999px;background:#1b2634;border:1px solid var(--line);position:relative;transition:.2s;display:block}
+  .switch .tg::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#5d7288;transition:.2s}
+  .switch input:checked + .tg{background:rgba(124,245,200,.18);border-color:rgba(124,245,200,.5)}
+  .switch input:checked + .tg::after{left:16px;background:var(--accent)}
+
+  /* SVG face typography — user units equal band pixels */
+  .t-min-date{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:11.5px;font-weight:500;fill:#686c70;letter-spacing:2.6px;text-anchor:middle}
+  .t-min-clock{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:103px;font-weight:700;fill:#16181a;letter-spacing:-3.2px;text-anchor:middle}
+  .t-min-label{font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:11.5px;font-weight:500;fill:#767a7e;letter-spacing:.5px}
+  .t-min-value{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:14px;font-weight:700;fill:#16181a;letter-spacing:-.2px;text-anchor:end}
+  .t-neon-brand{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:8.5px;font-weight:700;fill:#2ff3ff;letter-spacing:3.6px}
+  .t-neon-clock{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:80px;font-weight:700;fill:#2ff3ff;letter-spacing:-2px;text-anchor:middle}
+  .t-neon-hr{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:19px;font-weight:700;fill:#e8f6ff;letter-spacing:.4px}
+  .t-neon-unit{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:7.5px;font-weight:600;fill:#5c7094;letter-spacing:1.8px}
+  .t-neon-label{font-family:-apple-system,Helvetica,Arial,sans-serif;font-size:8px;font-weight:700;fill:#5c7094;letter-spacing:1.8px}
+  .t-neon-value{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:9.5px;font-weight:700;fill:#e8f6ff;letter-spacing:-.1px;text-anchor:end}
+  .glow{filter:drop-shadow(0 0 5px rgba(47,243,255,.9)) drop-shadow(0 0 16px rgba(47,243,255,.35))}
+  .t-pix{font-family:"UniPix",monospace;font-size:16px;fill:#ffb03c;text-rendering:geometricPrecision}
+  .t-pix-g{font-family:"UniPix",monospace;font-size:16px;fill:#4dff88;text-rendering:geometricPrecision}
+  .t-pix-clock{font-family:"UniPix",monospace;font-size:64px;fill:#ffb03c;text-anchor:middle;text-rendering:geometricPrecision}
+  .t-pix-val{font-family:"UniPix",monospace;font-size:16px;fill:#ffb03c;text-anchor:end}
+  .pixglow{filter:drop-shadow(0 0 3px rgba(255,176,60,.5))}
+
+  @media (max-height:700px){
+    header{padding-top:4px}
+    .stage{padding:4px 14px 2px}
+    .tabs button{height:42px;font-size:12px}
+    .panel{padding-bottom:8px}
+  }
+  @media (max-width:360px){ .row{grid-template-columns:56px 1fr 48px} .tabs button{font-size:11.5px;gap:4px} }
+</style>
+</head>
+<body>
+
+<header>
+  <span class="k">YJUN LAB</span>
+  <h1>워치페이스 시뮬레이터</h1>
+  <span class="tag">212×520</span>
+</header>
+
+<main class="stage" id="stage">
+  <div class="device" id="device"><svg id="face" viewBox="0 0 212 520" xmlns="http://www.w3.org/2000/svg"></svg></div>
+</main>
+
+<section class="panel">
+  <div class="tabs" id="tabs">
+    <button data-f="0" class="on"><b>01</b>미니멀</button>
+    <button data-f="1"><b>02</b>네온</button>
+    <button data-f="2"><b>03</b>픽셀</button>
+  </div>
+  <div class="ctls">
+    <div class="row">
+      <label for="s-bat">배터리</label>
+      <input id="s-bat" type="range" min="0" max="100" value="87" style="--c1:#7cf5c8;--c2:#7cf5c8">
+      <output id="o-bat">87%</output>
+    </div>
+    <div class="row">
+      <label for="s-step">걸음수</label>
+      <input id="s-step" type="range" min="0" max="20000" step="10" value="6420" style="--c1:#2ff3ff;--c2:#2ff3ff">
+      <output id="o-step">6,420</output>
+    </div>
+    <div class="row">
+      <label for="s-hr">심박수</label>
+      <input id="s-hr" type="range" min="50" max="170" value="78" style="--c1:#ff8a8a;--c2:#ff8a8a">
+      <output id="o-hr">78</output>
+    </div>
+    <div class="foot">
+      <span class="hint" id="hint">흰·회색 무채색 · 큰 시계 · 날짜/요일 · 배터리 · 걸음</span>
+      <label class="switch"><input type="checkbox" id="live" checked><span class="tg"></span>실시간</label>
+    </div>
+  </div>
+</section>
+
+<script>
+const H = 520;
+const WEEK_KR = ['일','월','화','수','목','금','토'];
+const WEEK_EN = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const state = { face: 0, bat: 87, steps: 6420, hr: 78, live: true };
+
+const pad2 = n => String(n).padStart(2,'0');
+const pad3 = n => String(Math.round(n)).padStart(3,'0');
+const pad5 = n => String(Math.round(n)).padStart(5,'0');
+const fmt = n => Math.round(n).toLocaleString('en-US');
+
+function nowParts(){
+  const d = new Date();
+  return {
+    hh: pad2(d.getHours()), mm: pad2(d.getMinutes()),
+    mon: pad2(d.getMonth()+1), day: pad2(d.getDate()),
+    date: `${pad2(d.getMonth()+1)}.${pad2(d.getDate())} ${WEEK_KR[d.getDay()]}`,
+    wd: WEEK_EN[d.getDay()]
+  };
+}
+function parts(){
+  return state.live ? nowParts()
+    : { hh:'09', mm:'41', mon:'12', day:'10', date:'12.10 목', wd:'THU' };
+}
+
+const PILL = `<defs><clipPath id="pill"><rect x="0" y="0" width="212" height="520" rx="106"/></clipPath></defs>`;
+
+/* ---------- 01 미니멀 모노 ---------- */
+function faceMinimal(p){
+  return `${PILL}
+  <defs>
+    <linearGradient id="gMono" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3f3f1"/><stop offset=".62" stop-color="#eeeeeb"/><stop offset="1" stop-color="#e1e1dd"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#pill)">
+    <rect width="212" height="520" fill="url(#gMono)"/>
+    <text class="t-min-date" x="106" y="148" id="f-date">${p.date}</text>
+    <text class="t-min-clock" x="106" y="263" id="f-hh">${p.hh}</text>
+    <text class="t-min-clock" x="106" y="359" id="f-mm">${p.mm}</text>
+    <line x1="78" y1="380" x2="134" y2="380" stroke="#16181a" stroke-opacity=".26" stroke-width="1.1"/>
+    <text class="t-min-label" x="58" y="414">배터리</text>
+    <text class="t-min-value" x="154" y="415" id="f-bat">${state.bat}%</text>
+    <text class="t-min-label" x="58" y="450">걸음</text>
+    <text class="t-min-value" x="154" y="451" id="f-step">${fmt(state.steps)}</text>
+  </g>`;
+}
+
+/* ---------- 02 다크 네온 ---------- */
+function gauge(x, y, w, h, ratio, color, id, label, value){
+  const fw = Math.max(h, w * Math.min(1, Math.max(.03, ratio)));
+  return `
+    <text class="t-neon-label" x="${x}" y="${y-7}">${label}</text>
+    <text class="t-neon-value" x="${x+w}" y="${y-7}" id="${id}-v">${value}</text>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="#14203a"/>
+    <rect id="${id}-bar" x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h/2}" fill="${color}"/>`;
+}
+function faceNeon(p){
+  return `${PILL}
+  <defs>
+    <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#040816"/><stop offset=".45" stop-color="#09112c"/><stop offset="1" stop-color="#030612"/>
+    </linearGradient>
+    <radialGradient id="gSpot" cx="50%" cy="48%" r="55%">
+      <stop offset="0" stop-color="#1aaaff" stop-opacity=".17"/><stop offset="1" stop-color="#1aaaff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gSpot2" cx="50%" cy="84%" r="46%">
+      <stop offset="0" stop-color="#96ff3c" stop-opacity=".09"/><stop offset="1" stop-color="#96ff3c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#pill)">
+    <rect width="212" height="520" fill="url(#gNavy)"/>
+    <rect width="212" height="520" fill="url(#gSpot)"/>
+    <rect width="212" height="520" fill="url(#gSpot2)"/>
+    <rect x="70" y="72" width="5" height="5" fill="#b7ff2f"/>
+    <text class="t-neon-brand" x="81" y="77.5">YJUN LAB</text>
+    <g class="glow">
+      <text class="t-neon-clock" x="106" y="236" id="f-hh">${p.hh}</text>
+      <text class="t-neon-clock" x="106" y="320" id="f-mm">${p.mm}</text>
+    </g>
+    <rect x="101" y="240" width="5" height="6" fill="#b7ff2f"/>
+    <rect x="101" y="254" width="5" height="6" fill="#b7ff2f"/>
+    <path d="M52 351 C47 346 44 343 44 340 C44 336.5 46.5 334.5 49.2 334.5 C50.6 334.5 51.6 335.4 52 336.4 C52.4 335.4 53.4 334.5 54.8 334.5 C57.5 334.5 60 336.5 60 340 C60 343 57 346 52 351 Z" fill="#b7ff2f"/>
+    <text class="t-neon-hr" x="66" y="351" id="f-hr">${state.hr}</text>
+    <text class="t-neon-unit" x="100" y="351">BPM</text>
+    ${gauge(30, 388, 152, 5, state.steps/10000, '#2ff3ff', 'f-gstep', 'STEPS', fmt(state.steps))}
+    ${gauge(30, 440, 152, 5, state.bat/100, '#b7ff2f', 'f-gbat', 'BATTERY', state.bat+'%')}
+  </g>`;
+}
+
+/* ---------- 03 레트로 픽셀 ---------- */
+function facePixel(p){
+  const cells = 12, cw = 10, gap = 2, bh = 8, x0 = 32, y0 = 382;
+  const filled = Math.round(state.bat / 100 * cells);
+  let bars = '';
+  for (let i = 0; i < cells; i++){
+    bars += `<rect x="${x0+i*(cw+gap)}" y="${y0}" width="${cw}" height="${bh}" fill="${i < filled ? '#ffb03c' : '#1e3626'}"/>`;
+  }
+  let grid = '';
+  for (let gy = 18; gy < 520; gy += 18) grid += `<line x1="0" y1="${gy}" x2="212" y2="${gy}" stroke="#0d1810" stroke-width="1"/>`;
+  let frame = '';
+  [[18,62,1,1],[194,62,-1,1],[18,472,1,-1],[194,472,-1,-1]].forEach(([ax,ay,sx,sy])=>{
+    frame += `<line x1="${ax}" y1="${ay}" x2="${ax+sx*10}" y2="${ay}" stroke="#2e5238" stroke-width="1.2"/>`;
+    frame += `<line x1="${ax}" y1="${ay}" x2="${ax}" y2="${ay+sy*10}" stroke="#2e5238" stroke-width="1.2"/>`;
+  });
+  return `${PILL}
+  <g clip-path="url(#pill)">
+    <rect width="212" height="520" fill="#060906"/>
+    ${grid}${frame}
+    <text class="t-pix" x="106" y="105" text-anchor="middle" id="f-date">${p.wd}  ${p.mon}.${p.day}</text>
+    <line x1="38" y1="120" x2="174" y2="120" stroke="#2e5238" stroke-width="1"/>
+    <g class="pixglow">
+      <text class="t-pix-clock" x="106" y="200" id="f-hh">${p.hh}</text>
+      <text class="t-pix-clock" x="106" y="276" id="f-mm">${p.mm}</text>
+    </g>
+    <rect x="100" y="212" width="6" height="6" fill="#4dff88"/>
+    <rect x="100" y="226" width="6" height="6" fill="#4dff88"/>
+    <text class="t-pix-g" x="32" y="335">STEP</text>
+    <text class="t-pix-val" x="180" y="335" id="f-step">${pad5(state.steps)}</text>
+    <text class="t-pix-g" x="32" y="373">BAT</text>
+    <text class="t-pix-val" x="180" y="373" id="f-bat">${pad3(state.bat)}%</text>
+    ${bars}
+    <text class="t-pix-g" x="32" y="429">HR</text>
+    <text class="t-pix-val" x="180" y="429" id="f-hr">${pad3(state.hr)}</text>
+  </g>`;
+}
+
+const FACES = [faceMinimal, faceNeon, facePixel];
+const HINTS = [
+  '흰·회색 무채색 · 큰 시계 · 날짜/요일 · 배터리 · 걸음',
+  '딥네이비 + 시안/라임 · 심박 · 걸음/배터리 게이지',
+  '다크 + 앰버/그린 픽셀 HUD · 스텝 · 배터리 · 심박'
+];
+const HALO = ['rgba(190,200,210,.16)','rgba(47,243,255,.28)','rgba(255,176,60,.20)'];
+
+const faceEl = document.getElementById('face');
+const deviceEl = document.getElementById('device');
+
+function draw(){
+  faceEl.innerHTML = FACES[state.face](parts());
+  deviceEl.style.setProperty('--halo', HALO[state.face]);
+}
+function update(){
+  if (state.face === 2){ draw(); return; }   // pixel face: rebuild (cheap)
+  const p = parts();
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('f-hh', p.hh); set('f-mm', p.mm); set('f-date', p.date);
+  set('f-bat', state.bat + '%');
+  set('f-step', fmt(state.steps));
+  set('f-hr', String(state.hr));
+  if (state.face === 1){
+    set('f-gstep-v', fmt(state.steps));
+    set('f-gbat-v', state.bat + '%');
+    const bs = document.getElementById('f-gstep-bar'), bb = document.getElementById('f-gbat-bar');
+    if (bs) bs.setAttribute('width', (152 * Math.min(1, Math.max(.03, state.steps/10000))).toFixed(1));
+    if (bb) bb.setAttribute('width', (152 * Math.min(1, Math.max(.03, state.bat/100))).toFixed(1));
+  }
+}
+
+/* sliders */
+function paintRange(el){
+  el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+}
+[['s-bat','o-bat',v=>v+'%','bat'],['s-step','o-step',v=>fmt(v),'steps'],['s-hr','o-hr',v=>String(v),'hr']]
+.forEach(([sid, oid, f, key])=>{
+  const el = document.getElementById(sid), out = document.getElementById(oid);
+  paintRange(el);
+  el.addEventListener('input', () => {
+    state[key] = +el.value;
+    out.textContent = f(el.value);
+    paintRange(el);
+    update();
+  });
+});
+
+document.getElementById('live').addEventListener('change', e => {
+  state.live = e.target.checked; draw();
+});
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...document.querySelectorAll('#tabs button')].forEach(x => x.classList.toggle('on', x === b));
+  state.face = +b.dataset.f;
+  document.getElementById('hint').textContent = HINTS[state.face];
+  draw();
+});
+
+/* fit device into the stage (Safari toolbar / rotation safe) */
+function layout(){
+  const stage = document.getElementById('stage');
+  const w = stage.clientWidth - 32, h = stage.clientHeight - 14;
+  const byH = h, byW = w * 520 / 212;
+  deviceEl.style.height = Math.max(220, Math.min(byH, byW)) + 'px';
+}
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 150));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+
+draw(); layout();
+setInterval(() => { if (state.live) update(); }, 1000);
+setTimeout(layout, 300);
+</script>
+</body>
+</html>
