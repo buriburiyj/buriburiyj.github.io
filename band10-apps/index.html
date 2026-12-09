@@ -133,6 +133,13 @@
   .rl-note{display:flex;justify-content:space-between;padding:7px 8px 0;font-size:8.5px;color:#6d8298}
   .rl-note b{color:#b9cbdd}
   .pulse{position:absolute;inset:0;border-radius:44px;pointer-events:none;opacity:0}
+  .ring-deco{position:absolute;left:50%;top:50%;border-radius:50%;border:1px solid rgba(124,245,200,.10);transform:translate(-50%,-50%);pointer-events:none}
+  .ring-deco.r1{width:120px;height:120px}
+  .ring-deco.r2{width:168px;height:168px;border-color:rgba(124,245,200,.06)}
+  .arena.ready .ring-deco,.arena.wait .ring-deco,.arena.foul .ring-deco{border-color:rgba(255,255,255,.10)}
+  .hist{display:flex;gap:3px;padding:6px 6px 0;height:16px}
+  .hist i{flex:1;height:14px;border-radius:7px;background:rgba(124,245,200,.10);color:#9fe9d2;font-size:7.5px;font-style:normal;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+  .hist i.empty{background:rgba(255,255,255,.04);color:#4d6275}
   .arena.ready .pulse{opacity:1;animation:pulse 1s ease-out infinite}
   @keyframes pulse{0%{box-shadow:inset 0 0 0 0 rgba(124,245,200,.55)}100%{box-shadow:inset 0 0 0 18px rgba(124,245,200,0)}}
 
@@ -168,7 +175,7 @@
   .chip.on{color:#06131a;background:linear-gradient(180deg,#a9ffe0,#6ee7bd);box-shadow:0 0 18px -6px rgba(124,245,200,.8);font-weight:850}
   .tm-face{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;position:relative}
   .tm-face.done .tm-time{color:var(--amber);text-shadow:0 0 22px rgba(255,196,107,.55)}
-  .tm-time{font-size:46px;font-weight:820;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;line-height:1;color:#f1f8ff}
+  .tm-time{font-size:38px;font-weight:820;letter-spacing:-2.5px;font-variant-numeric:tabular-nums;line-height:1;color:#f1f8ff}
   .tm-state{font-size:9px;letter-spacing:1.6px;color:#6d8298;font-weight:800;text-transform:uppercase}
   .tm-face.done .tm-state{color:var(--amber)}
   .ring{position:relative;width:140px;height:140px;display:flex;align-items:center;justify-content:center}
@@ -189,7 +196,7 @@
   .dc-modes .chip{height:28px;font-size:9.5px}
   .dc-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:0}
   .die{
-    width:88px;height:88px;border-radius:24px;
+    width:104px;height:104px;border-radius:28px;
     background:linear-gradient(160deg,#f4fbff,#cfe4f2);
     box-shadow:0 10px 26px -12px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.8);
     display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
@@ -200,7 +207,7 @@
   .die.rolling{animation:shake .16s linear infinite}
   @keyframes shake{0%{transform:rotate(-5deg) scale(.98)}50%{transform:rotate(5deg) scale(1.02)}100%{transform:rotate(-5deg) scale(.98)}}
   .coin{
-    width:88px;height:88px;border-radius:50%;
+    width:104px;height:104px;border-radius:50%;
     background:radial-gradient(circle at 34% 28%,#ffe9b8,#ffc046 58%,#c98a16 100%);
     box-shadow:0 10px 26px -12px rgba(255,192,70,.6), inset 0 0 0 3px rgba(255,255,255,.35);
     display:flex;align-items:center;justify-content:center;
@@ -209,13 +216,14 @@
   .coin.rolling{animation:flip .32s linear infinite}
   @keyframes flip{0%{transform:scaleX(1)}50%{transform:scaleX(.08)}100%{transform:scaleX(1)}}
   .num{
-    min-width:120px;height:96px;padding:0 12px;border-radius:30px;
+    min-width:132px;height:110px;padding:0 14px;border-radius:32px;
     background:linear-gradient(180deg,rgba(106,169,255,.22),rgba(106,169,255,.07));
     box-shadow:inset 0 0 0 1.5px rgba(106,169,255,.45);
     display:flex;align-items:center;justify-content:center;
     font-size:52px;font-weight:850;letter-spacing:-2px;font-variant-numeric:tabular-nums;color:#dff0ff;
   }
   .dc-caption{font-size:8.5px;color:#6d8298;letter-spacing:.6px}
+  .dc-hint{font-size:7px;letter-spacing:2.2px;color:#3f566b;font-weight:800;margin-bottom:2px}
   .dc-nrow{display:flex;align-items:center;justify-content:center;gap:10px;padding:0 0 8px}
   .dc-nrow button{
     width:34px;height:28px;border-radius:14px;font-size:14px;font-weight:800;color:#9fb6cb;
@@ -273,6 +281,8 @@
             </div>
             <div class="arena" id="arena" role="button" tabindex="0" aria-label="반응속도 테스트 시작">
               <div class="pulse"></div>
+              <div class="ring-deco r1"></div>
+              <div class="ring-deco r2"></div>
               <div class="big" id="rn-big">탭해서 시작</div>
               <div class="sub" id="rn-sub">초록이 뜨면 바로 탭</div>
             </div>
@@ -280,6 +290,7 @@
               <span>최근 5회 평균</span>
               <b id="rn-avg">—</b>
             </div>
+            <div class="hist" id="rn-hist"></div>
           </section>
 
           <!-- 2. counter -->
@@ -332,6 +343,7 @@
               <button class="chip" data-mode="num">번호</button>
             </div>
             <div class="dc-stage">
+              <div class="dc-hint">TAP TO ROLL</div>
               <div id="dc-view"></div>
               <div class="dc-caption" id="dc-cap">1 ~ 6</div>
             </div>
@@ -371,7 +383,7 @@
       <span id="foot-name"><b>⚡ 반응속도 테스트</b> — 초록이 뜨면 탭</span>
       <span class="sub">탭 / 스와이프</span>
     </div>
-    <div class="sub">샤오미 스마트 밴드 10 화면(212×520) 비율에 맞춰 만든 웹 시뮬레이터입니다. 실제 Vela 앱 소스는 저장소의 downloads 폴더에서 받을 수 있어요.</div>
+    <div class="sub">밴드 10 화면(212×520) 비율 그대로 만든 웹 시뮬레이터입니다. 설치용 Vela 소스는 저장소에 함께 올렸어요.</div>
   </div>
 </div>
 
@@ -466,6 +478,15 @@
     rnHist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
     if(!Array.isArray(rnHist)) rnHist = [];
   }catch(e){}
+  function paintHist(){
+    var el = $('rn-hist'); if(!el) return;
+    var cells = [];
+    for(var i = 0; i < 5; i++){
+      var v = rnHist[i];
+      cells.push('<i class="' + (v ? '' : 'empty') + '">' + (v ? v : '·') + '</i>');
+    }
+    el.innerHTML = cells.join('');
+  }
   function paintBest(){
     $('rn-best').textContent = rnBest ? rnBest + ' ms' : '—';
     if(rnHist.length){
@@ -475,7 +496,7 @@
       $('rn-avg').textContent = '—';
     }
   }
-  paintBest();
+  paintBest(); paintHist();
 
   var arena = $('arena'), rnState = 'idle', rnTimer = null, rnT0 = 0;
   function rnIdle(){
@@ -504,7 +525,7 @@
     if(good){ rnBest = ms; try{ localStorage.setItem(BEST_KEY, String(ms)); }catch(e){} }
     rnHist.push(ms); rnHist = rnHist.slice(-5);
     try{ localStorage.setItem(HIST_KEY, JSON.stringify(rnHist)); }catch(e){}
-    paintBest();
+    paintBest(); paintHist();
     rnState = 'done';
     arena.className = 'arena';
     $('rn-big').innerHTML = ms + '<small>ms</small>';
