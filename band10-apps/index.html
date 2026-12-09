@@ -47,12 +47,13 @@
   .hdr-right{text-align:right;font-size:9.5px;line-height:1.45;color:var(--dim)}
   .hdr-right b{color:#9fe9d2;font-weight:700}
 
-  .stage{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:flex-start;position:relative;margin-top:6px}
+  .stage{flex:1 1 auto;min-height:0;position:relative;margin-top:6px}
 
   /* ── device shell (logical: 232 × 540) ── */
   .band{
-    width:232px;height:540px;flex:0 0 auto;
-    transform-origin:top center;
+    width:232px;height:540px;
+    position:absolute;left:50%;top:50%;
+    transform-origin:center center;
     border-radius:118px;
     padding:10px;
     background:
@@ -393,13 +394,11 @@
   /* ── fit band to viewport ── */
   var band = $('band'), stage = $('stage');
   function fit(){
-    var availW = stage.clientWidth - 8;
-    var availH = stage.clientHeight - 2;
+    var availW = stage.clientWidth - 6;
+    var availH = stage.clientHeight - 4;
     var s = Math.min(availW/232, availH/540);
-    s = Math.max(s, .55);
-    band.style.transform = 'scale(' + s + ')';
-    stage.style.height = (540*s) + 'px';
-    stage.style.flex = '0 0 auto';
+    s = Math.max(s, .5);
+    band.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
   }
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', function(){ setTimeout(fit, 120); });
