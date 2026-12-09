@@ -104,7 +104,7 @@
   .glow{filter:drop-shadow(0 0 5px rgba(47,243,255,.9)) drop-shadow(0 0 16px rgba(47,243,255,.35))}
   .t-pix{font-family:"UniPix",monospace;font-size:16px;fill:#ffb03c;text-rendering:geometricPrecision}
   .t-pix-g{font-family:"UniPix",monospace;font-size:16px;fill:#4dff88;text-rendering:geometricPrecision}
-  .t-pix-clock{font-family:"UniPix",monospace;font-size:64px;fill:#ffb03c;text-anchor:middle;text-rendering:geometricPrecision}
+  .t-pix-clock{font-family:"UniPix",monospace;font-size:80px;fill:#ffb03c;text-anchor:middle;text-rendering:geometricPrecision}
   .t-pix-val{font-family:"UniPix",monospace;font-size:16px;fill:#ffb03c;text-anchor:end}
   .pixglow{filter:drop-shadow(0 0 3px rgba(255,176,60,.5))}
 
@@ -261,7 +261,7 @@ function facePixel(p){
   let grid = '';
   for (let gy = 18; gy < 520; gy += 18) grid += `<line x1="0" y1="${gy}" x2="212" y2="${gy}" stroke="#0d1810" stroke-width="1"/>`;
   let frame = '';
-  [[18,62,1,1],[194,62,-1,1],[18,472,1,-1],[194,472,-1,-1]].forEach(([ax,ay,sx,sy])=>{
+  [[24,66,1,1],[188,66,-1,1],[24,458,1,-1],[188,458,-1,-1]].forEach(([ax,ay,sx,sy])=>{
     frame += `<line x1="${ax}" y1="${ay}" x2="${ax+sx*10}" y2="${ay}" stroke="#2e5238" stroke-width="1.2"/>`;
     frame += `<line x1="${ax}" y1="${ay}" x2="${ax}" y2="${ay+sy*10}" stroke="#2e5238" stroke-width="1.2"/>`;
   });
@@ -272,8 +272,8 @@ function facePixel(p){
     <text class="t-pix" x="106" y="105" text-anchor="middle" id="f-date">${p.wd}  ${p.mon}.${p.day}</text>
     <line x1="38" y1="120" x2="174" y2="120" stroke="#2e5238" stroke-width="1"/>
     <g class="pixglow">
-      <text class="t-pix-clock" x="106" y="200" id="f-hh">${p.hh}</text>
-      <text class="t-pix-clock" x="106" y="276" id="f-mm">${p.mm}</text>
+      <text class="t-pix-clock" x="106" y="202" id="f-hh">${p.hh}</text>
+      <text class="t-pix-clock" x="106" y="278" id="f-mm">${p.mm}</text>
     </g>
     <rect x="100" y="212" width="6" height="6" fill="#4dff88"/>
     <rect x="100" y="226" width="6" height="6" fill="#4dff88"/>
