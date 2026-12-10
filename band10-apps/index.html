@@ -123,7 +123,7 @@
 var W = 212, H = 520, TOP = 34, BOT = 436;
 var MONO = 'Menlo,Consolas,"Courier New",monospace';
 var C = { grn:'#42ffb0', cyn:'#39d9ff', amb:'#ffd166', red:'#ff4d6d', vio:'#b98cff',
-          txt:'#d8fff2', dim:'#7aa99b', faint:'#5d8a7b' };
+          txt:'#d8fff2', dim:'#8fc4b4', faint:'#74a597' };
 
 var cv = document.getElementById('cv');
 var ctx = cv.getContext('2d', { alpha:false });
@@ -351,7 +351,7 @@ var KEYGEN = {
     }
 
     // 길이
-    txt('LENGTH', 10, 152, C.faint, 7.5);
+    txt('LENGTH', 10, 152, C.dim, 7.5);
     for(var l=0;l<L.lens.length;l++){
       button(L.lens[l], String(L.lens[l].v), this.len === L.lens[l].v, 10);
     }
@@ -373,7 +373,7 @@ var KEYGEN = {
     ctx.fill();
 
     // 강도
-    txt('STRENGTH', 10, 236, C.faint, 7.5);
+    txt('STRENGTH', 10, 236, C.dim, 7.5);
     txt(this.gradeName(), 202, 236, this.gradeCol(), 9, 'right');
     var segW = 44, segGap = 4;
     for(var s=0;s<4;s++){
@@ -381,12 +381,11 @@ var KEYGEN = {
       ctx.fillStyle = s <= this.grade ? this.gradeCol() : 'rgba(255,255,255,.07)';
       ctx.fill();
     }
-    txt('ENTROPY', 10, 268, C.faint, 7.5);
+    txt('ENTROPY', 10, 268, C.dim, 7.5);
     txt(this.bits.toFixed(1) + ' bits', 202, 268, C.txt, 9, 'right');
-    txt('CRACK TIME', 10, 284, C.faint, 7.5);
+    txt('CRACK TIME', 10, 284, C.dim, 7.5);
     txt(this.fmtTime(this.csec), 202, 284, this.grade >= 2 ? C.grn : C.amb, 9, 'right');
     txt('offline GPU 1e10/s 추정', 10, 298, C.faint, 7);
-
     // 버튼
     button(L.copy, 'COPY', false, 9.5);
     rr(L.gen.x, L.gen.y, L.gen.w, L.gen.h, 20);
