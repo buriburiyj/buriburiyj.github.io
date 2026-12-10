@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#12161f">
+<title>코딩 영역 — AI 출제 시험</title>
+<style>
+  :root{
+    --ink:#12161f; --ink2:#2b3340; --muted:#5a6577; --line:#e4e8f0;
+    --accent:#2a4d8f; --accent-weak:#eef2fa; --bg:#f5f6fa; --card:#fff;
+    --ok:#12805c; --ok-weak:#e7f5ef; --bad:#b03a34; --bad-weak:#fbeceb;
+    --warn:#b7791f;
+    --r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  body{min-height:100dvh;}
+  img,svg{-webkit-user-drag:none;}
+  .wrap{max-width:720px; margin:0 auto; padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+
+  /* ── top bar ── */
+  .top{position:sticky; top:0; z-index:30; background:rgba(255,255,255,.94);
+    backdrop-filter:saturate(180%) blur(12px); border-bottom:1px solid var(--line);}
+  .top-in{max-width:720px; margin:0 auto; display:flex; align-items:center; gap:10px;
+    padding:11px 16px;}
+  .brand{font-weight:800; font-size:15px; letter-spacing:-.2px;}
+  .brand small{display:block; font-weight:600; font-size:10.5px; color:var(--muted); letter-spacing:0;}
+  .timer{margin-left:auto; font-variant-numeric:tabular-nums; font-weight:800; font-size:16px;
+    letter-spacing:.4px; padding:6px 11px; border-radius:999px; background:#eef1f6; color:var(--ink2);}
+  .timer.warn{background:#fdf1e2; color:#a8621a;}
+  .timer.danger{background:#fbe9e8; color:#a8332d;}
+  .pbar{height:3px; background:#e9edf5;}
+  .pbar>i{display:block; height:100%; width:0; background:var(--accent); transition:width .25s ease;}
+
+  /* ── intro ── */
+  .sheet{background:var(--card); border-radius:var(--r); margin:14px 14px 0; padding:22px 18px 20px;
+    box-shadow:0 1px 2px rgba(18,22,31,.05), 0 8px 24px rgba(18,22,31,.05);}
+  .eyebrow{font-size:11px; font-weight:700; color:var(--accent); letter-spacing:1.5px;}
+  h1{font-size:30px; margin:6px 0 6px; letter-spacing:-.8px; font-weight:900;}
+  .sub{color:var(--muted); font-size:13px; line-height:1.6; margin:0 0 16px;}
+  .rule{height:1px; background:var(--line); margin:16px 0;}
+  .sign{display:flex; align-items:center; gap:10px; margin:2px 0 14px;}
+  .sign b{font-size:12px; color:var(--muted); font-weight:700;}
+  .signbox{border:1.5px solid var(--ink); border-radius:8px; padding:6px 14px; font-weight:800; font-size:13px;}
+  .sign small{color:var(--muted); font-size:11px;}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 14px;}
+  .cell{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfcfe;}
+  .cell span{display:block; font-size:11px; color:var(--muted); font-weight:700; margin-bottom:3px;}
+  .cell b{font-size:14px;}
+  ul.tips{margin:6px 0 18px; padding-left:18px; color:var(--ink2); font-size:13px; line-height:1.75;}
+  .btn{display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    border:1px solid var(--line); background:#fff; color:var(--ink); font-weight:800; font-size:15px;
+    padding:14px 16px; border-radius:14px; cursor:pointer; font-family:inherit;}
+  .btn.primary{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .btn.ghost{background:#fff;}
+  .btn:active{transform:translateY(1px);}
+
+  /* ── quiz ── */
+  .qcard{background:var(--card); border-radius:var(--r); margin:14px 14px 0; padding:18px 16px 16px;
+    box-shadow:0 1px 2px rgba(18,22,31,.05), 0 8px 24px rgba(18,22,31,.05);}
+  .qhead{display:flex; align-items:flex-start; gap:8px; margin-bottom:12px;}
+  .qno{font-weight:900; font-size:15px; color:var(--ink); white-space:nowrap;}
+  .chip{margin-left:auto; font-size:11px; font-weight:800; color:var(--muted);
+    background:#f0f2f7; border-radius:999px; padding:4px 9px; white-space:nowrap;}
+  .stem{font-size:15.5px; line-height:1.55; font-weight:600; letter-spacing:-.2px;}
+  .sub-stem{margin-top:8px; font-size:14px; color:var(--ink2); background:#fafbfe;
+    border:1px dashed var(--line); border-radius:10px; padding:10px 12px; line-height:1.55;}
+  pre.code{margin:12px 0 0; background:#f3f5fa; border-left:3px solid #9fb0cd; border-radius:0 10px 10px 0;
+    padding:11px 12px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono",monospace;
+    font-size:12.4px; line-height:1.55; overflow-x:auto; color:#1d2534;}
+  .box{margin:12px 0 0; border:1.5px solid var(--ink2); border-radius:12px; padding:12px 12px 8px;}
+  .box h4{margin:0 0 8px; text-align:center; font-size:13px; letter-spacing:2px;}
+  .box p{margin:0 0 8px; font-size:13.5px; line-height:1.6; color:var(--ink2); padding-left:12px; position:relative;}
+  .box p:before{content:"·"; position:absolute; left:2px;}
+  .choices{margin-top:14px; display:flex; flex-direction:column; gap:8px;}
+  .choice{display:flex; gap:11px; align-items:flex-start; width:100%; text-align:left;
+    border:1.5px solid var(--line); background:#fff; border-radius:13px; padding:12px 13px;
+    font-family:inherit; font-size:14.5px; line-height:1.45; color:var(--ink); cursor:pointer;}
+  .choice .num{flex:0 0 22px; height:22px; border-radius:50%; border:1.5px solid #c8cfdd;
+    display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:800;
+    color:var(--muted); background:#fff; margin-top:1px;}
+  .choice.on{border-color:var(--accent); background:var(--accent-weak);}
+  .choice.on .num{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .answer-line{margin-top:16px;}
+  .answer-line label{display:block; font-size:12px; font-weight:800; color:var(--muted); margin-bottom:7px;}
+  .answer-line input{width:100%; font-family:inherit; font-size:16px; padding:12px 13px;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff; color:var(--ink);}
+  .answer-line input:focus{outline:none; border-color:var(--accent); background:#fbfcff;}
+
+  /* ── nav ── */
+  .nav{position:fixed; left:0; right:0; bottom:0; z-index:40;
+    background:rgba(255,255,255,.96); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom));}
+  .nav-in{max-width:720px; margin:0 auto; display:flex; gap:8px; align-items:center;}
+  .nav .btn{flex:1; padding:13px 12px; font-size:14.5px;}
+  .nav .mini{flex:0 0 auto; width:48px; padding:13px 0; font-size:16px;}
+
+  /* ── sheet (jump) ── */
+  .modal{position:fixed; inset:0; z-index:60; background:rgba(12,16,24,.5); display:none;
+    align-items:flex-end; justify-content:center;}
+  .modal.on{display:flex;}
+  .modal .panel{background:#fff; width:100%; max-width:720px; border-radius:20px 20px 0 0;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom)); max-height:82dvh; overflow:auto;}
+  .modal h3{margin:2px 0 12px; font-size:16px;}
+  .jumpgrid{display:grid; grid-template-columns:repeat(6,1fr); gap:8px;}
+  .jbtn{aspect-ratio:1/1; border-radius:12px; border:1.5px solid var(--line); background:#fff;
+    font-family:inherit; font-weight:800; font-size:14px; color:var(--ink2); cursor:pointer;}
+  .jbtn.done{background:var(--accent-weak); border-color:#bccceb; color:var(--accent);}
+  .jbtn.cur{outline:2px solid var(--ink); outline-offset:1px;}
+  .modal .foot{margin-top:14px;}
+
+  /* ── result ── */
+  .score-wrap{text-align:center; padding:8px 0 4px;}
+  .score{font-size:56px; font-weight:900; letter-spacing:-2px; line-height:1;}
+  .score small{font-size:18px; font-weight:800; color:var(--muted); letter-spacing:0;}
+  .badge{display:inline-block; margin-top:12px; font-weight:900; font-size:15px; padding:8px 18px;
+    border-radius:999px; letter-spacing:.5px;}
+  .badge.pass{background:var(--ok-weak); color:var(--ok);}
+  .badge.fail{background:var(--bad-weak); color:var(--bad);}
+  .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 4px;}
+  .stat{background:#fbfcfe; border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center;}
+  .stat b{display:block; font-size:18px;}
+  .stat span{font-size:11px; color:var(--muted); font-weight:700;}
+  .review{margin:16px 0 0; display:flex; flex-direction:column; gap:8px;}
+  .ritem{border:1px solid var(--line); border-radius:14px; padding:12px 13px; background:#fff;}
+  .ritem.wrong{border-color:#f0c9c6; background:#fffafa;}
+  .rhead{display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:800;}
+  .mark{width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:12px; color:#fff; font-weight:900; flex:0 0 20px;}
+  .mark.o{background:var(--ok);} .mark.x{background:var(--bad);} .mark.n{background:#98a2b3;}
+  .rhead .pt{margin-left:auto; font-size:11.5px; color:var(--muted); font-weight:800;}
+  .rbody{margin-top:8px; font-size:12.8px; color:var(--ink2); line-height:1.6;}
+  .rbody b{color:var(--ink);}
+  .rbody .ex{color:var(--muted); display:block; margin-top:4px;}
+  .note{font-size:11.5px; color:var(--muted); text-align:center; margin:14px 6px 0; line-height:1.6;}
+  .toast{position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(20px);
+    background:rgba(18,22,31,.92); color:#fff; font-size:13px; font-weight:700; padding:10px 16px;
+    border-radius:999px; opacity:0; pointer-events:none; transition:.25s; z-index:70; white-space:nowrap;}
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
+  .hidden{display:none !important;}
+  @media (min-width:760px){ .sheet,.qcard{margin-left:0; margin-right:0;} }
+</style>
+
+<style id="mobile-check">
+  /* 390px 폰 화면 확인용: 본문을 390px 폭으로 고정한다 */
+  html, body { max-width: 390px; margin: 0 auto; background:#e9ecf2; }
+  .wrap { max-width: 390px; }
+  .top-in { max-width: 390px; }
+  .sheet, .qcard { margin-left: 14px !important; margin-right: 14px !important; }
+  .nav { left: 50%; right: auto; transform: translateX(-50%); width: 390px; max-width: 100vw; }
+  .nav-in { max-width: 390px; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-in">
+    <div class="brand">코딩 영역<small>AI 출제 · 30문항 · 100점</small></div>
+    <div class="timer" id="timer">30:00</div>
+  </div>
+  <div class="pbar"><i id="pbar"></i></div>
+</div>
+
+<div class="wrap" id="wrap">
+  <!-- ── 시작 화면 ── -->
+  <section id="view-intro">
+    <div class="sheet">
+      <div class="eyebrow">AI 출제 · 2026</div>
+      <h1>코딩 영역</h1>
+      <p class="sub">100점 만점 · <b>60점 이상 합격</b> · 제한 시간 30분<br>초등 코딩 입문 수준의 30문항</p>
+
+      <div class="sign">
+        <b>서명</b>
+        <div class="signbox">[ 최예준 ]</div>
+        <small>(동의 후 변경 불가)</small>
+      </div>
+
+      <div class="grid2">
+        <div class="cell"><span>문항</span><b>30문항 · 100점</b></div>
+        <div class="cell"><span>합격 기준</span><b>60점 이상</b></div>
+        <div class="cell"><span>1~7번</span><b>각 2점 · 기초</b></div>
+        <div class="cell"><span>8~16번</span><b>각 3점 · 보통</b></div>
+        <div class="cell"><span>17~27번</span><b>각 4점 · 응용</b></div>
+        <div class="cell"><span>28~30번</span><b>각 5점 · 주관식</b></div>
+      </div>
+
+      <div class="rule"></div>
+      <ul class="tips">
+        <li>객관식은 보기 하나만 고르면 됩니다.</li>
+        <li>주관식은 짧게 쓰면 되고, 띄어쓰기·대소문자는 채점에서 인정합니다.</li>
+        <li>제한 시간 30분이 지나면 자동으로 제출됩니다.</li>
+        <li>AI에게 물어보지 말고 직접 풀어 주세요.</li>
+      </ul>
+      <button class="btn primary" id="startBtn">시험 시작하기</button>
+    </div>
+    <p class="note">buriburiyj.github.io/coding-exam · AI 출제</p>
+  </section>
+
+  <!-- ── 시험 화면 ── -->
+  <section id="view-quiz" class="hidden">
+    <div class="qcard" id="qcard"></div>
+  </section>
+
+  <!-- ── 결과 화면 ── -->
+  <section id="view-result" class="hidden">
+    <div class="sheet" id="resultSheet"></div>
+  </section>
+</div>
+
+<!-- 하단 네비 -->
+<div class="nav hidden" id="nav">
+  <div class="nav-in">
+    <button class="btn ghost" id="prevBtn">이전</button>
+    <button class="btn ghost mini" id="jumpBtn" aria-label="문항 목록">☰</button>
+    <button class="btn primary" id="nextBtn">다음</button>
+  </div>
+</div>
+
+<!-- 문항 목록 -->
+<div class="modal" id="jumpModal">
+  <div class="panel">
+    <h3>문항 목록 <span class="sub" style="font-size:12px; margin:0; color:var(--muted)">답한 문항은 색으로 표시됩니다</span></h3>
+    <div class="jumpgrid" id="jumpgrid"></div>
+    <div class="foot"><button class="btn ghost" id="jumpClose">닫기</button></div>
+  </div>
+</div>
+
+<!-- 제출 확인 -->
+<div class="modal" id="submitModal">
+  <div class="panel">
+    <h3 id="submitTitle">제출할까요?</h3>
+    <p class="sub" id="submitMsg" style="margin-bottom:16px"></p>
+    <button class="btn primary" id="submitYes" style="margin-bottom:8px">제출하고 채점하기</button>
+    <button class="btn ghost" id="submitNo">계속 풀기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="exam-data" type="application/json">eyJ0aXRsZSI6Iuy9lOuUqSDsmIHsl60iLCJwYXNzIjo2MCwibGltaXRNaW4iOjMwLCJ0b3RhbCI6MTAwLCJzZWN0aW9ucyI6W1siSSIsMSw3LDIsIuq4sOy0iCJdLFsiSUkiLDgsMTYsMywi67O07Ya1Il0sWyJJSUkiLDE3LDI3LDQsIuydkeyaqSJdLFsiSVYiLDI4LDMwLDUsIuyjvOq0gOyLnSJdXSwicXVlc3Rpb25zIjpbeyJubyI6MSwicG9pbnRzIjoyLCJsZXZlbCI6Iuq4sOy0iCIsInR5cGUiOiJtYyIsInN0ZW0iOiLsm7ntjpjsnbTsp4DsnZgg67yI64yAKOq1rOyhsCnrpbwg66eM65OkIOuVjCDsgqzsmqntlZjripQg7Ja47Ja064qUIOustOyXh+yduOqwgD8iLCJleHBsYWluIjoiSFRNTOydgCDsoJzrqqnCt+usuOuLqMK37IKs7KeE7LKY65+8IO2ZlOuptOyXkCDrs7Tsnbwg64K07Jqp6rO8IOyInOyEnOulvCDtg5zqt7jroZwg7KCB64qUICfqtazsobAnIOyWuOyWtOydtOuLpC4iLCJjaG9pY2VzIjpbIkhUTUwiLCJDU1MiLCJKYXZhU2NyaXB0IiwiUHl0aG9uIiwiSmF2YSJdLCJhbnN3ZXIiOjF9LHsibm8iOjIsInBvaW50cyI6MiwibGV2ZWwiOiLquLDstIgiLCJ0eXBlIjoibWMiLCJzdGVtIjoi7Ju57Y6Y7J207KeA7J2YIOyDicK36riA6ry0wrfsl6zrsLEg6rCZ7J2AICfqvrjrsIgn7J2EIOuLtOuLue2VmOuKlCDslrjslrTripQg66y07JeH7J246rCAPyIsImV4cGxhaW4iOiJDU1PripQg7IOJLCDquIDsnpAg7YGs6riwLCDsl6zrsLHsspjrn7wg67O06riwIOyii+qyjCDqvrjrr7jripQg7J287J2EIOunoeuKlOuLpC4iLCJjaG9pY2VzIjpbIkhUTUwiLCJDU1MiLCJKYXZhU2NyaXB0IiwiUHl0aG9uIiwiSmF2YSJdLCJhbnN3ZXIiOjJ9LHsibm8iOjMsInBvaW50cyI6MiwibGV2ZWwiOiLquLDstIgiLCJ0eXBlIjoibWMiLCJzdGVtIjoi67KE7Yq87J2EIOuIhOultOuptCDtmZTrqbTsnbQg67CU64CM64qUIOqyg+yymOufvCAn7JuA7KeB7J6EJ+ydhCDrp4zrk5zripQg7Ja47Ja064qUIOustOyXh+yduOqwgD8iLCJleHBsYWluIjoiSmF2YVNjcmlwdOuKlCDqs4TsgrDtlZjqs6Ag7YyQ64uo7ZW07IScIO2ZlOuptOydhCDrsJTqvrjripQg7J287J2EIOunoeuKlOuLpC4g7YG066atIOuwmOydkSwg7KCQ7IiYIOqzhOyCsOydtCDrqqjrkZAg7Jes6riw7JeQIOyGje2VnOuLpC4iLCJjaG9pY2VzIjpbIkhUTUwiLCJDU1MiLCJKYXZhU2NyaXB0IiwiUHl0aG9uIiwiSmF2YSJdLCJhbnN3ZXIiOjN9LHsibm8iOjQsInBvaW50cyI6MiwibGV2ZWwiOiLquLDstIgiLCJ0eXBlIjoibWMiLCJzdGVtIjoi7Ju57IKs7J207Yq47JeQ7IScIOqwgOyepSDrqLzsoIAg7Je066as64qUIOyyqyDtmZTrqbQg7YyM7J287J2YIOydtOumhOycvOuhnCDqsIDsnqUg66eO7J20IOyTsOydtOuKlCDqsoPsnYA/IiwiZXhwbGFpbiI6ImluZGV4Lmh0bWzsnYAgJ+ydtCDtj7TrjZTsnZgg7LKrIO2ZlOuptCfsnbTrnbzripQg7JW97IaN65CcIOydtOumhOydtOudvCwg7KO87IaM66eMIOyeheugpe2VtOuPhCDsnpDrj5nsnLzroZwg7Je066aw64ukLiIsImNob2ljZXMiOlsic3R5bGUuY3NzIiwiaW5kZXguaHRtbCIsImFwcC5qcyIsInBob3RvLnBuZyIsIm1lbW8udHh0Il0sImFuc3dlciI6Mn0seyJubyI6NSwicG9pbnRzIjoyLCJsZXZlbCI6Iuq4sOy0iCIsInR5cGUiOiJtYyIsInN0ZW0iOiJIVE1MIO2MjOydvOydmCDtmZXsnqXsnpDroZwg7JWM66ee7J2AIOqyg+ydgD8iLCJleHBsYWluIjoiSFRNTOuhnCDrp4zrk6Ag7YyM7J287J2AIC5odG1sKOuYkOuKlCAuaHRtKeydhCDrtpnsnbjri6QuIC5jc3PripQg6r6467CIIO2MjOydvCwgLmpz64qUIEphdmFTY3JpcHQg7YyM7J287J2064ukLiIsImNob2ljZXMiOlsiLmNzcyIsIi5qcyIsIi5odG1sIiwiLnR4dCIsIi5wbmciXSwiYW5zd2VyIjozfSx7Im5vIjo2LCJwb2ludHMiOjIsImxldmVsIjoi6riw7LSIIiwidHlwZSI6Im1jIiwic3RlbSI6IuuLpOydjCDspJEg6riA7J6QIOutiey5mOulvCDtlZjrgpjsnZggJ+usuOuLqCfsnLzroZwg66y27Ja0IOyjvOuKlCDtg5zqt7jripQ/IiwiZXhwbGFpbiI6IjxwPuuKlCBwYXJhZ3JhcGgo66y464uoKeydmCDslb3snpDsnbTri6QuIDxicj7snYAg66y464uo7J2EIOuCmOuIhOyngCDslYrqs6Ag7KSE66eMIOuwlOq+uOuKlCDtg5zqt7jsnbTri6QuIiwiY2hvaWNlcyI6WyI8cD4iLCI8YnI+IiwiPGltZz4iLCI8YT4iLCI8aW5wdXQ+Il0sImFuc3dlciI6MX0seyJubyI6NywicG9pbnRzIjoyLCJsZXZlbCI6Iuq4sOy0iCIsInR5cGUiOiJtYyIsInN0ZW0iOiLrp4zrk6AgSFRNTCDtjIzsnbzsnYQg7Je07Ja0IO2ZlOuptOycvOuhnCDrs7Tsl6wg7KO864qUIO2UhOuhnOq3uOueqOydgD8iLCJleHBsYWluIjoi7YGs66Gswrfsl6Psp4DCt+yCrO2MjOumrCDqsJnsnYAg7Ju5IOu4jOudvOyasOyggOqwgCBIVE1M7J2EIOydveyWtCDtmZTrqbTsnLzroZwg6re466CkIOykgOuLpC4iLCJjaG9pY2VzIjpbIu2VnOq4gCIsIuyXkeyFgCIsIuq3uOumvO2MkCIsIuybuSDruIzrnbzsmrDsoIAiLCLslZXstpUg7ZSE66Gc6re4656oIl0sImFuc3dlciI6NH0seyJubyI6OCwicG9pbnRzIjozLCJsZXZlbCI6IuuztO2GtSIsInR5cGUiOiJtYyIsInN0ZW0iOiLsnbjthLDrhLfsl5DshJwg7Ju57Y6Y7J207KeA66W8IOyjvOqzoOuwm+ydhCDrlYwg7KeA7YKk6riw66GcIO2VnCAn6rec7LmZKOyVveyGjSkn7J2YIOydtOumhOydgD8iLCJleHBsYWluIjoiSFRNTOydgCDsm7ntjpjsnbTsp4Drpbwg66eM65Oc64qUIOyWuOyWtCwgSFRUUOuKlCDsm7ntjpjsnbTsp4Drpbwg7KO86rOg67Cb64qUIOq3nOy5meydtOuLpC4g7J2066aE7J20IOu5hOyKt+2VtCDtl7fqsIjrpqzquLAg7Im964ukLiIsImNob2ljZXMiOlsiSFRNTCIsIkhUVFAiLCJDU1MiLCJKYXZhU2NyaXB0IiwiRlRQIl0sImFuc3dlciI6Mn0seyJubyI6OSwicG9pbnRzIjozLCJsZXZlbCI6IuuztO2GtSIsInR5cGUiOiJtYyIsInN0ZW0iOiLtmZTrqbTsl5Ag7IKs7KeE7J2EIOuztOyXrCDspIQg65WMIOyTsOuKlCDtg5zqt7jripQ/IiwiZXhwbGFpbiI6IjxpbWc+64qUIGltYWdlKOq3uOumvCnsnZgg7JW97J6Q7J2064ukLiA8YnV0dG9uPuydgCDrsoTtirwsIDxhPuuKlCDrp4HtgawsIDxpbnB1dD7snYAg7J6F66Cl7LC97J2EIOunjOuToOuLpC4iLCJjaG9pY2VzIjpbIjxidXR0b24+IiwiPHA+IiwiPGltZz4iLCI8YT4iLCI8aW5wdXQ+Il0sImFuc3dlciI6M30seyJubyI6MTAsInBvaW50cyI6MywibGV2ZWwiOiLrs7TthrUiLCJ0eXBlIjoibWMiLCJzdGVtIjoiQ1NT7JeQ7IScICfrsLDqsr0nIOyDieydhCDrsJTqv4Ag65WMIOyTsOuKlCDsho3shLHsnYA/IiwiZXhwbGFpbiI6ImNvbG9y64qUIOq4gOyekOyDiSwgYmFja2dyb3VuZC1jb2xvcuuKlCDrsLDqsr3sg4nsnbTri6QuIOuRmOydhCDrsJTqv5Qg7JOw66m0IOyDieydtCDrsJjrjIDroZwg64KY7Jio64ukLiIsImNob2ljZXMiOlsiY29sb3IiLCJiYWNrZ3JvdW5kLWNvbG9yIiwiZm9udC1zaXplIiwiYm9yZGVyIiwibWFyZ2luIl0sImFuc3dlciI6Mn0seyJubyI6MTEsInBvaW50cyI6MywibGV2ZWwiOiLrs7TthrUiLCJ0eXBlIjoibWMiLCJzdGVtIjoi64uk7J2MIOykkSBIVE1MIO2DnOq3uOyXkCDrjIDtlZwg7ISk66qF7Jy866GcIDzsmLPsp4Ag7JWK7J2APiDqsoPsnYA/IiwiZXhwbGFpbiI6Ijxicj7snYAg66y464uo7J20IOyVhOuLiOudvCDspITrp4wg67CU6r6864ukKGJyZWFrKS4g66y464uo7J2AIDxwPuuhnCDrp4zrk6Dri6QuIiwiY2hvaWNlcyI6WyI8aDE+7J2AIO2BsCDsoJzrqqnsnYQg66eM65Og64ukIiwiPHA+64qUIOusuOuLqOydhCDrp4zrk6Dri6QiLCI8aW1nPuuKlCDsgqzsp4TsnYQg67O07JesIOykgOuLpCIsIjxhPuuKlCDri6Trpbgg6rOz7Jy866GcIOqwgOuKlCDrp4Htgazrpbwg66eM65Og64ukIiwiPGJyPuydgCDrrLjri6jsnYQg66eM65Og64ukIl0sImFuc3dlciI6NX0seyJubyI6MTIsInBvaW50cyI6MywibGV2ZWwiOiLrs7TthrUiLCJ0eXBlIjoibWMiLCJzdGVtIjoi67iM65287Jqw7KCA7JeQ7IScIEYxMuulvCDriIzroIDsnYQg65WMIOyXtOumrOuKlCAn6rCc67Cc7J6QIOuPhOq1rCfroZwg7ZWgIOyImCDsnojripQg7J287J2APyIsImV4cGxhaW4iOiLqsJzrsJzsnpAg64+E6rWs7JeQ7ISc64qUIEhUTUwg6rWs7KGwKEVsZW1lbnRzKeyZgCDsmKTrpZjCt+yLpO2WiSDqsrDqs7woQ29uc29sZSnrpbwg7ZmV7J247ZWc64ukLiDrgqjsnZgg6rOE7KCV7J2EIOyVjOyVhOuCtOuKlCDrj4TqtazqsIAg7JWE64uI64ukLiIsImNob2ljZXMiOlsiSFRNTCDqtazsobDrpbwg67O06rOgLCDsmKTrpZgg66mU7Iuc7KeA66W8IO2ZleyduO2VnOuLpCIsIuy7tO2TqO2EsOulvCDsg4jroZwg7IKw64ukIiwi7J247YSw64S3IOyalOq4iOydhCDrgrjri6QiLCLrgqjsnZgg7JWE7J2065SU7JmAIOu5hOuwgOuyiO2YuOulvCDslYzslYTrgrjri6QiLCLtjIzsnbzsnYQg7J6Q64+Z7Jy866GcIOyngOyatOuLpCJdLCJhbnN3ZXIiOjF9LHsibm8iOjEzLCJwb2ludHMiOjMsImxldmVsIjoi67O07Ya1IiwidHlwZSI6Im1jIiwic3RlbSI6IjxhIGhyZWY9XCJodHRwczovL2V4YW1wbGUuY29tXCI+7JiI7KCcPC9hPiDsl5DshJwg66eB7YGs6rCAIOqxuOumrOuKlCDso7zshozrpbwg64u06rOgIOyeiOuKlCDqsoPsnYA/IiwiZXhwbGFpbiI6ImhyZWbripQg7J2064+Z7ZWgIOyjvOyGjOulvCDri7TripQg7IaN7ISx7J2064ukLiA8YT7ripQg66eB7YGs66W8IOunjOuTnOuKlCDtg5zqt7gsICfsmIjsoJwn64qUIO2ZlOuptOyXkCDrs7TsnbTripQg6riA7J6Q7J2064ukLiIsImNob2ljZXMiOlsiYSIsImxpbmsiLCLsmIjsoJwiLCJocmVmIiwidXJsIl0sImFuc3dlciI6NH0seyJubyI6MTQsInBvaW50cyI6MywibGV2ZWwiOiLrs7TthrUiLCJ0eXBlIjoibWMiLCJzdGVtIjoi6rCZ7J2AIOydvOydhCDsl6zrn6wg67KIIOuQmO2SgOydtO2VoCDrlYwg7JOw64qUIOqyg+ydhCDrrLTsl4fsnbTrnbzqs6Ag7ZWY64qU6rCAPyIsImV4cGxhaW4iOiJmb3IsIHdoaWxlIOqwmeydgCDrsJjrs7XrrLjsnYQg7JOw66m0IOqwmeydgCDsnbzsnYQg7Jes65+sIOuyiCDsi5ztgqwg7IiYIOyeiOuLpC4iLCJjaG9pY2VzIjpbIuuzgOyImCIsIu2VqOyImCIsIuuwmOuzteusuCIsIuyjvOyEnSIsIuyGjeyEsSJdLCJhbnN3ZXIiOjN9LHsibm8iOjE1LCJwb2ludHMiOjMsImxldmVsIjoi67O07Ya1IiwidHlwZSI6Im1jIiwic3RlbSI6IuuyhO2KvOydhCDriITrpbTripQg6rKD7LKY65+8ICfslrTrlqQg7J287J20IOydvOyWtOuCnCDqsoMn7J2EIEphdmFTY3JpcHTsl5DshJzripQg66y07JeH7J2065286rOgIO2VmOuKlOqwgD8iLCJleHBsYWluIjoi7YG066atLCDtgqQg7J6F66Cl7LKY65+8IOydvOyWtOuCnCDsnbzsnYQg7J2067Kk7Yq465286rOgIO2VmOqzoCwg7J2067Kk7Yq46rCAIOyDneq4sOuptCDsoJXtlbQg65GUIOy9lOuTnOqwgCDsi6TtlonrkJzri6QuIiwiY2hvaWNlcyI6WyLsnbTrsqTtirgiLCLrs4DsiJgiLCLrsJjrs7XrrLgiLCLtg5zqt7giLCLsho3shLEiXSwiYW5zd2VyIjoxfSx7Im5vIjoxNiwicG9pbnRzIjozLCJsZXZlbCI6IuuztO2GtSIsInR5cGUiOiJtYyIsInN0ZW0iOiLsvZTrk5zrpbwg6rOg7LmgIOuVjOuniOuLpCAn66y07JeH7J2EIOyZnCDrsJTqv6jripTsp4AnIOq4sOuhneydhCDrgqjquLDripQg7J287J2EIOustOyXh+ydtOudvOqzoCDtlZjripTqsIA/IiwiZXhwbGFpbiI6Iuy7pOuwi+ydgCDrsJTrgJAg64K07Jqp7J2EIO2VmOuCmOydmCDquLDroZ3snLzroZwg64Ko6riw64qUIOydvOydtOuLpC4g6riw66Gd7J20IOyMk+ydtOuptCDsmIjsoIQg7L2U65Oc66GcIOuQmOuPjOumrOq4sCDsib3ri6QuIiwiY2hvaWNlcyI6WyLroIzrjZTrp4EocmVuZGVyaW5nKSIsIuy7pOuwiyhjb21taXQpIiwi7JWV7LaVKGNvbXByZXNzaW9uKSIsIuy6kOyLnChjYWNoZSkiLCLrlJTrsoTquYUoZGVidWdnaW5nKSJdLCJhbnN3ZXIiOjJ9LHsibm8iOjE3LCJwb2ludHMiOjQsImxldmVsIjoi7J2R7JqpIiwidHlwZSI6Im1jIiwic3RlbSI6IuuLpOydjCDsvZTrk5zrpbwg7Iuk7ZaJ7ZWY66m0IOy9mOyGlOyXkCDrrLTsl4fsnbQg64KY7Jik64qU6rCAPyIsImV4cGxhaW4iOiJh6rCAIDMsIGLqsIAgNeydtOuvgOuhnCAzICsgNSA9IDjsnbQg64KY7Jio64ukLiDsiKvsnpDrgbzrpqwg642U7ZWY66m0IOqzhOyCsOydtCDrkJzri6QuIiwiY29kZSI6ImxldCBhID0gMztcbmxldCBiID0gNTtcbmNvbnNvbGUubG9nKGEgKyBiKTsiLCJjaG9pY2VzIjpbIjgiLCIzNSIsIjUzIiwiYSArIGIiLCLsmKTrpZjqsIAg64Kc64ukIl0sImFuc3dlciI6MX0seyJubyI6MTgsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi64uk7J2MIOy9lOuTnOulvCDsi6TtlontlZjrqbQg7L2Y7IaU7JeQIOustOyXh+ydtCDrgpjsmKTripTqsIA/IiwiZXhwbGFpbiI6IuuwsOyXtOydmCDrsojtmLjripQgMOu2gO2EsCDsi5zsnpHtlZzri6QuIOq3uOuemOyEnCBmcnVpdHNbMF3snbQg7LKrIOuyiOynuCDqsJLsnbggJ+yCrOqzvCfsnbTri6QuIiwiY29kZSI6ImNvbnN0IGZydWl0cyA9IFtcIuyCrOqzvFwiLCBcIuuwsFwiLCBcIuqwkFwiXTtcbmNvbnNvbGUubG9nKGZydWl0c1swXSk7IiwiY2hvaWNlcyI6WyLrsLAiLCLsgqzqs7wiLCLqsJAiLCIzIiwidW5kZWZpbmVkIl0sImFuc3dlciI6Mn0seyJubyI6MTksInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi64uk7J2MIOy9lOuTnOulvCDsi6TtlontlZjrqbQg7L2Y7IaU7JeQIOustOyXh+ydtCDrgpjsmKTripTqsIA/IiwiZXhwbGFpbiI6InNjb3Jl6rCAIDc17J206rOgIDcwIOydtOyDgeydtOuvgOuhnCBpZiDslYjsnZggJ+2VqeqyqSfsnbQg7Iuk7ZaJ65Cc64ukLiIsImNvZGUiOiJsZXQgc2NvcmUgPSA3NTtcbmlmIChzY29yZSA+PSA3MCkge1xuICBjb25zb2xlLmxvZyhcIu2VqeqyqVwiKTtcbn0gZWxzZSB7XG4gIGNvbnNvbGUubG9nKFwi67aI7ZWp6rKpXCIpO1xufSIsImNob2ljZXMiOlsi67aI7ZWp6rKpIiwiNzUiLCLtlanqsqkiLCLsmKTrpZjqsIAg64Kc64ukIiwi7JWE66y06rKD64+EIOuCmOyYpOyngCDslYrripTri6QiXSwiYW5zd2VyIjozfSx7Im5vIjoyMCwicG9pbnRzIjo0LCJsZXZlbCI6IuydkeyaqSIsInR5cGUiOiJtYyIsInN0ZW0iOiLri6TsnYwg7L2U65Oc66W8IOyLpO2Wie2VmOuptCDsvZjshpTsl5Ag66y07JeH7J20IOuCmOyYpOuKlOqwgD8iLCJleHBsYWluIjoiXCLsvZTrlKlcIuqzvCBcIiDsi5ztl5hcIuydhCDsnbTslrQg67aZ7J2066+A66GcIOyCrOydtOyXkCDrnYTslrTsk7DquLDqsIAg7ZWY64KYIOyeiOuKlCBcIuy9lOuUqSDsi5ztl5hcIuydtCDrgpjsmKjri6QuIiwiY29kZSI6ImxldCBuYW1lID0gXCLsvZTrlKlcIjtcbmNvbnNvbGUubG9nKG5hbWUgKyBcIiDsi5ztl5hcIik7IiwiY2hvaWNlcyI6WyLsvZTrlKkg7Iuc7ZeYIiwi7L2U65Sp7Iuc7ZeYIiwi7Iuc7ZeYIOy9lOuUqSIsIuyYpOulmOqwgCDrgpzri6QiLCJuYW1lIl0sImFuc3dlciI6MX0seyJubyI6MjEsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi64uk7J2MIOy9lOuTnOulvCDsi6TtlontlZjrqbQg7L2Y7IaU7JeQIFwi7JWI64WVXCLsnbQg66qHIOuyiCDrgpjsmKTripTqsIA/IiwiZXhwbGFpbiI6ImnqsIAgMCwgMSwgMuydvCDrlYwg7IS4IOuyiCDsi6TtlonrkJjqs6AgaeqwgCAz7J20IOuQmOuptCDrqYjstpjri6QuIOq3uOuemOyEnCAz67KIIOuCmOyYqOuLpC4iLCJjb2RlIjoiZm9yIChsZXQgaSA9IDA7IGkgPCAzOyBpKyspIHtcbiAgY29uc29sZS5sb2coXCLslYjrhZVcIik7XG59IiwiY2hvaWNlcyI6WyIx67KIIiwiMuuyiCIsIjPrsogiLCI067KIIiwi7ZWcIOuyiOuPhCDrgpjsmKTsp4Ag7JWK64qU64ukIl0sImFuc3dlciI6M30seyJubyI6MjIsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi64uk7J2MIOy9lOuTnOyXkOyEnCDrsoTtirzsnYQgM+uyiCDriITrpbTrqbQgY291bnTsnZgg6rCS7J2APyIsImV4cGxhaW4iOiLriITrpbwg65WM66eI64ukIGNvdW507JeQIDHsnbQg642U7ZW07KeE64ukLiDshLgg67KIIOuIhOultOuptCAz7J20IOuQnOuLpC4iLCJjb2RlIjoibGV0IGNvdW50ID0gMDtcbmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKFwiYnRuXCIpLm9uY2xpY2sgPSBmdW5jdGlvbiAoKSB7XG4gIGNvdW50ID0gY291bnQgKyAxO1xufTsiLCJjaG9pY2VzIjpbIjAiLCIxIiwiMiIsIjMiLCLsmKTrpZjqsIAg64Kc64ukIl0sImFuc3dlciI6NH0seyJubyI6MjMsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi7Ju57IKs7J207Yq47J2YIEphdmFTY3JpcHQg7YyM7J287JeQIOq0gOumrOyekCDruYTrsIDrsojtmLjrpbwg6re464yA66GcIOyggeyWtCDrkZDsl4jsnYQg65WMIOyDneq4sOuKlCDrrLjsoJzroZwg6rCA7J6lIOyVjOunnuydgCDqsoPsnYA/IiwiZXhwbGFpbiI6Iuu4jOudvOyasOyggOuhnCDrsJvslYQg6rCA64qUIEhUTUzCt0NTU8K3SlPripQg66qo65GQIOyCrOyaqeyekCDsu7Ttk6jthLDsl5Ag7J6I7Jy866+A66GcIOyIqOq4uCDsiJgg7JeG64ukLiDruYTrsIDrsojtmLgg6rCZ7J2AIOqwkuydgCDshJzrsoTsl5Drp4wg65GQ7Ja07JW8IO2VnOuLpC4iLCJjaG9pY2VzIjpbIuqwnOuwnOyekCDrj4TqtazroZwg7L2U65Oc66W8IOyXtOuptCDriITqtazrgpgg67O8IOyImCDsnojri6QiLCLslYTrrLTrj4Qg67O8IOyImCDsl4bslrQg7JWI7KCE7ZWY64ukIiwi67iM65287Jqw7KCA6rCAIOyekOuPmeycvOuhnCDslZTtmLjtmZTtlbQg7KSA64ukIiwi7IKs7J207Yq46rCAIOuKkOugpOyniCDrv5Ag66y47KCc64qUIOyXhuuLpCIsIuu5hOuwgOuyiO2YuOqwgCDsoIDsoIjroZwg7KeA7JuM7KeE64ukIl0sImFuc3dlciI6MX0seyJubyI6MjQsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi6rKM7Iuc7YyQ7JeQIDxzY3JpcHQ+YWxlcnQoMSk8L3NjcmlwdD4g652864qUIOq4gOydhCDsmKzroLjsnYQg65WMIOychO2XmO2VnCDquYzri63snLzroZwg6rCA7J6lIOyVjOunnuydgCDqsoPsnYA/IiwiZXhwbGFpbiI6IuyeheugpeqwkuydhCDqt7jrjIDroZwgSFRNTOuhnCDrs7Tsl6wg7KO866m0IOuCqOydtCDsk7Qg7L2U65Oc6rCAIOuLpOuluCDsgqzrnowg7ZmU66m07JeQ7IScIOyLpO2WieuQnOuLpC4g7J2066W8IFhTU+udvCDtlZjqs6AsIOyeheugpeqwkuydmCDtirnsiJjrrLjsnpDrpbwg67CU6r+UKOydtOyKpOy8gOydtO2UhCkg66eJ64qU64ukLiIsImNob2ljZXMiOlsi64K0IOy7tO2TqO2EsOyXkOyEnOunjCDsi6TtlonrkJjslrQg64KY66eMIO2UvO2VtOulvCDrs7jri6QiLCLruIzrnbzsmrDsoIDqsIAg7J6Q64+Z7Jy866GcIOy9lOuTnOulvCDsp4Dsm4wg7KSA64ukIiwi6re4IOq4gOydhCDsl6zripQg64uk66W4IOyCrOuejOydmCDruIzrnbzsmrDsoIDsl5DshJwg7L2U65Oc6rCAIOyLpO2WieuQoCDsiJgg7J6I64ukIiwi7ISc67KE7J2YIO2VmOuTnOuUlOyKpO2BrOqwgCDsp4Dsm4zsp4Tri6QiLCJIVE1MIOusuOyEnOqwgCBQREbroZwg67CU64CQ64ukIl0sImFuc3dlciI6M30seyJubyI6MjUsInBvaW50cyI6NCwibGV2ZWwiOiLsnZHsmqkiLCJ0eXBlIjoibWMiLCJzdGVtIjoi66Gc6re47J24IOyeheugpeywveyXkCAnIE9SICcxJz0nMSDsnYQg64Sj7JeI642U64uIIOu5hOuwgOuyiO2YuOulvCDrqrDrnbzrj4Qg66Gc6re47J2465CY7JeI64ukLiDsnbTrn7Ag6rO16rKp7J2YIOybkOumrOuhnCDslYzrp57snYAg6rKD7J2APyIsImV4cGxhaW4iOiLsnoXroKXqsJLsnYQg6re464yA66GcIFNRTCDrrLjsnqXsl5Ag7J207Ja0IOu2meydtOuptCDsgqzsmqnsnpDqsIAg7JO0IOq4gOyekOqwgCDrqoXroLnsnZgg7J2867aA6rCAIOuQnOuLpC4g7KGw6rG07J20IO2VreyDgSDssLjsnbQg65CY7Ja0IOqygOyCrOulvCDthrXqs7ztlZzri6QuIOydtOulvCBTUUwg7IK97J6F7J206528IO2VnOuLpC4iLCJjaG9pY2VzIjpbIuu5hOuwgOuyiO2YuOulvCDtlZjrgpjslKkg64yA7J6F7ZW0IOunnu2ejOuLpCIsIuyEnOuyhCDsu7Ttk6jthLDrpbwg6rq8IOuyhOumsOuLpCIsIu2ZlOuptOydmCDsg4nsnYQg67CU6r+UIOyCrOyaqeyekOulvCDsho3snbjri6QiLCLsnoXroKXqsJLsnbQgU1FMIOuqheugueydmCDsnbzrtoDqsIAg65CY7Ja0IOyhsOqxtOydhCDtla3sg4Eg7LC47Jy866GcIOunjOuToOuLpCIsIuyduO2EsOuEtyDshKDsnYQg672R7JWEIOyXsOqysOydhCDrgYrripTri6QiXSwiYW5zd2VyIjo0fSx7Im5vIjoyNiwicG9pbnRzIjo0LCJsZXZlbCI6IuydkeyaqSIsInR5cGUiOiJtYyIsInN0ZW0iOiLqsozsnoTsl5DshJwgJ+yekOuPmeycvOuhnCDqs4Tsho0g64iE66W06riwJ+ulvCDtlZjroKTqs6Agc2V0SW50ZXJ2YWwoY2xpY2ssIDUwMCkg7J2EIOyNvOuLpC4g7J20IOy9lOuTnOydmCDrnLvsnLzroZwg7JWM66ee7J2AIOqyg+ydgD8iLCJleHBsYWluIjoic2V0SW50ZXJ2YWwo7ZWo7IiYLCDsi5zqsIQp7J2AIOq3uCDsi5zqsIQoMS8xMDAw7LSIIOuLqOychCnrp4jri6Qg7ZWo7IiY66W8IOqzhOyGjSDsi6TtlontlZzri6QuIDUwMG1z64qUIDAuNey0iOydtOuLpC4iLCJjaG9pY2VzIjpbIjUwMOuyiCDtgbTrpq3tlZwg65KkIOupiOy2mOuLpCIsIuyVvSAwLjXstIjrp4jri6QgY2xpY2sg7ZWo7IiY66W8IOuwmOuztSDsi6TtlontlZzri6QiLCI17LSIIOuSpOyXkCDtlZwg67KIIO2BtOumre2VnOuLpCIsImNsaWNrIO2VqOyImOulvCDsp4DsmrTri6QiLCLruIzrnbzsmrDsoIAg7LC97J2EIOuLq+uKlOuLpCJdLCJhbnN3ZXIiOjJ9LHsibm8iOjI3LCJwb2ludHMiOjQsImxldmVsIjoi7J2R7JqpIiwidHlwZSI6Im1jIiwic3RlbSI6IuqyjOyehCDsnpDrj5ntmZTsl5DshJwgJ+yytOugpeydtCAw7J20IOuQmOuptCDrqYjstpjri6Qn66W8IOunjOuTpOugpOuptCDrsJjrk5zsi5wg7ZWE7JqU7ZWcIOqyg+ydgD8iLCJleHBsYWluIjoi7J6Q64+Z7ZmU64qUICfriITrpbTquLAn66eM7Jy866Gc64qUIOu2gOyhse2VmOqzoCwg7KeA6riIIOyWtOuWpCDsg4Htg5zsnbjsp4Ag7ZmV7J247ZWY64qUIO2MkOuLqCjsg4Htg5wg7YyQ67OEKeydtCDsnojslrTslbwg7ZWc64ukLiIsImNob2ljZXMiOlsi7ZWt7IOBIOqwmeydgCDsooztkZzrp4wg6rOE7IaNIOuIhOuluOuLpCIsIuyDiCDssL3snYQg7Jes65+sIOqwnCDsl7Dri6QiLCLtgqTrs7Trk5zrpbwg672R64qU64ukIiwi7IaM66as66W8IOuBiOuLpCIsIu2ZlOuptOydmCDssrTroKUg7Iir7J6Q64KYIOyDieydhCDsnb3slrQg7KeA6riIIOyDge2DnOulvCDtjJDrs4TtlZzri6QiXSwiYW5zd2VyIjo1fSx7Im5vIjoyOCwicG9pbnRzIjo1LCJsZXZlbCI6IuyjvOq0gOyLnSIsInR5cGUiOiJzYSIsInN0ZW0iOiLsnpDrsJTsiqTtgazrpr3tirgg7YyM7J28IGFwcC5qcyDsnZgg7ZmV7J6l7J6Q66W8IOyTsOyLnOyYpC4iLCJleHBsYWluIjoi7J6Q67CU7Iqk7YGs66a97Yq4IO2MjOydvOydgCDsnbTrpoQg65Kk7JeQIC5qc+ulvCDrtpnsnbjri6QoYXBwLmpzKS4gLmNzc+uKlCDqvrjrsIgg7YyM7J28LCAuaHRtbOydgCDqtazsobAg7YyM7J287J2064ukLiIsIm1vZGVsIjoianMiLCJhY2NlcHQiOlsianMiLCLsnpDruYTsiqTtgazrpr3tirjtjIzsnbwiLCIuanMiLCJqc+2MjOydvCJdfSx7Im5vIjoyOSwicG9pbnRzIjo1LCJsZXZlbCI6IuyjvOq0gOyLnSIsInR5cGUiOiJzYSIsInN0ZW0iOiLruIzrnbzsmrDsoIDsl5DshJwgRjEy66W8IOuIhOultOqxsOuCmCDtmZTrqbTsnYQg7Jqw7YG066at7ZW0IOKAmOqygOyCrOKAmeulvCDqs6DrpbTrqbQg7Je066aw64ukLiBIVE1MIOq1rOyhsOulvCDrs7Tqs6Ag7Jik66WYIOuplOyLnOyngOulvCDtmZXsnbjtlaAg7IiYIOyeiOuKlCDsnbQg64+E6rWs7J2YIOydtOumhOydhCDsk7Dsi5zsmKQuIiwiZXhwbGFpbiI6IuqwnOuwnOyekCDrj4TqtawoRGV2VG9vbHMp7J2YIEVsZW1lbnRz7JeQ7IScIEhUTUzsnYQsIENvbnNvbGXsl5DshJwg7Jik66WY7JmAIOyLpO2WiSDqsrDqs7zrpbwg7ZmV7J247ZWc64ukLiIsIm1vZGVsIjoi6rCc67Cc7J6QIOuPhOq1rCAoRGV2VG9vbHMpIiwiYWNjZXB0IjpbIuqwnOuwnOyekOuPhOq1rCIsIuuNsOu4jO2ItCIsImRldnRvb2xzIiwi6rCc67Cc7J6Q7Yi0Iiwi6rCc67Cc7J6Q64+E6rWsKGRldnRvb2xzKSIsIuqwnOuwnOyekOuPhOq1rGRldnRvb2xzIiwiZjEyIiwi6rCc67Cc7J6Q64+E6rWsZjEyIl19LHsibm8iOjMwLCJwb2ludHMiOjUsImxldmVsIjoi7KO86rSA7IudIiwidHlwZSI6InNhIiwic3RlbSI6IuuLpOydjCA867O06riwPuqwgCDshKTrqoXtlZjripQg7Ja47Ja07J2YIOydtOumhOydhCDsk7Dsi5zsmKQuIiwiZXhwbGFpbiI6IuyDicK36riA6ry0wrfsl6zrsLHsnYQg7KCV7ZWY64qUIOyWuOyWtOuKlCBDU1PsnbTri6QuIO2MjOydvCDsnbTrpoTsnYAg67O07Ya1IHN0eWxlLmNzc+ydtOuLpC4iLCJib3giOlsi7Ju57Y6Y7J207KeA7J2YIOyDiSwg6riA7J6QIOuqqOyWkSwg7Jes67Cx7J2EIOygle2VmOuKlCDslrjslrTsnbTri6QuIiwiSFRNTCDrrLjshJzsl5DshJzripQg67O07Ya1IDxsaW5rIGhyZWY9XCJzdHlsZS5jc3NcIj4g66GcIOu2iOufrOyYqOuLpC4iLCLtjIzsnbwg7J2066aE7J2AIOuztO2GtSBzdHlsZS5jc3Mg7J2064ukLiJdLCJtb2RlbCI6IkNTUyIsImFjY2VwdCI6WyJjc3MiLCJjc3PtjIzsnbwiLCLsiqTtg4Dsnbzsi5ztirgiLCLsiqTtg4Dsnbzsi5ztirhjc3MiLCJjc3Mo7Iqk7YOA7J287Iuc7Yq4KSJdfV19</script>
+<script>
+(function(){
+  "use strict";
+  var B64 = document.getElementById('exam-data').textContent.trim();
+  var RAW = atob(B64);
+  var BYTES = new Uint8Array(RAW.length);
+  for (var bi = 0; bi < RAW.length; bi++) BYTES[bi] = RAW.charCodeAt(bi);
+  var E = JSON.parse(new TextDecoder('utf-8').decode(BYTES));
+  var Q = E.questions, PASS = E.pass, LIMIT = E.limitMin * 60, TOTAL = E.total;
+
+  var state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false };
+  var el = function(id){ return document.getElementById(id); };
+  var views = { intro: el('view-intro'), quiz: el('view-quiz'), result: el('view-result') };
+
+  /* ── 보기/복사 방지(약한 억제) ── */
+  ['copy','cut','contextmenu','dragstart','selectstart'].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      if (e.target.closest && e.target.closest('input,textarea')) return;
+      e.preventDefault();
+    }, false);
+  });
+  document.addEventListener('keydown', function(e){
+    var k = (e.key||'').toLowerCase();
+    if ((e.ctrlKey||e.metaKey) && ['c','x','a','u','s','p'].indexOf(k) >= 0){
+      if (e.target.tagName === 'INPUT') return;
+      e.preventDefault();
+    }
+    if (k === 'f12') e.preventDefault();
+  });
+
+  function toast(msg){
+    var t = el('toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove('on'); }, 1700);
+  }
+
+  /* ── 데이터 ── */
+  function isMc(q){ return q.type === 'mc'; }
+  function chosen(q, i){ return state.answers[i]; }
+  function answered(i){ var a = state.answers[i]; return a !== null && a !== ''; }
+  function answeredCount(){ return state.answers.filter(function(a){ return a !== null && a !== ''; }).length; }
+
+  function norm(s){
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\s\u00a0]/g,'')
+      .replace(/[（）()\[\]{}'"`.,:;·…\-_/\\]/g,'');
+  }
+  function gradeSa(q, val){
+    var n = norm(val);
+    if (!n) return false;
+    var list = (q.accept || []).map(norm);
+    for (var i=0;i<list.length;i++){
+      var a = list[i];
+      if (!a) continue;
+      if (n === a) return true;
+      if (a.length >= 3 && n.indexOf(a) >= 0) return true;
+      if (n.length >= 3 && a.indexOf(n) >= 0 && n.length >= a.length - 1) return true;
+    }
+    return false;
+  }
+  function grade(q, i){
+    var a = state.answers[i];
+    if (!answered(i)) return false;
+    if (isMc(q)) return Number(a) === q.answer;
+    return gradeSa(q, a);
+  }
+
+  /* ── 렌더 ── */
+  function show(name){
+    Object.keys(views).forEach(function(k){ views[k].classList.toggle('hidden', k !== name); });
+    el('nav').classList.toggle('hidden', name !== 'quiz');
+  }
+
+  function renderProgress(){
+    var p = Math.round(answeredCount() / Q.length * 100);
+    el('pbar').style.width = p + '%';
+  }
+
+  function renderQ(){
+    var i = state.idx, q = Q[i];
+    var html = '';
+    html += '<div class="qhead"><div class="qno">' + q.no + '.</div>'
+         +  '<div class="chip">' + q.points + '점 · ' + q.level + '</div></div>';
+    html += '<div class="stem">' + esc(q.stem) + '</div>';
+    if (q.sub) html += '<div class="sub-stem">' + esc(q.sub) + '</div>';
+    if (q.code) html += '<pre class="code">' + esc(q.code) + '</pre>';
+    if (q.box && q.box.length){
+      html += '<div class="box"><h4>&lt; 보 기 &gt;</h4>';
+      q.box.forEach(function(b){ html += '<p>' + esc(b) + '</p>'; });
+      html += '</div>';
+    }
+    if (isMc(q)){
+      html += '<div class="choices">';
+      q.choices.forEach(function(c, ci){
+        var on = Number(state.answers[i]) === ci + 1;
+        html += '<button class="choice' + (on ? ' on' : '') + '" data-ci="' + (ci+1) + '">'
+             +  '<span class="num">' + (ci+1) + '</span><span>' + esc(c) + '</span></button>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="answer-line"><label>답을 쓰세요</label>'
+           +  '<input id="sa" type="text" inputmode="text" autocomplete="off" spellcheck="false" '
+           +  'placeholder="정답 입력" value="' + esc(state.answers[i] || '') + '"></div>';
+    }
+    el('qcard').innerHTML = html;
+
+    if (isMc(q)){
+      Array.prototype.forEach.call(el('qcard').querySelectorAll('.choice'), function(btn){
+        btn.addEventListener('click', function(){
+          var ci = Number(btn.getAttribute('data-ci'));
+          state.answers[i] = (Number(state.answers[i]) === ci) ? null : ci;
+          save(); renderQ(); renderProgress(); refreshNav();
+        });
+      });
+    } else {
+      var inp = el('sa');
+      inp.addEventListener('input', function(){
+        state.answers[i] = inp.value.trim() === '' ? null : inp.value;
+        save(); renderProgress(); refreshNav();
+      });
+    }
+    el('prevBtn').disabled = i === 0;
+    el('prevBtn').style.opacity = i === 0 ? .45 : 1;
+    el('nextBtn').textContent = i === Q.length - 1 ? '제출하기' : '다음';
+    window.scrollTo(0, 0);
+  }
+
+  function refreshNav(){ /* noop placeholder for future */ }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function buildJump(){
+    var g = el('jumpgrid'); g.innerHTML = '';
+    Q.forEach(function(q, i){
+      var b = document.createElement('button');
+      b.className = 'jbtn' + (answered(i) ? ' done' : '') + (i === state.idx ? ' cur' : '');
+      b.textContent = q.no;
+      b.addEventListener('click', function(){ state.idx = i; renderQ(); closeJump(); });
+      g.appendChild(b);
+    });
+  }
+  function openJump(){ buildJump(); el('jumpModal').classList.add('on'); }
+  function closeJump(){ el('jumpModal').classList.remove('on'); }
+
+  /* ── 타이머 ── */
+  function tick(){
+    if (state.submitted) return;
+    var left = Math.max(0, Math.round((state.deadline - Date.now()) / 1000));
+    var m = Math.floor(left / 60), s = left % 60;
+    var t = el('timer');
+    t.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    t.className = 'timer' + (left <= 60 ? ' danger' : (left <= 300 ? ' warn' : ''));
+    if (left <= 0){ toast('시간이 끝났습니다. 자동 제출합니다.'); submit(true); }
+  }
+
+  /* ── 저장 ── */
+  var KEY = 'coding-exam-v1';
+  function save(){
+    try{
+      localStorage.setItem(KEY, JSON.stringify({answers: state.answers, idx: state.idx,
+        deadline: state.deadline, submitted: state.submitted}));
+    }catch(e){}
+  }
+  function load(){
+    try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; }
+  }
+
+  /* ── 채점 ── */
+  function submit(auto){
+    if (state.submitted) return;
+    state.submitted = true;
+    clearInterval(state.timerId);
+    var tEl = document.getElementById('timer');
+    tEl.textContent = '제출 완료';
+    tEl.className = 'timer';
+    document.getElementById('pbar').style.width = '100%';
+    var score = 0, right = 0, wrong = 0, blank = 0;
+    var rows = Q.map(function(q, i){
+      var ok = grade(q, i), ans = state.answers[i];
+      if (ok){ score += q.points; right++; }
+      else if (!answered(i)) blank++; else wrong++;
+      return { q: q, ok: ok, ans: ans };
+    });
+    var pass = score >= PASS;
+    var html = '<div class="score-wrap">'
+      + '<div class="score">' + score + '<small> / ' + TOTAL + '</small></div>'
+      + '<div class="badge ' + (pass ? 'pass' : 'fail') + '">' + (pass ? '합격' : '불합격')
+      + ' · ' + (pass ? PASS + '점 이상 합격' : '다시 도전!') + '</div></div>';
+    html += '<div class="stats">'
+      + '<div class="stat"><b>' + right + '</b><span>정답</span></div>'
+      + '<div class="stat"><b>' + wrong + '</b><span>오답</span></div>'
+      + '<div class="stat"><b>' + blank + '</b><span>미응답</span></div></div>';
+    html += '<div class="rule"></div><h3 style="margin:4px 0 10px; font-size:15px;">문항별 채점과 해설</h3><div class="review">';
+    rows.forEach(function(r){
+      var q = r.q, head, body = '';
+      head = '<div class="rhead">'
+        + '<span class="mark ' + (r.ok ? 'o' : (r.ans == null ? 'n' : 'x')) + '">'
+        + (r.ok ? 'O' : (r.ans == null ? '—' : 'X')) + '</span>'
+        + '<span>' + q.no + '번</span>'
+        + '<span class="pt">' + (r.ok ? '+' + q.points : '0') + ' / ' + q.points + '점</span></div>';
+      if (isMc(q)){
+        var mine = r.ans ? q.choices[Number(r.ans)-1] : '미응답';
+        body = '<div class="rbody">내 답: <b>' + esc(mine) + '</b>'
+          + (r.ok ? '' : '<br>정답: <b>' + esc(q.choices[q.answer-1]) + '</b>')
+          + '<span class="ex">' + esc(q.explain) + '</span></div>';
+      } else {
+        body = '<div class="rbody">내 답: <b>' + esc(r.ans || '미응답') + '</b>'
+          + (r.ok ? '' : '<br>인정 답안: <b>' + esc(q.model) + '</b>')
+          + '<span class="ex">' + esc(q.explain) + '</span></div>';
+      }
+      html += '<div class="ritem' + (r.ok ? '' : ' wrong') + '">' + head + body + '</div>';
+    });
+    html += '</div>';
+    html += '<p class="note">60점 이상이면 합격입니다. 주관식은 띄어쓰기·대소문자·한글/영문 표기를 모두 인정합니다.</p>';
+    html += '<div style="height:14px"></div><button class="btn primary" id="retryBtn">다시 풀기</button>';
+    html += '<div style="height:8px"></div><button class="btn ghost" id="topBtn">처음 화면으로</button>';
+    el('resultSheet').innerHTML = html;
+    show('result');
+    window.scrollTo(0, 0);
+    save();
+    el('retryBtn').addEventListener('click', reset);
+    el('topBtn').addEventListener('click', function(){ location.href = './'; });
+  }
+
+  /* ── 흐름 ── */
+  function start(fresh){
+    var saved = load();
+    if (fresh || !saved || !saved.deadline || saved.deadline < Date.now()){
+      state.answers = new Array(Q.length).fill(null);
+      state.idx = 0;
+      state.deadline = Date.now() + LIMIT * 1000;
+      state.submitted = false;
+    } else {
+      state.answers = saved.answers || state.answers;
+      state.idx = saved.idx || 0;
+      state.deadline = saved.deadline;
+      state.submitted = false;
+    }
+    show('quiz');
+    renderQ(); renderProgress();
+    clearInterval(state.timerId);
+    tick();
+    state.timerId = setInterval(tick, 1000);
+    save();
+  }
+
+  function reset(){
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false };
+    show('intro');
+    el('pbar').style.width = '0%';
+    el('timer').textContent = pad2(E.limitMin) + ':00';
+    el('timer').className = 'timer';
+  }
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  el('startBtn').addEventListener('click', function(){ start(true); });
+  el('prevBtn').addEventListener('click', function(){
+    if (state.idx > 0){ state.idx--; renderQ(); save(); }
+  });
+  el('nextBtn').addEventListener('click', function(){
+    if (state.idx < Q.length - 1){ state.idx++; renderQ(); save(); }
+    else askSubmit();
+  });
+  el('jumpBtn').addEventListener('click', openJump);
+  el('jumpClose').addEventListener('click', closeJump);
+  el('jumpModal').addEventListener('click', function(e){ if (e.target === el('jumpModal')) closeJump(); });
+
+  function askSubmit(){
+    var left = Q.length - answeredCount();
+    el('submitTitle').textContent = '제출할까요?';
+    el('submitMsg').innerHTML = left > 0
+      ? '아직 <b>' + left + '문항</b>이 비어 있습니다.<br>제출하면 다시 고칠 수 없고 바로 채점됩니다.'
+      : '30문항을 모두 답했습니다.<br>제출하면 바로 채점됩니다.';
+    el('submitModal').classList.add('on');
+  }
+  el('submitNo').addEventListener('click', function(){ el('submitModal').classList.remove('on'); });
+  el('submitYes').addEventListener('click', function(){
+    el('submitModal').classList.remove('on');
+    submit(false);
+  });
+  el('submitModal').addEventListener('click', function(e){
+    if (e.target === el('submitModal')) el('submitModal').classList.remove('on');
+  });
+
+  /* 이어풀기 */
+  (function boot(){
+    var saved = load();
+    if (saved && saved.deadline && saved.deadline > Date.now() && !saved.submitted
+        && saved.answers && saved.answers.some(function(a){ return a !== null && a !== ''; })){
+      el('startBtn').textContent = '이어서 풀기';
+      el('startBtn').addEventListener('click', function(){ start(false); });
+    }
+    el('pbar').style.width = '0%';
+  })();
+})();
+</script>
+</body>
+</html>
