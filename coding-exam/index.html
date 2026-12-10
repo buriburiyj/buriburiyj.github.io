@@ -46,6 +46,10 @@
   .sign{display:flex; align-items:center; gap:10px; margin:2px 0 14px;}
   .sign b{font-size:12px; color:var(--muted); font-weight:700;}
   .signbox{border:1.5px solid var(--ink); border-radius:8px; padding:6px 14px; font-weight:800; font-size:13px;}
+  input.signbox{flex:1 1 auto; min-width:0; font-family:inherit; font-size:14.5px; letter-spacing:-.2px;
+    background:#fff; color:var(--ink); -webkit-user-select:text; user-select:text;}
+  input.signbox::placeholder{color:#aab2c0; font-weight:600; font-size:13px;}
+  input.signbox:focus{outline:none; border-color:var(--accent); background:#fbfcff;}
   .sign small{color:var(--muted); font-size:11px;}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:4px 0 14px;}
   .cell{border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fbfcfe;}
@@ -121,6 +125,11 @@
     border-radius:999px; letter-spacing:.5px;}
   .badge.pass{background:var(--ok-weak); color:var(--ok);}
   .badge.fail{background:var(--bad-weak); color:var(--bad);}
+  .who{margin-top:12px; font-size:13px; font-weight:800; color:var(--ink2);}
+  .who span{font-weight:700; color:var(--muted);}
+  .sync{font-size:11.5px; color:var(--muted); text-align:center; margin:12px 6px 0; line-height:1.6; min-height:16px;}
+  .sync.ok{color:var(--ok); font-weight:700;}
+  .sync.bad{color:var(--bad); font-weight:700;}
   .stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:18px 0 4px;}
   .stat{background:#fbfcfe; border:1px solid var(--line); border-radius:12px; padding:10px; text-align:center;}
   .stat b{display:block; font-size:18px;}
@@ -163,9 +172,10 @@
       <p class="sub">100점 만점 · <b>60점 이상 합격</b> · 제한 시간 30분<br>초등 코딩 입문 수준의 30문항</p>
 
       <div class="sign">
-        <b>서명</b>
-        <div class="signbox">[ 최예준 ]</div>
-        <small>(동의 후 변경 불가)</small>
+        <b>이름</b>
+        <input class="signbox" id="nameInput" type="text" maxlength="20" autocomplete="off"
+               spellcheck="false" enterkeyhint="done" placeholder="이름을 쓰세요" aria-label="응시자 이름">
+        <small>(제출할 때 함께 기록)</small>
       </div>
 
       <div class="grid2">
@@ -182,6 +192,7 @@
         <li>객관식은 보기 하나만 고르면 됩니다.</li>
         <li>주관식은 짧게 쓰면 되고, 띄어쓰기·대소문자는 채점에서 인정합니다.</li>
         <li>제한 시간 30분이 지나면 자동으로 제출됩니다.</li>
+        <li>제출하면 점수와 답안이 기록되고, 시험 중 화면을 벗어난 횟수도 함께 남습니다.</li>
         <li>AI에게 물어보지 말고 직접 풀어 주세요.</li>
       </ul>
       <button class="btn primary" id="startBtn">시험 시작하기</button>
@@ -241,7 +252,8 @@
   var E = JSON.parse(new TextDecoder('utf-8').decode(BYTES));
   var Q = E.questions, PASS = E.pass, LIMIT = E.limitMin * 60, TOTAL = E.total;
 
-  var state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false };
+  var state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false,
+                name: '', leaves: 0, startedAt: 0 };
   var el = function(id){ return document.getElementById(id); };
   var views = { intro: el('view-intro'), quiz: el('view-quiz'), result: el('view-result') };
 
@@ -390,14 +402,97 @@
 
   /* ── 저장 ── */
   var KEY = 'coding-exam-v1';
+  var NAMEKEY = 'coding-exam-name';
+  function rememberName(nm){
+    try{ localStorage.setItem(NAMEKEY, nm); }catch(e){}
+  }
+  function lastName(){
+    try{ return localStorage.getItem(NAMEKEY) || ''; }catch(e){ return ''; }
+  }
   function save(){
     try{
       localStorage.setItem(KEY, JSON.stringify({answers: state.answers, idx: state.idx,
-        deadline: state.deadline, submitted: state.submitted}));
+        deadline: state.deadline, submitted: state.submitted,
+        name: state.name, leaves: state.leaves, startedAt: state.startedAt}));
     }catch(e){}
   }
   function load(){
     try{ return JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ return null; }
+  }
+
+  /* ── 화면/앱 이탈 감시 ── */
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState !== 'hidden') return;
+    if (state.submitted) return;
+    if (views.quiz.classList.contains('hidden')) return;
+    state.leaves = (state.leaves || 0) + 1;
+    save();
+  });
+
+  /* ── 서버 저장 ──
+     공개 시험지라 비밀 토큰은 넣지 않습니다. 공개 쓰기 전용 엔드포인트로만
+     보내고, 실패해도 채점 결과 화면은 그대로 보입니다. */
+  var SUBMIT_URL = 'https://strawberry-server.buriburiyejun.workers.dev/exam-submit';
+  var EXAM_ID = 'coding-exam';
+
+  function setSync(text, cls){
+    var n = document.getElementById('syncNote');
+    if (!n) return;
+    n.textContent = text;
+    n.className = 'sync' + (cls ? ' ' + cls : '');
+  }
+
+  function sendToServer(rows, score, right, wrong, blank, auto){
+    var payload = {
+      exam: EXAM_ID,
+      name: state.name,
+      score: score,
+      total: TOTAL,
+      pass: score >= PASS,
+      correct: right,
+      wrong: wrong,
+      blank: blank,
+      leave_count: state.leaves || 0,
+      auto_submitted: !!auto,
+      duration_sec: state.startedAt ? Math.max(0, Math.round((Date.now() - state.startedAt) / 1000)) : null,
+      answers: rows.map(function(r){
+        if (r.ans === null || r.ans === undefined || r.ans === '') return null;
+        return isMc(r.q) ? Number(r.ans) : String(r.ans);
+      }),
+      detail: rows.map(function(r){
+        return { no: r.q.no, ok: r.ok, points: r.q.points,
+                 got: r.ok ? r.q.points : 0,
+                 ans: r.ans === null || r.ans === undefined || r.ans === '' ? null : String(r.ans) };
+      }),
+      client_ts: new Date().toISOString()
+    };
+
+    setSync('결과를 서버에 저장하는 중…');
+    if (typeof fetch !== 'function'){
+      setSync('이 브라우저는 서버 저장을 지원하지 않습니다. 채점 결과는 위에 그대로 있습니다.', 'bad');
+      return;
+    }
+    try{
+      fetch(SUBMIT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).then(function(res){
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).then(function(data){
+        if (data && data.ok){
+          setSync('결과가 서버에 저장됐습니다 · 접수번호 ' + data.id, 'ok');
+        } else {
+          setSync('서버가 저장을 거절했습니다. 채점 결과는 위에 그대로 있습니다.', 'bad');
+        }
+      }).catch(function(){
+        setSync('서버에 저장하지 못했습니다(오프라인일 수 있습니다). 채점 결과는 위에 그대로 있습니다.', 'bad');
+      });
+    }catch(e){
+      setSync('서버에 저장하지 못했습니다. 채점 결과는 위에 그대로 있습니다.', 'bad');
+    }
   }
 
   /* ── 채점 ── */
@@ -417,10 +512,12 @@
       return { q: q, ok: ok, ans: ans };
     });
     var pass = score >= PASS;
+    var leaves = state.leaves || 0;
     var html = '<div class="score-wrap">'
       + '<div class="score">' + score + '<small> / ' + TOTAL + '</small></div>'
       + '<div class="badge ' + (pass ? 'pass' : 'fail') + '">' + (pass ? '합격' : '불합격')
-      + ' · ' + (pass ? PASS + '점 이상 합격' : '다시 도전!') + '</div></div>';
+      + ' · ' + (pass ? PASS + '점 이상 합격' : '다시 도전!') + '</div>'
+      + '<div class="who">' + esc(state.name || '이름 없음') + '<span> · 화면 이탈 ' + leaves + '회</span></div></div>';
     html += '<div class="stats">'
       + '<div class="stat"><b>' + right + '</b><span>정답</span></div>'
       + '<div class="stat"><b>' + wrong + '</b><span>오답</span></div>'
@@ -447,29 +544,43 @@
     });
     html += '</div>';
     html += '<p class="note">60점 이상이면 합격입니다. 주관식은 띄어쓰기·대소문자·한글/영문 표기를 모두 인정합니다.</p>';
+    html += '<p class="sync" id="syncNote">결과를 서버에 저장하는 중…</p>';
     html += '<div style="height:14px"></div><button class="btn primary" id="retryBtn">다시 풀기</button>';
     html += '<div style="height:8px"></div><button class="btn ghost" id="topBtn">처음 화면으로</button>';
     el('resultSheet').innerHTML = html;
     show('result');
     window.scrollTo(0, 0);
     save();
+    sendToServer(rows, score, right, wrong, blank, auto);
     el('retryBtn').addEventListener('click', reset);
     el('topBtn').addEventListener('click', function(){ location.href = './'; });
   }
 
   /* ── 흐름 ── */
   function start(fresh){
+    var nm = (el('nameInput').value || '').replace(/\s+/g, ' ').trim();
+    if (!nm){
+      toast('이름을 먼저 쓰세요');
+      el('nameInput').focus();
+      return;
+    }
+    state.name = nm;
+    rememberName(nm);
     var saved = load();
     if (fresh || !saved || !saved.deadline || saved.deadline < Date.now()){
       state.answers = new Array(Q.length).fill(null);
       state.idx = 0;
       state.deadline = Date.now() + LIMIT * 1000;
       state.submitted = false;
+      state.leaves = 0;
+      state.startedAt = Date.now();
     } else {
       state.answers = saved.answers || state.answers;
       state.idx = saved.idx || 0;
       state.deadline = saved.deadline;
       state.submitted = false;
+      state.leaves = saved.leaves || 0;
+      state.startedAt = saved.startedAt || Date.now();
     }
     show('quiz');
     renderQ(); renderProgress();
@@ -481,7 +592,10 @@
 
   function reset(){
     try{ localStorage.removeItem(KEY); }catch(e){}
-    state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false };
+    var keepName = state.name || (el('nameInput').value || '').trim();
+    state = { answers: new Array(Q.length).fill(null), idx: 0, deadline: 0, timerId: null, submitted: false,
+              name: keepName, leaves: 0, startedAt: 0 };
+    el('nameInput').value = keepName;
     show('intro');
     el('pbar').style.width = '0%';
     el('timer').textContent = pad2(E.limitMin) + ':00';
@@ -490,7 +604,11 @@
 
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
 
-  el('startBtn').addEventListener('click', function(){ start(true); });
+  el('startBtn').addEventListener('click', function(){ start(startFresh); });
+  el('nameInput').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); el('startBtn').click(); }
+  });
+  var startFresh = true;
   el('prevBtn').addEventListener('click', function(){
     if (state.idx > 0){ state.idx--; renderQ(); save(); }
   });
@@ -522,10 +640,12 @@
   /* 이어풀기 */
   (function boot(){
     var saved = load();
+    var savedName = (saved && saved.name) || lastName();
+    if (savedName && !el('nameInput').value) el('nameInput').value = savedName;
     if (saved && saved.deadline && saved.deadline > Date.now() && !saved.submitted
         && saved.answers && saved.answers.some(function(a){ return a !== null && a !== ''; })){
       el('startBtn').textContent = '이어서 풀기';
-      el('startBtn').addEventListener('click', function(){ start(false); });
+      startFresh = false;
     }
     el('pbar').style.width = '0%';
   })();
