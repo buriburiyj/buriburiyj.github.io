@@ -123,11 +123,12 @@
 var W = 212, H = 520, TOP = 34, BOT = 436;
 var MONO = 'Menlo,Consolas,"Courier New",monospace';
 var C = { grn:'#42ffb0', cyn:'#39d9ff', amb:'#ffd166', red:'#ff4d6d', vio:'#b98cff',
-          txt:'#d8fff2', dim:'#8fc4b4', faint:'#74a597' };
+          txt:'#e6fff7', dim:'#a9d3c4', faint:'#84b3a4' };
 
 var cv = document.getElementById('cv');
 var ctx = cv.getContext('2d', { alpha:false });
-var DPR = Math.min(window.devicePixelRatio || 1, 2);
+// 백킹 스토어는 항상 2배(레티나·비레티나 모두 선명하게). CSS 표시 크기는 212×520 고정.
+var DPR = 2;
 cv.width = W*DPR; cv.height = H*DPR;
 cv.style.width = W+'px'; cv.style.height = H+'px';
 
