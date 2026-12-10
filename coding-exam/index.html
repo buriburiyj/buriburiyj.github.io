@@ -405,6 +405,10 @@
     if (state.submitted) return;
     state.submitted = true;
     clearInterval(state.timerId);
+    var tEl = document.getElementById('timer');
+    tEl.textContent = '제출 완료';
+    tEl.className = 'timer';
+    document.getElementById('pbar').style.width = '100%';
     var score = 0, right = 0, wrong = 0, blank = 0;
     var rows = Q.map(function(q, i){
       var ok = grade(q, i), ans = state.answers[i];
