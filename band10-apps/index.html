@@ -292,12 +292,12 @@ var KEYGEN = {
 
   layout:function(){
     var lens = [8,12,16,20], lc = [];
-    for(var i=0;i<4;i++) lc.push({x:10+i*48, y:158, w:44, h:26, r:13, v:lens[i]});
+    for(var i=0;i<4;i++) lc.push({x:10+i*48, y:166, w:44, h:26, r:13, v:lens[i]});
     return {
       lens: lc,
-      sym: {x:10, y:190, w:192, h:26, r:13},
-      copy: {x:10, y:308, w:58, h:40, r:20},
-      gen:  {x:74, y:308, w:128, h:40, r:20}
+      sym: {x:10, y:198, w:192, h:26, r:13},
+      copy: {x:10, y:316, w:58, h:40, r:20},
+      gen:  {x:74, y:316, w:128, h:40, r:20}
     };
   },
 
@@ -328,17 +328,17 @@ var KEYGEN = {
 
   draw:function(){
     var L = this.layout();
-    txt('PASSWORD GENERATOR', 10, 48, C.dim, 8);
-    txt(this.pool() + ' CHARSET', 202, 48, C.faint, 7.5, 'right');
+    txt('PASSWORD GENERATOR', 14, 60, C.dim, 8);
+    txt(this.pool() + ' CHARSET', 196, 60, C.faint, 7.5, 'right');
 
     // 비밀번호 패널
-    panel(10, 56, 192, 94, 'rgba(66,255,176,.05)');
+    panel(10, 66, 192, 94, 'rgba(66,255,176,.05)');
     var chunks = [], per = this.len <= 8 ? 8 : (this.len <= 12 ? 6 : 8);
     for(var i=0;i<this.pw.length;i+=per) chunks.push(this.pw.substr(i, per));
     var size = this.len <= 12 ? 12.5 : 11;
     var lh = this.len <= 12 ? 17 : 15;
     var totalH = chunks.length * lh;
-    var sy = 56 + (94 - totalH)/2 + lh*0.72;
+    var sy = 66 + (94 - totalH)/2 + lh*0.72;
     for(var c=0;c<chunks.length && c<6;c++){
       txt(chunks[c], 20, sy + c*lh, C.grn, size);
     }
@@ -352,7 +352,7 @@ var KEYGEN = {
     }
 
     // 길이
-    txt('LENGTH', 10, 152, C.dim, 7.5);
+    txt('LENGTH', 10, 162, C.dim, 7.5);
     for(var l=0;l<L.lens.length;l++){
       button(L.lens[l], String(L.lens[l].v), this.len === L.lens[l].v, 10);
     }
@@ -374,19 +374,19 @@ var KEYGEN = {
     ctx.fill();
 
     // 강도
-    txt('STRENGTH', 10, 236, C.dim, 7.5);
-    txt(this.gradeName(), 202, 236, this.gradeCol(), 9, 'right');
+    txt('STRENGTH', 10, 240, C.dim, 7.5);
+    txt(this.gradeName(), 202, 240, this.gradeCol(), 9, 'right');
     var segW = 44, segGap = 4;
     for(var s=0;s<4;s++){
-      rr(10 + s*(segW+segGap), 242, segW, 7, 3.5);
+      rr(10 + s*(segW+segGap), 246, segW, 7, 3.5);
       ctx.fillStyle = s <= this.grade ? this.gradeCol() : 'rgba(255,255,255,.07)';
       ctx.fill();
     }
-    txt('ENTROPY', 10, 268, C.dim, 7.5);
-    txt(this.bits.toFixed(1) + ' bits', 202, 268, C.txt, 9, 'right');
-    txt('CRACK TIME', 10, 284, C.dim, 7.5);
-    txt(this.fmtTime(this.csec), 202, 284, this.grade >= 2 ? C.grn : C.amb, 9, 'right');
-    txt('offline GPU 1e10/s 추정', 10, 298, C.faint, 7);
+    txt('ENTROPY', 10, 270, C.dim, 7.5);
+    txt(this.bits.toFixed(1) + ' bits', 202, 270, C.txt, 9, 'right');
+    txt('CRACK TIME', 10, 286, C.dim, 7.5);
+    txt(this.fmtTime(this.csec), 202, 286, this.grade >= 2 ? C.grn : C.amb, 9, 'right');
+    txt('offline GPU 1e10/s 추정', 10, 300, C.faint, 7);
     // 버튼
     button(L.copy, 'COPY', false, 9.5);
     rr(L.gen.x, L.gen.y, L.gen.w, L.gen.h, 20);
@@ -397,11 +397,11 @@ var KEYGEN = {
 
     if(this.noteT > 0){
       ctx.globalAlpha = Math.min(1, this.noteT*2);
-      txt(this.note, 106, 366, this.note.indexOf('COP') === 0 ? C.cyn : C.amb, 7.5, 'center');
+      txt(this.note, 106, 372, this.note.indexOf('COP') === 0 ? C.cyn : C.amb, 7.5, 'center');
       ctx.globalAlpha = 1;
     }
-    txt('crypto.getRandomValues · 모듈로 편향 제거', 106, 388, C.faint, 7, 'center');
-    txt('탭해서 새 키 · COPY로 복사', 106, 402, C.faint, 7.5, 'center');
+    txt('crypto.getRandomValues · 모듈로 편향 제거', 106, 392, C.faint, 7, 'center');
+    txt('탭해서 새 키 · COPY로 복사', 106, 406, C.faint, 7.5, 'center');
   }
 };
 
@@ -443,21 +443,21 @@ var DECODE = {
 
   layout:function(){
     var modes = [], i;
-    for(i=0;i<3;i++) modes.push({x:10 + i*66, y:36, w:62, h:22, r:11, v:i});
+    for(i=0;i<3;i++) modes.push({x:10 + i*66, y:64, w:62, h:22, r:11, v:i});
     var pre = [];
-    for(i=0;i<3;i++) pre.push({x:10 + i*66, y:62, w:62, h:20, r:10, v:i});
+    for(i=0;i<3;i++) pre.push({x:10 + i*66, y:90, w:62, h:20, r:10, v:i});
     var keys = [], labels = PAGES[this.page];
     for(i=0;i<12;i++){
       var c = i % 6, r = (i - c) / 6;
-      keys.push({x:8 + c*32, y:204 + r*28, w:30, h:24, r:6, ch:labels.charAt(i)});
+      keys.push({x:8 + c*32, y:228 + r*28, w:30, h:24, r:6, ch:labels.charAt(i)});
     }
     return {
       modes: modes, pre: pre, keys: keys,
-      prev:{x:8, y:178, w:26, h:20, r:10},
-      next:{x:178, y:178, w:26, h:20, r:10},
-      enc:{x:8,  y:262, w:60, h:32, r:16},
-      dec:{x:72, y:262, w:60, h:32, r:16},
-      del:{x:136,y:262, w:60, h:32, r:16}
+      prev:{x:8, y:202, w:26, h:20, r:10},
+      next:{x:178, y:202, w:26, h:20, r:10},
+      enc:{x:8,  y:286, w:60, h:32, r:16},
+      dec:{x:72, y:286, w:60, h:32, r:16},
+      del:{x:136,y:286, w:60, h:32, r:16}
     };
   },
 
@@ -521,9 +521,9 @@ var DECODE = {
     }
 
     // 입력 패널
-    panel(8, 88, 196, 84, 'rgba(255,255,255,.025)');
-    txt('INPUT ' + this.input.length + '/96', 14, 98, C.faint, 6.5);
-    drawWrapped(this.input, 14, 112, 22, 9, C.txt, 4);
+    panel(8, 116, 196, 80, 'rgba(255,255,255,.025)');
+    txt('INPUT ' + this.input.length + '/96', 14, 126, C.faint, 6.5);
+    drawWrapped(this.input, 14, 140, 22, 9, C.txt, 4);
     if(Math.floor(Date.now()/500) % 2 === 0){
       var lines = wrapLines(this.input, 22);
       var startL = Math.max(0, lines.length - 4);
@@ -531,13 +531,13 @@ var DECODE = {
       ctx.font = 'bold 9px ' + MONO;
       var lw = ctx.measureText(lastLine).width;
       ctx.fillStyle = 'rgba(66,255,176,.8)';
-      ctx.fillRect(14 + lw + 1, 112 + (lines.length-1-startL)*12 - 8, 4.5, 9);
+      ctx.fillRect(14 + lw + 1, 140 + (lines.length-1-startL)*12 - 8, 4.5, 9);
     }
 
     // 페이지
     button(L.prev, '◀', false, 9);
     button(L.next, '▶', false, 9);
-    txt('PAGE ' + (this.page+1) + '/4', 106, 192, C.dim, 7.5, 'center');
+    txt('PAGE ' + (this.page+1) + '/4', 106, 216, C.dim, 7.5, 'center');
 
     // 키패드
     for(i=0;i<12;i++){
@@ -555,23 +555,24 @@ var DECODE = {
     button(L.del, 'DEL', false, 9);
 
     // 출력
-    panel(8, 300, 196, 92, 'rgba(57,217,255,.04)');
-    txt(this.err ? 'ERROR' : 'OUTPUT', 14, 312, this.err ? C.red : C.faint, 6.5);
+    panel(8, 324, 196, 90, 'rgba(57,217,255,.04)');
+    txt(this.err ? 'ERROR' : 'OUTPUT', 14, 336, this.err ? C.red : C.faint, 6.5);
     if(this.err){
-      txt(this.err, 14, 332, C.red, 8);
-      txt('입력을 확인해라', 14, 346, 'rgba(255,77,109,.6)', 7);
+      txt(this.err, 14, 358, C.red, 8);
+      txt('입력을 확인해라', 14, 372, 'rgba(255,77,109,.6)', 7);
     } else if(this.out){
-      drawWrapped(this.out, 14, 328, 21, 9.5, C.cyn, 5);
+      drawWrapped(this.out, 14, 354, 21, 9.5, C.cyn, 5);
     } else {
-      txt('—', 14, 330, C.faint, 9);
+      txt('—', 14, 356, C.faint, 9);
     }
 
     if(this.noteT > 0){
       ctx.globalAlpha = Math.min(1, this.noteT*2);
-      txt(this.note, 106, 404, this.err ? C.red : C.grn, 7, 'center');
+      txt(this.note, 106, 430, this.err ? C.red : C.grn, 7, 'center');
       ctx.globalAlpha = 1;
+    } else {
+      txt(this.mode === 2 ? 'ROT13 = 대칭 (ENC/DEC 동일)' : (this.mode === 0 ? 'BASE64 · UTF-8 → ASCII' : 'HEX · 2자리 = 1바이트'), 106, 430, C.faint, 6.5, 'center');
     }
-    txt(this.mode === 2 ? 'ROT13 = 대칭 (ENC/DEC 동일)' : (this.mode === 0 ? 'BASE64 · UTF-8 → ASCII' : 'HEX · 2자리 = 1바이트'), 106, 420, '#3f6a5e', 6.5, 'center');
   },
 
   presetFor:function(i){
@@ -658,7 +659,7 @@ var SCAN = {
 
   rows:function(){
     var out = [];
-    for(var i=0;i<TARGETS.length;i++) out.push({x:8, y:60 + i*27, w:196, h:23, r:8, v:i});
+    for(var i=0;i<TARGETS.length;i++) out.push({x:8, y:80 + i*27, w:196, h:23, r:8, v:i});
     return out;
   },
 
@@ -713,11 +714,11 @@ var SCAN = {
 
   draw:function(){
     // 헤더 + SIMULATION 배지
-    rr(8, 34, 74, 18, 9);
+    rr(14, 56, 74, 18, 9);
     ctx.fillStyle = 'rgba(255,209,102,.16)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,209,102,.65)'; ctx.lineWidth = 1; ctx.stroke();
-    txt('SIMULATION', 45, 46.5, C.amb, 7, 'center');
-    txt('PORT SCAN', 202, 47, this.state === 'scan' ? C.cyn : C.dim, 8, 'right');
+    txt('SIMULATION', 51, 68.5, C.amb, 7, 'center');
+    txt('PORT SCAN', 196, 69, this.state === 'scan' ? C.cyn : C.dim, 8, 'right');
 
     // 타겟
     var R = this.rows();
@@ -736,22 +737,22 @@ var SCAN = {
 
     // 진행 바
     ctx.fillStyle = 'rgba(66,255,176,.10)';
-    ctx.fillRect(8, 146, 196, 3);
+    ctx.fillRect(8, 162, 196, 3);
     ctx.fillStyle = this.state === 'done' ? C.grn : C.cyn;
-    ctx.fillRect(8, 146, 196*clamp(this.prog,0,1), 3);
+    ctx.fillRect(8, 162, 196*clamp(this.prog,0,1), 3);
 
     // 콘솔
-    panel(8, 154, 196, 268, 'rgba(0,0,0,.35)');
-    var lh = 11.5, maxLines = Math.floor((268-10) / lh);
+    panel(8, 168, 196, 252, 'rgba(0,0,0,.35)');
+    var lh = 11.5, maxLines = Math.floor((252-14) / lh);
     var start = Math.max(0, this.lines.length - maxLines);
     for(var l=start; l<this.lines.length; l++){
       var ln = this.lines[l];
       var col = ln.k === 'o' ? C.grn : ln.k === 'w' ? C.amb : ln.k === 'c' ? C.red : ln.k === 'h' ? C.cyn : C.dim;
       var prefix = ln.k === 'o' ? '▸ ' : ln.k === 'w' ? '! ' : ln.k === 'c' ? '✖ ' : ln.k === 'h' ? '· ' : '  ';
-      txt(prefix + ln.s, 14, 168 + (l-start)*lh, col, 7.2);
+      txt(prefix + ln.s, 14, 182 + (l-start)*lh, col, 7.2);
     }
     if(this.state === 'scan' && Math.floor(Date.now()/260) % 2 === 0){
-      txt('█', 14, 168 + (this.lines.length-start)*lh, C.grn, 7.2);
+      txt('█', 14, 182 + (this.lines.length-start)*lh, C.grn, 7.2);
     }
 
     txt('TAP A TARGET · 연출 전용', 106, 432, C.faint, 7, 'center');
