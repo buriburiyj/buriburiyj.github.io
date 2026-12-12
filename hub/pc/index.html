@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1016">
+<title>예준의 PC 한 곳</title>
+<style>
+:root{--bg:#0e1016;--card:#181b23;--card2:#1f2330;--line:#2a2f3d;--txt:#e9ecf3;--dim:#9aa3b4;--acc:#3d7bfd;--ok:#22c55e;--warn:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:14px 14px 30px;background:var(--bg);color:var(--txt);
+ font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;line-height:1.5}
+h1{font-size:19px;margin:6px 0 2px}
+.sub{color:var(--dim);font-size:12.5px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hd .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:17px;background:#252a38}
+.hd h2{font-size:16px;margin:0;font-weight:700}
+.tag{margin-left:auto;font-size:11.5px;padding:3px 9px;border-radius:999px;background:#232838;color:var(--dim);white-space:nowrap}
+.tag.on{background:rgba(34,197,94,.15);color:#7ee2a8}
+.tag.off{background:rgba(148,163,184,.15);color:#b6bfcd}
+.tag.warn{background:rgba(245,158,11,.15);color:#fbc46b}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 14px;margin:8px 0 0;
+ font-size:16px;font-weight:700;border:0;border-radius:14px;background:var(--card2);color:#fff;text-decoration:none}
+.btn.primary{background:linear-gradient(180deg,#4a86ff,#2f6ae8)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600;font-size:14.5px;padding:12px}
+.btn:active{transform:scale(.985);filter:brightness(1.06)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.small{font-size:12.5px;color:var(--dim)}
+.list{margin:8px 0 0;padding:0 0 0 18px;font-size:13px;color:var(--dim)}
+.list li{margin:3px 0}
+.url{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8fb3ff;word-break:break-all;
+ background:#12151d;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-top:8px}
+.msg{min-height:1.4em;color:#ffd166;font-size:13px;margin-top:6px}
+input{width:100%;padding:12px;font-size:15px;border-radius:11px;border:1px solid var(--line);
+ background:#12151d;color:var(--txt);margin:5px 0}
+details summary{color:var(--dim);font-size:13px;padding:6px 0}
+.foot{color:#6b7484;font-size:11.5px;text-align:center;margin-top:14px}
+</style></head><body>
+
+<h1>예준의 PC 한 곳</h1>
+<div class="sub">집 맥북 · 클라우드 리눅스 · Cyqle — 폰에서 바로 열기</div>
+
+<!-- 1) 클라우드 리눅스 PC (Altare) -->
+<div class="card" id="altareCard">
+  <div class="hd">
+    <div class="ico">🐧</div>
+    <h2>클라우드 리눅스 PC</h2>
+    <span class="tag off" id="altareTag">확인 중</span>
+  </div>
+  <div class="small" id="altareInfo">Altare · 싱가포르 · 24시간 켜짐</div>
+  <a class="btn primary" id="altareOpen" href="#" target="_blank" rel="noopener">데스크톱 열기 (화면 꽉 차게)</a>
+  <div class="row">
+    <a class="btn ghost" id="altareFit" href="#" target="_blank" rel="noopener">전체 화면 보기</a>
+    <button class="btn ghost" id="altareRefresh">주소 새로 고침</button>
+  </div>
+  <div class="url" id="altareUrl">주소를 불러오는 중…</div>
+  <details>
+    <summary>접속 팁</summary>
+    <ul class="list">
+      <li>처음 열면 <b>비밀번호</b>를 물어봐. 예준이 정한 비밀번호를 입력하면 돼.</li>
+      <li>폰에서 글자 입력은 키보드가 뜨면 그대로 치면 되고, 두 손가락으로 확대할 수 있어.</li>
+      <li>화면 빈 곳을 길게 누르면 앱 메뉴(터미널 · 창 닫기 · 새로 고침)가 떠.</li>
+      <li>주소는 서버가 다시 켜질 때 바뀌어. 이 페이지가 자동으로 새 주소를 받아와.</li>
+    </ul>
+  </details>
+</div>
+
+<!-- 2) 집 맥북 (기존 문지기) -->
+<div class="card">
+  <div class="hd">
+    <div class="ico">💻</div>
+    <h2>집 맥북</h2>
+    <span class="tag off" id="macTag">설정 필요</span>
+  </div>
+  <div id="st2" class="small">아래 “설정”에서 저장소와 토큰을 저장하면 상태가 나와.</div>
+  <button class="btn primary" onclick="send('깨워')">깨우기 (2시간)</button>
+  <div class="row">
+    <button class="btn ghost" onclick="send('연장 30')">+30분</button>
+    <button class="btn ghost" onclick="send('연장 60')">+1시간</button>
+    <button class="btn ghost" onclick="send('단축 30')">−30분</button>
+  </div>
+  <a class="btn ghost" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener">맥 화면 접속 (Google 원격 데스크톱)</a>
+  <button class="btn ghost" onclick="if(confirm('지금 재울까요?'))send('재워')">지금 재우기</button>
+  <div class="msg" id="msg"></div>
+  <details><summary>설정 (처음 한 번)</summary>
+    <input id="repo" placeholder="아이디/mac-doorbell" autocapitalize="off">
+    <input id="issue" placeholder="이슈 번호 (1)" inputmode="numeric">
+    <input id="token" type="password" placeholder="github_pat_... (폰용 토큰)" autocapitalize="off">
+    <button class="btn ghost" onclick="saveCfg()">저장</button>
+  </details>
+</div>
+
+<!-- 3) Cyqle -->
+<div class="card">
+  <div class="hd">
+    <div class="ico">🖥️</div>
+    <h2>Cyqle 무료 데스크톱</h2>
+    <span class="tag">하루 60분</span>
+  </div>
+  <div class="small">Google 계정으로 바로 들어가. 하루 60분 무료(1 vCPU·1GB).</div>
+  <a class="btn primary" href="https://app.cyqle.in/" target="_blank" rel="noopener">Cyqle 열기</a>
+  <details>
+    <summary>사용 팁</summary>
+    <ul class="list">
+      <li>들어가서 <b>Start desktop</b> 누르면 리눅스 화면이 떠.</li>
+      <li>1시간이 끝나면 데스크톱이 지워져 — 오래 걸리는 작업은 Altare를 써.</li>
+      <li>주소는 매번 달라지지 않으니 그냥 이 버튼으로 들어가면 돼.</li>
+    </ul>
+  </details>
+</div>
+
+<div class="foot">맥 리모컨 · 예준 전용</div>
+
+<script>
+/* ---------- 1) Altare 주소 자동 갱신 ---------- */
+const DESK_TOPIC = 'yjun-desk-7f3a91c4d2b85e60';   // 서버가 주소를 올려 두는 곳
+const DESK_RE = /^https:\/\/[a-z0-9-]{3,60}\.trycloudflare\.com$/;
+const $ = id => document.getElementById(id);
+
+function vncUrl(base, mode){
+  if(!base) return '#';
+  return base + '/vnc.html?autoconnect=true&resize=' + mode + '&reconnect=true&reconnect_delay=2000';
+}
+function showDesk(url, when, source){
+  if(!url || !DESK_RE.test(url)) { $('altareTag').textContent='주소 없음'; $('altareTag').className='tag warn'; return; }
+  $('altareUrl').textContent = url;
+  $('altareOpen').href = vncUrl(url, 'remote');
+  $('altareFit').href  = vncUrl(url, 'scale');
+  const t = when ? new Date(when*1000) : null;
+  const ago = t ? Math.round((Date.now()-t.getTime())/60000) : null;
+  let tag = '켜짐', cls = 'tag on', info = 'Altare · 싱가포르 · 24시간 켜짐';
+  if(ago !== null){
+    if(ago > 45){ tag='주소 확인 필요'; cls='tag warn'; }
+    info += ' · 주소 갱신 ' + (ago < 1 ? '방금' : ago + '분 전');
+  }
+  if(source === '저장됨'){ tag='저장된 주소'; cls='tag off'; }
+  $('altareTag').textContent = tag; $('altareTag').className = cls;
+  $('altareInfo').textContent = info;
+}
+async function loadDeskUrl(){
+  const saved = localStorage.deskUrl, savedAt = Number(localStorage.deskAt || 0);
+  try{
+    const r = await fetch('https://ntfy.sh/' + DESK_TOPIC + '/json?poll=1&since=6h', {cache:'no-store'});
+    if(r.ok){
+      const txt = await r.text();
+      let best = null;
+      txt.trim().split('\n').forEach(line=>{
+        try{ const j = JSON.parse(line);
+          if(j.event === 'message' && DESK_RE.test((j.message||'').trim())) best = {url:j.message.trim(), t:j.time};
+        }catch(e){}
+      });
+      if(best){
+        localStorage.deskUrl = best.url; localStorage.deskAt = best.t;
+        showDesk(best.url, best.t, '자동'); return;
+      }
+    }
+  }catch(e){}
+  if(saved) showDesk(saved, savedAt, '저장됨');
+  else { $('altareTag').textContent='확인 실패'; $('altareTag').className='tag warn'; $('altareUrl').textContent='주소를 못 받았어. 잠시 뒤 “주소 새로 고침”을 눌러 봐.'; }
+}
+$('altareRefresh').onclick = () => { $('altareTag').textContent='확인 중'; $('altareTag').className='tag off'; loadDeskUrl(); };
+loadDeskUrl();
+setInterval(loadDeskUrl, 5*60*1000);
+
+/* ---------- 2) 집 맥북 문지기 (기존 동작 그대로) ---------- */
+const C = () => ({repo:localStorage.repo, issue:localStorage.issue||'1', token:localStorage.token});
+function saveCfg(){
+  localStorage.repo = $('repo').value.trim();
+  localStorage.issue = $('issue').value.trim() || '1';
+  if($('token').value) localStorage.token = $('token').value.trim();
+  $('token').value = ''; load();
+}
+async function api(path, opt={}){
+  const c = C();
+  const r = await fetch(`https://api.github.com/repos/${c.repo}/issues/${c.issue}${path}`,
+    {...opt, cache:'no-store', headers:{Authorization:'Bearer '+c.token, Accept:'application/vnd.github+json'}});
+  if(!r.ok) throw new Error('GitHub ' + r.status);
+  return r.json();
+}
+async function load(){
+  const c = C();
+  if(!c.repo || !c.token){ $('st2').textContent = '아래 “설정”에서 저장소와 토큰을 먼저 저장하세요.'; return; }
+  try{
+    const b = (await api('')).body || '';
+    const awake = b.includes('[깨어 있음]');
+    const st = (b.match(/상태:\*\*\s*(.*)/) || [])[1] || '';
+    const nx = (b.match(/다음 자동 확인:\*\*\s*(.*)/) || [])[1] || '-';
+    const m = b.match(/마지막 확인:\*\*\s*(\d\d)-(\d\d) ([\d:]+)/);
+    let last = '-', warn = '';
+    if(m){
+      last = `${m[1]}-${m[2]} ${m[3]} (한국시간)`;
+      const t = new Date(`${new Date().getFullYear()}-${m[1]}-${m[2]}T${m[3]}+09:00`);
+      const ago = Math.round((Date.now() - t) / 60000);
+      if(ago > 20) warn = `<br><b style="color:#ff8080">${ago}분째 응답 없음 · 맥 상태 확인 필요</b>`;
+    }
+    $('macTag').textContent = awake ? '깨어 있음' : '대기 중';
+    $('macTag').className = awake ? 'tag on' : 'tag off';
+    $('st2').innerHTML = `${awake ? '● 깨어 있음 (접속 가능)' : '○ 대기 중'}<br>${st}<br>마지막 확인: ${last}<br>다음 자동 확인: ${nx}${warn}`;
+  }catch(e){ $('st2').textContent = '불러오기 실패: ' + e.message; }
+}
+async function send(cmd){
+  $('msg').textContent = '보내는 중…';
+  try{
+    await api('/comments', {method:'POST', body:JSON.stringify({body:cmd})});
+    $('msg').textContent = `“${cmd}” 보냄. 맥이 깨어 있으면 15초, 자는 중이면 최대 30분 뒤 반영`;
+  }catch(e){ $('msg').textContent = '실패: ' + e.message; }
+}
+$('repo').value = localStorage.repo || '';
+$('issue').value = localStorage.issue || '1';
+load(); setInterval(load, 15000);
+</script></body></html>
