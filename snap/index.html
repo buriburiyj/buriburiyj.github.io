@@ -358,6 +358,7 @@
       fr.onload=()=>{ shotDataUrl=fr.result; showShot(fr.result); autoSolve(); };
       fr.readAsDataURL(b);
     }, 'image/jpeg', 0.86);
+    stopCam(); // 캡처 후엔 카메라를 꺼서 배터리·초록 표시를 남기지 않음
   }
 
   async function showShot(url){
