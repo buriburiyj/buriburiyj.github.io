@@ -185,6 +185,7 @@
 
   <p class="note" id="note">
     캡처는 캔버스로 화면만 잘라내기 때문에 아이폰 셔터음이 나지 않습니다. 사진 선택은 앨범에서 고르는 방식이라 소리가 없습니다.
+    풀이는 보통 8~15초, 모델이 처음 깨어날 때는 30초쯤 걸릴 수 있습니다.
   </p>
 </main>
 
@@ -573,11 +574,21 @@
     busy=true;
     const card=$('answerCard'), body=$('answerBody'), meta=$('answerMeta');
     card.style.display='block'; meta.style.display='none';
-    body.innerHTML='<div class="loading"><div class="spin"></div><div class="t">문제를 읽고 있어요 · <b id="el">0.0</b>초</div></div>';
+    body.innerHTML='<div class="loading"><div class="spin"></div><div class="t" id="loadTxt">문제를 읽고 있어요 · <b id="el">0.0</b>초</div></div>';
     $('btnSolve').disabled=true;
     $('btnSolve').textContent='푸는 중…';
     t0=Date.now();
-    tick=setInterval(()=>{ const el=document.getElementById('el'); if(el) el.textContent=((Date.now()-t0)/1000).toFixed(1); }, 100);
+    let slow=false;
+    tick=setInterval(()=>{
+      const sec=(Date.now()-t0)/1000;
+      const el=document.getElementById('el');
+      if(el) el.textContent=sec.toFixed(1);
+      const lt=document.getElementById('loadTxt');
+      if(lt && sec>14 && !slow){
+        slow=true;
+        lt.innerHTML='AI가 깨어나는 중이에요 · <b id="el">'+sec.toFixed(1)+'</b>초';
+      }
+    }, 100);
     card.scrollIntoView({behavior:'smooth', block:'nearest'});
     try{
       const res=await solve(shotDataUrl);
