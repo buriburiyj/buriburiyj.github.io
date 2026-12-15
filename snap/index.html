@@ -48,7 +48,8 @@
   /* ── camera ── */
   .stage{position:relative; background:#05070b; border-radius:var(--r); overflow:hidden; border:1px solid var(--line);
     aspect-ratio:3/4;}
-  .stage video, .stage img{width:100%; height:100%; object-fit:cover; display:block;}
+  .stage video{width:100%; height:100%; object-fit:cover; display:block;}
+  .stage img{width:100%; height:100%; object-fit:contain; display:block; background:#05070b;}
   .stage .hint{position:absolute; inset:0; display:grid; place-items:center; text-align:center;
     padding:26px; color:var(--muted); font-size:13px; line-height:1.6;}
   .stage .frame{position:absolute; inset:14px; border:1px dashed rgba(108,240,194,.35); border-radius:14px; pointer-events:none;}
@@ -86,7 +87,7 @@
   .ans .body b{color:#fff;}
   .ans .meta{display:flex; flex-wrap:wrap; gap:6px; padding:10px 15px; border-top:1px solid var(--line);
     font-size:10.5px; color:var(--dim);}
-  .ans .meta span{padding:3px 7px; border-radius:999px; background:var(--bg2); border:1px solid var(--line);}
+  .ans .meta span{padding:3px 7px; border-radius:999px; background:var(--bg2); border:1px solid var(--line); white-space:nowrap;}
 
   .loading{display:flex; align-items:center; gap:11px; padding:16px 15px;}
   .spin{width:18px; height:18px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--accent);
@@ -169,6 +170,7 @@
   </div>
   <div class="row" id="rowShot2" style="display:none">
     <button class="btn sm ghost" id="btnSave">저장</button>
+    <button class="btn sm ghost" id="btnRotate">회전</button>
     <button class="btn sm ghost" id="btnRetake">다시 찍기</button>
     <button class="btn sm ghost" id="btnNew">새로 풀기</button>
   </div>
@@ -239,7 +241,7 @@
     set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   };
 
-  let stream=null, facing='environment', zoom=1, shotDataUrl=null, shotBlob=null, busy=false, t0=0, tick=null;
+  let stream=null, facing='environment', zoom=1, shotDataUrl=null, shotBlob=null, shotPng=null, busy=false, t0=0, tick=null;
 
   /* ── ui helpers ── */
   function toast(msg, ms){
@@ -349,7 +351,8 @@
     }
     c.toBlob(b=>{
       if(!b){ toast('캡처에 실패했습니다'); return; }
-      shotBlob=b;
+      shotBlob=b; shotPng=null;
+      toPng(b).then(p=>{ shotPng=p; }).catch(()=>{});
       const fr=new FileReader();
       fr.onload=()=>{ shotDataUrl=fr.result; showShot(fr.result); };
       fr.readAsDataURL(b);
@@ -369,7 +372,7 @@
   }
 
   function backToCamera(){
-    shotDataUrl=null; shotBlob=null;
+    shotDataUrl=null; shotBlob=null; shotPng=null;
     $('shot').style.display='none'; $('video').style.display='block';
     $('rowCam').style.display='flex'; $('rowShot').style.display='none'; $('rowShot2').style.display='none';
     $('badge').style.display=stream?'block':'none'; $('zoom').style.display=stream?'flex':'none';
@@ -386,7 +389,9 @@
     const f=e.target.files && e.target.files[0];
     if(!f) return;
     compressFile(f).then(({dataUrl, blob})=>{
-      shotDataUrl=dataUrl; shotBlob=blob; showShot(dataUrl);
+      shotDataUrl=dataUrl; shotBlob=blob; shotPng=null;
+      toPng(blob).then(p=>{ shotPng=p; }).catch(()=>{});
+      showShot(dataUrl);
     }).catch(()=>toast('사진을 읽지 못했습니다'));
     e.target.value='';
   });
@@ -441,7 +446,7 @@
     if(!shotBlob) return;
     try{
       if(!navigator.clipboard || !window.ClipboardItem) throw new Error('no-clipboard');
-      const png=await toPng(shotBlob);
+      const png = shotPng || await toPng(shotBlob);
       await navigator.clipboard.write([ new ClipboardItem({ 'image/png': png }) ]);
       toast('이미지를 복사했습니다 · 붙여넣기 하세요', 2600);
       setNote('복사 완료. 메모·카톡·문서에 길게 눌러 붙여넣기 하면 됩니다.');
@@ -461,6 +466,36 @@
     setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
   $('btnSave').addEventListener('click', ()=>{ downloadShot(); toast('사진을 저장했습니다'); });
+
+  /* ── rotate (책 페이지를 옆으로 찍었을 때) ── */
+  $('btnRotate').addEventListener('click', ()=>{
+    if(!shotBlob) return;
+    const url=URL.createObjectURL(shotBlob);
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement('canvas');
+      c.width=img.height; c.height=img.width;
+      const ctx=c.getContext('2d');
+      ctx.translate(c.width,0); ctx.rotate(Math.PI/2);
+      ctx.drawImage(img,0,0);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>{
+        if(!b){ toast('회전 실패'); return; }
+        shotBlob=b; shotPng=null;
+        toPng(b).then(p=>{ shotPng=p; }).catch(()=>{});
+        const fr=new FileReader();
+        fr.onload=()=>{
+          shotDataUrl=fr.result;
+          $('shot').src=shotDataUrl;
+          $('answerCard').style.display='none';
+          toast('90° 돌렸습니다');
+        };
+        fr.readAsDataURL(b);
+      },'image/jpeg',0.86);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); toast('회전 실패'); };
+    img.src=url;
+  });
 
   /* ── solve ── */
   const PROMPT = '사진 속 문제를 풀어 줘. 아래 형식만 쓰고 다른 말은 붙이지 마.\n' +
@@ -598,7 +633,10 @@
     const meta=$('answerMeta');
     const bits=[];
     bits.push('<span>'+(res.via||'')+'</span>');
-    if(res.model) bits.push('<span>'+esc(String(res.model).replace('@cf/',''))+'</span>');
+    if(res.model){
+      const short=String(res.model).replace('@cf/','').replace(/^[^/]+\//,'');
+      bits.push('<span title="'+esc(String(res.model))+'">'+esc(short)+'</span>');
+    }
     if(res.ms) bits.push('<span>'+(res.ms/1000).toFixed(1)+'초</span>');
     if(res.neurons) bits.push('<span>'+Math.round(res.neurons)+' neurons</span>');
     meta.innerHTML=bits.join('');
