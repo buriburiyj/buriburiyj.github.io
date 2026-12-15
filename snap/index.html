@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a0c12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>무음 스캔 · 문제 풀이</title>
+<style>
+  :root{
+    --bg:#0a0c12; --bg2:#11141d; --card:#161a24; --card2:#1d222e;
+    --line:#262c3a; --ink:#eef1f7; --muted:#8b93a7; --dim:#5f677b;
+    --accent:#6cf0c2; --accent2:#5aa8ff; --warn:#ffcc66; --bad:#ff7a7a;
+    --r:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",system-ui,sans-serif;
+    -webkit-text-size-adjust:100%; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    overscroll-behavior-y:contain;}
+  body{min-height:100dvh; display:flex; flex-direction:column;}
+  button{font:inherit; color:inherit; border:0; background:none; cursor:pointer; -webkit-appearance:none;}
+  input{font:inherit; color:inherit;}
+
+  /* ── top ── */
+  .top{position:sticky; top:0; z-index:20; display:flex; align-items:center; gap:9px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background:rgba(10,12,18,.92); backdrop-filter:saturate(160%) blur(14px);
+    border-bottom:1px solid var(--line);}
+  .logo{width:28px; height:28px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(140deg,#6cf0c2,#5aa8ff); color:#08110e; font-weight:900; font-size:14px;}
+  .brand{font-weight:800; font-size:15px; letter-spacing:-.3px; line-height:1.1;}
+  .brand small{display:block; font-size:10px; font-weight:600; color:var(--dim); letter-spacing:.1px; margin-top:2px;}
+  .dot{margin-left:auto; display:flex; align-items:center; gap:5px; font-size:10.5px; color:var(--muted);
+    padding:5px 9px; border:1px solid var(--line); border-radius:999px; background:var(--bg2);}
+  .dot i{width:6px; height:6px; border-radius:50%; background:var(--dim); display:block;}
+  .dot.on i{background:var(--accent); box-shadow:0 0 8px var(--accent);}
+  .dot.off i{background:var(--bad);}
+  .iconbtn{width:34px; height:34px; border-radius:11px; border:1px solid var(--line); background:var(--bg2);
+    display:grid; place-items:center; font-size:15px; color:var(--muted);}
+  .iconbtn:active{background:var(--card2);}
+
+  main{flex:1; padding:12px 12px calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:12px;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden;}
+
+  /* ── camera ── */
+  .stage{position:relative; background:#05070b; border-radius:var(--r); overflow:hidden; border:1px solid var(--line);
+    aspect-ratio:3/4;}
+  .stage video, .stage img{width:100%; height:100%; object-fit:cover; display:block;}
+  .stage .hint{position:absolute; inset:0; display:grid; place-items:center; text-align:center;
+    padding:26px; color:var(--muted); font-size:13px; line-height:1.6;}
+  .stage .frame{position:absolute; inset:14px; border:1px dashed rgba(108,240,194,.35); border-radius:14px; pointer-events:none;}
+  .stage .badge{position:absolute; left:10px; top:10px; font-size:10.5px; font-weight:700; letter-spacing:.2px;
+    padding:4px 8px; border-radius:999px; background:rgba(10,12,18,.72); color:var(--accent);
+    border:1px solid rgba(108,240,194,.3);}
+  .stage .zoom{position:absolute; right:10px; bottom:10px; display:flex; gap:6px;}
+  .stage .zoom button{width:32px; height:32px; border-radius:9px; background:rgba(10,12,18,.7);
+    border:1px solid var(--line); font-size:14px; display:grid; place-items:center;}
+
+  /* ── actions ── */
+  .row{display:flex; gap:9px;}
+  .btn{flex:1; padding:14px 12px; border-radius:14px; font-weight:800; font-size:14.5px; letter-spacing:-.2px;
+    display:flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line);
+    background:var(--card2); color:var(--ink); transition:transform .08s ease, filter .15s ease;}
+  .btn:active{transform:scale(.975); filter:brightness(1.12);}
+  .btn.primary{background:linear-gradient(140deg,#6cf0c2,#4fd6a8); color:#06120d; border-color:transparent;}
+  .btn.blue{background:linear-gradient(140deg,#5aa8ff,#4b8ff0); color:#04101f; border-color:transparent;}
+  .btn.ghost{background:transparent; color:var(--muted);}
+  .btn[disabled]{opacity:.45; filter:grayscale(.4);}
+  .btn.sm{padding:11px 10px; font-size:13px; border-radius:12px;}
+
+  .note{font-size:11.5px; color:var(--dim); line-height:1.55; padding:0 3px;}
+
+  /* ── answer ── */
+  .ans{padding:15px 15px 17px; font-size:14.5px; line-height:1.72; -webkit-user-select:text; user-select:text;}
+  .ans h4{margin:0 0 6px; font-size:11px; font-weight:800; letter-spacing:.6px; color:var(--accent); text-transform:uppercase;}
+  .ans .sec{padding:11px 0; border-top:1px solid var(--line);}
+  .ans .sec:first-child{border-top:0; padding-top:2px;}
+  .ans .sec.key h4{color:var(--accent2);}
+  .ans .sec.ansr h4{color:var(--warn);}
+  .ans .sec.ansr{background:rgba(255,204,102,.06); margin:0 -15px; padding:11px 15px; border-radius:0;}
+  .ans .sec.ansr .body{font-weight:700; font-size:15.5px;}
+  .ans .body{white-space:pre-wrap; word-break:break-word;}
+  .ans .body b{color:#fff;}
+  .ans .meta{display:flex; flex-wrap:wrap; gap:6px; padding:10px 15px; border-top:1px solid var(--line);
+    font-size:10.5px; color:var(--dim);}
+  .ans .meta span{padding:3px 7px; border-radius:999px; background:var(--bg2); border:1px solid var(--line);}
+
+  .loading{display:flex; align-items:center; gap:11px; padding:16px 15px;}
+  .spin{width:18px; height:18px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--accent);
+    animation:sp .8s linear infinite;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .loading .t{font-size:13px; color:var(--muted);}
+  .loading .t b{color:var(--ink); font-variant-numeric:tabular-nums;}
+
+  .err{color:var(--bad); font-size:13px; padding:14px 15px; line-height:1.6;}
+
+  /* ── sheet (settings / code) ── */
+  .sheet{position:fixed; inset:0; z-index:60; display:none;}
+  .sheet.open{display:block;}
+  .sheet .veil{position:absolute; inset:0; background:rgba(4,6,10,.66); backdrop-filter:blur(3px);}
+  .sheet .panel{position:absolute; left:0; right:0; bottom:0; max-height:88dvh; overflow:auto;
+    background:var(--bg2); border-top:1px solid var(--line); border-radius:22px 22px 0 0;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom));}
+  .sheet h3{margin:0 0 4px; font-size:16px; letter-spacing:-.3px;}
+  .sheet p.sub{margin:0 0 16px; font-size:12px; color:var(--dim); line-height:1.6;}
+  .field{margin-bottom:13px;}
+  .field label{display:block; font-size:11.5px; color:var(--muted); margin-bottom:6px; font-weight:700;}
+  .field input{width:100%; padding:12px 13px; border-radius:12px; background:var(--card); border:1px solid var(--line);
+    font-size:14px; -webkit-user-select:text; user-select:text;}
+  .field input::placeholder{color:var(--dim);}
+  .field .tip{font-size:10.5px; color:var(--dim); margin-top:5px; line-height:1.5;}
+  .sheet .row{margin-top:6px;}
+
+  .toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translate(-50%,14px);
+    z-index:80; padding:11px 16px; border-radius:999px; background:rgba(28,34,46,.97); border:1px solid var(--line);
+    font-size:12.5px; font-weight:700; color:var(--ink); opacity:0; pointer-events:none; transition:.2s ease; max-width:88vw; text-align:center;}
+  .toast.show{opacity:1; transform:translate(-50%,0);}
+
+  .gate{position:fixed; inset:0; z-index:70; background:var(--bg); display:none; padding:calc(28px + env(safe-area-inset-top)) 22px 24px;}
+  .gate.open{display:flex; flex-direction:column; justify-content:center; gap:14px;}
+  .gate .logo{width:44px; height:44px; border-radius:14px; font-size:20px; margin-bottom:2px;}
+  .gate h2{margin:0; font-size:21px; letter-spacing:-.5px;}
+  .gate p{margin:0; font-size:12.5px; color:var(--muted); line-height:1.65;}
+  .gate input{width:100%; padding:14px; border-radius:13px; background:var(--card); border:1px solid var(--line); font-size:16px;
+    -webkit-user-select:text; user-select:text;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">◉</div>
+  <div class="brand">무음 스캔<small>찍고, 복사하고, 바로 풀이</small></div>
+  <div class="dot" id="dot"><i></i><span id="dotTxt">확인 중</span></div>
+  <button class="iconbtn" id="btnSet" aria-label="설정">⚙</button>
+</div>
+
+<main>
+  <!-- stage -->
+  <div class="stage" id="stage">
+    <video id="video" playsinline autoplay muted></video>
+    <img id="shot" alt="스캔한 이미지" style="display:none">
+    <div class="hint" id="hint">
+      <div>
+        <div style="font-size:30px; margin-bottom:10px">📷</div>
+        <b style="color:#cfd6e6">카메라를 켜면 셔터 소리 없이<br>화면만 캡처합니다</b>
+        <div style="margin-top:8px; font-size:11.5px; color:#5f677b">종이 문제를 프레임 안에 맞춰 주세요</div>
+      </div>
+    </div>
+    <div class="frame" id="frame" style="display:none"></div>
+    <div class="badge" id="badge" style="display:none">● 무음</div>
+    <div class="zoom" id="zoom" style="display:none">
+      <button id="zoom1" aria-label="1배">1×</button>
+      <button id="zoom2" aria-label="2배">2×</button>
+    </div>
+  </div>
+
+  <!-- action row 1 -->
+  <div class="row" id="rowCam">
+    <button class="btn primary" id="btnCam">카메라 켜기</button>
+    <button class="btn" id="btnPick" style="flex:.72">사진 선택</button>
+  </div>
+
+  <div class="row" id="rowShot" style="display:none">
+    <button class="btn primary" id="btnCopy">이미지 복사</button>
+    <button class="btn blue" id="btnSolve">바로 풀이</button>
+  </div>
+  <div class="row" id="rowShot2" style="display:none">
+    <button class="btn sm ghost" id="btnSave">저장</button>
+    <button class="btn sm ghost" id="btnRetake">다시 찍기</button>
+    <button class="btn sm ghost" id="btnNew">새로 풀기</button>
+  </div>
+
+  <input type="file" id="file" accept="image/*" style="display:none">
+
+  <!-- answer -->
+  <div class="card" id="answerCard" style="display:none">
+    <div id="answerBody"></div>
+    <div class="meta" id="answerMeta" style="display:none"></div>
+  </div>
+
+  <p class="note" id="note">
+    캡처는 캔버스로 화면만 잘라내기 때문에 아이폰 셔터음이 나지 않습니다. 사진 선택은 앨범에서 고르는 방식이라 소리가 없습니다.
+  </p>
+</main>
+
+<!-- 접근 코드 -->
+<div class="gate" id="gate">
+  <div class="logo">◉</div>
+  <h2>접근 코드</h2>
+  <p>이 앱의 문제 풀이 서버는 코드가 있어야 열립니다. 한 번 넣으면 이 폰에 기억됩니다.</p>
+  <input id="gateInput" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yjun-…">
+  <button class="btn primary" id="gateGo">시작하기</button>
+  <p style="font-size:11px; color:#5f677b">코드를 잊었다면 설정(⚙)에서 다시 넣을 수 있습니다.</p>
+</div>
+
+<!-- 설정 -->
+<div class="sheet" id="sheet">
+  <div class="veil" data-close></div>
+  <div class="panel">
+    <h3>설정</h3>
+    <p class="sub">기본은 Cloudflare Workers AI(무료 10,000 뉴런/일)입니다. 백업 AI 키를 넣어 두면 서버가 실패할 때 자동으로 시도합니다. 키는 이 폰 브라우저(localStorage)에만 저장됩니다.</p>
+
+    <div class="field">
+      <label>접근 코드</label>
+      <input id="setCode" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="yjun-snap-2026">
+    </div>
+    <div class="field">
+      <label>백업 · Groq API 키 (선택)</label>
+      <input id="setGroq" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="gsk_…">
+      <div class="tip">모델 qwen/qwen3.8-27b (비전) · console.groq.com/keys</div>
+    </div>
+    <div class="field">
+      <label>백업 · OpenRouter API 키 (선택)</label>
+      <input id="setOR" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sk-or-…">
+      <div class="tip">모델 nvidia/nemotron-3.5-super-vl:free · openrouter.ai/keys</div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="setSave">저장</button>
+      <button class="btn ghost" data-close style="flex:.6">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+  const API = 'https://snap-solve.buriburiyejun.workers.dev';
+  const LS = {
+    code:'snap.code', groq:'snap.groq', or:'snap.or'
+  };
+  const $ = (id)=>document.getElementById(id);
+  const store = {
+    get(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  let stream=null, facing='environment', zoom=1, shotDataUrl=null, shotBlob=null, busy=false, t0=0, tick=null;
+
+  /* ── ui helpers ── */
+  function toast(msg, ms){
+    const el=$('toast'); el.textContent=msg; el.classList.add('show');
+    clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), ms||2200);
+  }
+  function setNote(msg){ $('note').textContent=msg; }
+
+  /* ── settings ── */
+  function loadSettings(){
+    $('setCode').value = store.get(LS.code);
+    $('setGroq').value = store.get(LS.groq);
+    $('setOR').value = store.get(LS.or);
+  }
+  function code(){ return store.get(LS.code); }
+
+  $('btnSet').addEventListener('click', ()=>{ loadSettings(); $('sheet').classList.add('open'); });
+  document.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click', ()=>$('sheet').classList.remove('open')));
+  $('setSave').addEventListener('click', ()=>{
+    store.set(LS.code, $('setCode').value.trim());
+    store.set(LS.groq, $('setGroq').value.trim());
+    store.set(LS.or, $('setOR').value.trim());
+    $('sheet').classList.remove('open');
+    toast('저장했습니다');
+    health();
+  });
+
+  /* ── gate ── */
+  function openGate(){
+    $('gateInput').value = '';
+    $('gate').classList.add('open');
+    setTimeout(()=>$('gateInput').focus(), 120);
+  }
+  $('gateGo').addEventListener('click', ()=>{
+    const v=$('gateInput').value.trim();
+    if(!v){ toast('코드를 넣어 주세요'); return; }
+    store.set(LS.code, v);
+    $('gate').classList.remove('open');
+    health();
+  });
+  $('gateInput').addEventListener('keydown', e=>{ if(e.key==='Enter') $('gateGo').click(); });
+
+  /* ── health ── */
+  async function health(){
+    const dot=$('dot'), txt=$('dotTxt');
+    dot.className='dot'; txt.textContent='확인 중';
+    try{
+      const r=await fetch(API+'/health', {cache:'no-store'});
+      const j=await r.json();
+      if(r.ok && j.ok){ dot.classList.add('on'); txt.textContent='서버 연결'; }
+      else { dot.classList.add('off'); txt.textContent='서버 오류'; }
+    }catch(e){
+      dot.classList.add('off'); txt.textContent='연결 안 됨';
+    }
+  }
+  health();
+  if(!code()) openGate();
+
+  /* ── camera ── */
+  async function startCam(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast('이 브라우저는 카메라를 지원하지 않습니다');
+      return;
+    }
+    try{
+      stopCam();
+      stream = await navigator.mediaDevices.getUserMedia({
+        video:{ facingMode:{ ideal: facing }, width:{ ideal:1920 }, height:{ ideal:1440 } },
+        audio:false
+      });
+      const v=$('video');
+      v.srcObject=stream;
+      v.style.transform='scale('+zoom+')';
+      await v.play().catch(()=>{});
+      $('shot').style.display='none'; v.style.display='block';
+      $('hint').style.display='none'; $('frame').style.display='block';
+      $('badge').style.display='block'; $('zoom').style.display='flex';
+      $('btnCam').textContent='스캔 (무음)';
+      $('btnCam').classList.remove('primary'); $('btnCam').classList.add('primary');
+      $('rowCam').style.display='flex';
+    }catch(e){
+      const m=String(e && e.message || e);
+      if(/NotAllowed|Permission/i.test(m)) toast('카메라 권한이 막혀 있습니다 · 설정에서 허용', 3200);
+      else if(/NotFound|Devices/i.test(m)) toast('카메라를 찾지 못했습니다');
+      else toast('카메라를 열 수 없습니다 · 사진 선택을 써 주세요', 3000);
+      setNote('카메라가 막혀 있으면 "사진 선택"으로 앨범 사진을 그대로 쓸 수 있습니다(소리 없음).');
+    }
+  }
+  function stopCam(){
+    if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; }
+  }
+
+  function capture(){
+    const v=$('video');
+    if(!stream || !v.videoWidth){ startCam(); return; }
+    const MAX=1600;
+    let w=v.videoWidth, h=v.videoHeight;
+    const s=Math.min(1, MAX/Math.max(w,h));
+    w=Math.round(w*s); h=Math.round(h*s);
+    const c=document.createElement('canvas'); c.width=w; c.height=h;
+    const ctx=c.getContext('2d');
+    if(zoom>1){ // 화면에 보이는 영역만 잘라 캡처
+      const sw=v.videoWidth/zoom, sh=v.videoHeight/zoom;
+      ctx.drawImage(v,(v.videoWidth-sw)/2,(v.videoHeight-sh)/2,sw,sh,0,0,w,h);
+    } else {
+      ctx.drawImage(v,0,0,w,h);
+    }
+    c.toBlob(b=>{
+      if(!b){ toast('캡처에 실패했습니다'); return; }
+      shotBlob=b;
+      const fr=new FileReader();
+      fr.onload=()=>{ shotDataUrl=fr.result; showShot(fr.result); };
+      fr.readAsDataURL(b);
+    }, 'image/jpeg', 0.86);
+  }
+
+  async function showShot(url){
+    const v=$('video'), img=$('shot');
+    img.src=url; img.style.display='block'; v.style.display='none';
+    try{ img.style.transform='none'; }catch(e){}
+    $('hint').style.display='none'; $('frame').style.display='none'; $('zoom').style.display='none';
+    $('badge').style.display='none';
+    $('rowCam').style.display='none';
+    $('rowShot').style.display='flex'; $('rowShot2').style.display='flex';
+    $('answerCard').style.display='none';
+    setNote('이미지 복사는 PNG로 클립보드에 들어갑니다. 다른 앱에 붙여넣기(Cmd/Ctrl+V, 길게 눌러 붙여넣기) 하세요.');
+  }
+
+  function backToCamera(){
+    shotDataUrl=null; shotBlob=null;
+    $('shot').style.display='none'; $('video').style.display='block';
+    $('rowCam').style.display='flex'; $('rowShot').style.display='none'; $('rowShot2').style.display='none';
+    $('badge').style.display=stream?'block':'none'; $('zoom').style.display=stream?'flex':'none';
+    $('frame').style.display=stream?'block':'none'; $('hint').style.display=stream?'none':'grid';
+    if(stream){ $('btnCam').textContent='스캔 (무음)'; } else { $('btnCam').textContent='카메라 켜기'; }
+  }
+
+  $('btnCam').addEventListener('click', ()=>{
+    if(!stream || !$('video').videoWidth){ startCam(); return; }
+    capture();
+  });
+  $('btnPick').addEventListener('click', ()=>$('file').click());
+  $('file').addEventListener('change', (e)=>{
+    const f=e.target.files && e.target.files[0];
+    if(!f) return;
+    compressFile(f).then(({dataUrl, blob})=>{
+      shotDataUrl=dataUrl; shotBlob=blob; showShot(dataUrl);
+    }).catch(()=>toast('사진을 읽지 못했습니다'));
+    e.target.value='';
+  });
+
+  function compressFile(f){
+    return new Promise((resolve,reject)=>{
+      const fr=new FileReader();
+      fr.onerror=reject;
+      fr.onload=()=>{
+        const img=new Image();
+        img.onerror=reject;
+        img.onload=()=>{
+          const MAX=1600; const s=Math.min(1, MAX/Math.max(img.width,img.height));
+          const c=document.createElement('canvas');
+          c.width=Math.round(img.width*s); c.height=Math.round(img.height*s);
+          c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+          c.toBlob(b=>{
+            if(!b){ reject(new Error('blob')); return; }
+            const r=new FileReader();
+            r.onload=()=>resolve({dataUrl:r.result, blob:b});
+            r.readAsDataURL(b);
+          },'image/jpeg',0.86);
+        };
+        img.src=fr.result;
+      };
+      fr.readAsDataURL(f);
+    });
+  }
+
+  $('zoom1').addEventListener('click', ()=>{ zoom=1; $('video').style.transform='scale(1)'; $('zoom1').style.color='var(--accent)'; $('zoom2').style.color=''; });
+  $('zoom2').addEventListener('click', ()=>{ zoom=2; $('video').style.transform='scale(2)'; $('zoom2').style.color='var(--accent)'; $('zoom1').style.color=''; });
+
+  $('btnRetake').addEventListener('click', ()=>{ backToCamera(); if(!stream) startCam(); });
+  $('btnNew').addEventListener('click', ()=>{ backToCamera(); $('answerCard').style.display='none'; if(!stream) startCam(); });
+
+  /* ── copy image ── */
+  function toPng(blob){
+    return new Promise((resolve,reject)=>{
+      const url=URL.createObjectURL(blob);
+      const img=new Image();
+      img.onload=()=>{
+        const c=document.createElement('canvas'); c.width=img.width; c.height=img.height;
+        c.getContext('2d').drawImage(img,0,0);
+        c.toBlob(b=>{ URL.revokeObjectURL(url); b?resolve(b):reject(new Error('png')); },'image/png');
+      };
+      img.onerror=(e)=>{ URL.revokeObjectURL(url); reject(e); };
+      img.src=url;
+    });
+  }
+
+  $('btnCopy').addEventListener('click', async ()=>{
+    if(!shotBlob) return;
+    try{
+      if(!navigator.clipboard || !window.ClipboardItem) throw new Error('no-clipboard');
+      const png=await toPng(shotBlob);
+      await navigator.clipboard.write([ new ClipboardItem({ 'image/png': png }) ]);
+      toast('이미지를 복사했습니다 · 붙여넣기 하세요', 2600);
+      setNote('복사 완료. 메모·카톡·문서에 길게 눌러 붙여넣기 하면 됩니다.');
+    }catch(e){
+      downloadShot();
+      toast('이 폰은 이미지 복사를 지원하지 않아 사진으로 저장했습니다', 3200);
+      setNote('Safari가 클립보드 이미지 쓰기를 막았습니다. 저장된 사진(다운로드/사진 앱)을 쓰거나, 화면에서 사진을 길게 눌러 "복사"를 고르세요.');
+    }
+  });
+
+  function downloadShot(){
+    if(!shotBlob) return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(shotBlob);
+    a.download='snap-'+Date.now()+'.jpg';
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  $('btnSave').addEventListener('click', ()=>{ downloadShot(); toast('사진을 저장했습니다'); });
+
+  /* ── solve ── */
+  const PROMPT = '사진 속 문제를 풀어 줘. 아래 형식만 쓰고 다른 말은 붙이지 마.\n' +
+    '[문제]\n(사진 속 문제를 그대로 옮겨 적기)\n[핵심 개념]\n(한두 줄)\n[풀이]\n(단계별로)\n[정답]\n(최종 답)\n\n' +
+    '수식은 LaTeX나 $ 기호를 쓰지 말고 3x = 15, 12 x 4 = 48 처럼 평문으로 써.';
+  const SYS = '너는 한국 학생의 시험 문제 풀이를 돕는 선생님이다. 사진 속 문제를 정확히 읽고 한국어로 단계별로 풀이한다. 사진이 흐리거나 잘려서 읽을 수 없으면 보이지 않는 부분을 한 줄로 알려 준다.';
+
+  function messages(dataUrl){
+    return [
+      { role:'system', content:SYS },
+      { role:'user', content:[
+        { type:'text', text:PROMPT },
+        { type:'image_url', image_url:{ url:dataUrl } }
+      ]}
+    ];
+  }
+
+  async function callWorker(dataUrl){
+    const ctrl=new AbortController();
+    const to=setTimeout(()=>ctrl.abort(), 90000);
+    try{
+      const r=await fetch(API+'/solve', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'X-Snap-Code': code() },
+        body:JSON.stringify({ image:dataUrl, code:code() }),
+        signal:ctrl.signal
+      });
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok || !j.ok){
+        const err=new Error(j.error || ('HTTP '+r.status));
+        err.status=r.status; err.attempts=j.attempts;
+        throw err;
+      }
+      return { answer:j.answer, model:j.model, ms:j.ms, via:'Cloudflare', neurons:j.neurons };
+    } finally { clearTimeout(to); }
+  }
+
+  async function callOpenAI(base, key, model, dataUrl){
+    const r=await fetch(base, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+      body:JSON.stringify({ model, messages:messages(dataUrl), temperature:0.2, max_tokens:1400 })
+    });
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP '+r.status));
+    const txt=j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+    if(!txt) throw new Error('빈 응답');
+    return { answer:txt, model, via:'백업' };
+  }
+
+  async function solve(dataUrl){
+    let firstErr=null;
+    try{ return await callWorker(dataUrl); }
+    catch(e){ firstErr=e; }
+    const gk=store.get(LS.groq), ok=store.get(LS.or);
+    if(gk){
+      try{ return await callOpenAI('https://api.groq.com/openai/v1/chat/completions', gk, 'qwen/qwen3.8-27b', dataUrl); }
+      catch(e){ firstErr=firstErr||e; }
+    }
+    if(ok){
+      try{ return await callOpenAI('https://openrouter.ai/api/v1/chat/completions', ok, 'nvidia/nemotron-3.5-super-vl:free', dataUrl); }
+      catch(e){ firstErr=firstErr||e; }
+    }
+    throw firstErr || new Error('풀이 실패');
+  }
+
+  $('btnSolve').addEventListener('click', async ()=>{
+    if(busy || !shotDataUrl) return;
+    if(!code()){ openGate(); return; }
+    busy=true;
+    const card=$('answerCard'), body=$('answerBody'), meta=$('answerMeta');
+    card.style.display='block'; meta.style.display='none';
+    body.innerHTML='<div class="loading"><div class="spin"></div><div class="t">문제를 읽고 있어요 · <b id="el">0.0</b>초</div></div>';
+    $('btnSolve').disabled=true;
+    $('btnSolve').textContent='푸는 중…';
+    t0=Date.now();
+    tick=setInterval(()=>{ const el=document.getElementById('el'); if(el) el.textContent=((Date.now()-t0)/1000).toFixed(1); }, 100);
+    card.scrollIntoView({behavior:'smooth', block:'nearest'});
+    try{
+      const res=await solve(shotDataUrl);
+      renderAnswer(res);
+      setNote('정답은 참고용입니다. 풀이 과정을 한 번 더 확인하세요.');
+    }catch(e){
+      const msg=String(e && e.message || e);
+      let extra='';
+      if(e && e.status===401) { extra=' · 설정(⚙)에서 접근 코드를 확인하세요'; }
+      if(e && e.status===403) { extra=' · 이 페이지 주소로만 호출할 수 있습니다'; }
+      body.innerHTML='<div class="err">풀이하지 못했습니다.<br>'+esc(msg)+esc(extra)+'<br><br>사진이 흐리면 다시 찍거나, 설정에서 백업 AI 키를 넣어 보세요.</div>';
+    }finally{
+      clearInterval(tick); busy=false;
+      $('btnSolve').disabled=false; $('btnSolve').textContent='바로 풀이';
+    }
+  });
+
+  function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+  function tidy(t){
+    return String(t||'')
+      .replace(/\$\$?/g,'')
+      .replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\cdot/g,'·')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2')
+      .replace(/\\left|\\right/g,'')
+      .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+      .replace(/^\s*[-*]\s+/gm,'· ')
+      .trim();
+  }
+
+  function renderAnswer(res){
+    const raw=tidy(res.answer);
+    const tags=['문제','핵심 개념','풀이','정답'];
+    const order=[['문제','','sec'],['핵심 개념','','sec key'],['풀이','','sec'],['정답','','sec ansr']];
+    const parts=[];
+    const re=/\[(문제|핵심 개념|풀이|정답)\]/g;
+    let m, last=null, lastIdx=0;
+    while((m=re.exec(raw))!==null){
+      if(last!==null) parts.push({name:last, text:raw.slice(lastIdx, m.index)});
+      last=m[1]; lastIdx=m.index+m[0].length;
+    }
+    if(last!==null) parts.push({name:last, text:raw.slice(lastIdx)});
+
+    const cls={'문제':'sec','핵심 개념':'sec key','풀이':'sec','정답':'sec ansr'};
+    const label={'문제':'문제','핵심 개념':'핵심 개념','풀이':'풀이','정답':'정답'};
+
+    let html='';
+    if(parts.length){
+      for(const p of parts){
+        const txt=p.text.trim();
+        if(!txt) continue;
+        html+='<div class="'+cls[p.name]+'"><h4>'+label[p.name]+'</h4><div class="body">'+txt+'</div></div>';
+      }
+    } else {
+      html='<div class="sec"><div class="body">'+raw+'</div></div>';
+    }
+    $('answerBody').innerHTML='<div class="ans">'+html+'</div>';
+    const meta=$('answerMeta');
+    const bits=[];
+    bits.push('<span>'+(res.via||'')+'</span>');
+    if(res.model) bits.push('<span>'+esc(String(res.model).replace('@cf/',''))+'</span>');
+    if(res.ms) bits.push('<span>'+(res.ms/1000).toFixed(1)+'초</span>');
+    if(res.neurons) bits.push('<span>'+Math.round(res.neurons)+' neurons</span>');
+    meta.innerHTML=bits.join('');
+    meta.style.display='flex';
+    $('answerCard').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden && stream){ /* 백그라운드에서 카메라 유지하지 않음 */ }
+    else if(!document.hidden && $('video').style.display!=='none' && !stream && !shotDataUrl){ /* 필요 시 재시작 */ }
+  });
+  window.addEventListener('pagehide', stopCam);
+})();
+</script>
+</body>
+</html>
