@@ -52,6 +52,7 @@
     transition:transform .1s,background .15s,border-color .15s,color .15s;
   }
   button.icon:active{transform:scale(.9)}
+  button.icon.dim{opacity:.4}
   button.icon.on{
     border-color:rgba(94,234,255,.65);color:#04121a;
     background:linear-gradient(180deg,#8df3ff,#33c3e8);box-shadow:0 0 16px rgba(94,234,255,.45);
@@ -269,6 +270,7 @@
         <div class="v" id="scoreVal">0</div>
       </div>
       <div class="hud-btns">
+        <button id="btnRecall" class="icon dim" aria-label="공 회수" title="공 회수">⤓</button>
         <button id="btnSpeed" class="icon" aria-label="2배속" title="2배속 / 빠른 회수">2×</button>
         <button id="btnSound" class="icon on" aria-label="소리" title="소리">♪</button>
         <button id="btnPause" class="icon" aria-label="일시정지" title="일시정지">❚❚</button>
@@ -1771,6 +1773,11 @@ function updateHud(){
     var bar = $('comboBar').firstElementChild;
     if(bar) bar.style.width = w.toFixed(1)+'%';
   }
+  var firing = (G.state === 'fire');
+  if(lastHud.firing !== firing){
+    $('btnRecall').classList.toggle('dim', !firing);
+    lastHud.firing = firing;
+  }
 }
 function updateComboUI(){
   $('comboWrap').classList.toggle('show', !!P.combo);
@@ -1901,6 +1908,10 @@ $('btnSound').addEventListener('click', function(){
 $('btnPause').addEventListener('click', function(){
   if(G.state === 'pause'){ closePause(); return; }
   openPause();
+});
+$('btnRecall').addEventListener('click', function(){
+  Sfx.ensure();
+  if(G.state === 'fire') recallBalls();
 });
 
 /* mode cards */
