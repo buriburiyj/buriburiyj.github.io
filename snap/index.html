@@ -361,6 +361,10 @@
 
   async function showShot(url){
     const v=$('video'), img=$('shot');
+    img.onload=()=>{
+      const r=img.naturalWidth/Math.max(1,img.naturalHeight);
+      $('stage').style.aspectRatio=String(Math.min(1.45, Math.max(0.6, r)));
+    };
     img.src=url; img.style.display='block'; v.style.display='none';
     try{ img.style.transform='none'; }catch(e){}
     $('hint').style.display='none'; $('frame').style.display='none'; $('zoom').style.display='none';
@@ -373,6 +377,7 @@
 
   function backToCamera(){
     shotDataUrl=null; shotBlob=null; shotPng=null;
+    $('stage').style.aspectRatio='3/4';
     $('shot').style.display='none'; $('video').style.display='block';
     $('rowCam').style.display='flex'; $('rowShot').style.display='none'; $('rowShot2').style.display='none';
     $('badge').style.display=stream?'block':'none'; $('zoom').style.display=stream?'flex':'none';
