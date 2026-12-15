@@ -554,7 +554,7 @@
       note:"SSH 없음 → HTTP로만. 무료로 오래 쓰기엔 한도가 빡빡합니다."
     },
     {
-      id:"strawberry", name:"strawberry-server", tag:"Cloudflare Workers + D1", role:"내 API 서버 · 24시간",
+      id:"strawberry", name:"strawberry-server", tag:"Cloudflare Workers + D1", role:"내 API 서버 · 24시간", openAccess:true,
       state:"ok", stateText:"확인 중",
       checked:"지금 /health 확인 중",
       spec:[["요청","10만/일"],["저장","D1 5 GB"],["DB","kv·notes·logs·files"],["버전","v1.1.0 라이브"]],
@@ -605,14 +605,17 @@
 
       card.appendChild(specGrid(s.spec));
 
-      var kv = el("div", "kvlist");
-      s.access.forEach(function(pair){
-        var row = el("div", "kvrow");
-        row.appendChild(el("span", "k", pair[0]));
-        row.appendChild(el("span", "v", pair[1]));
-        kv.appendChild(row);
-      });
-      card.appendChild(kv);
+      // 접속 정보(호스트·포트·계정)는 공개 페이지에 남기지 않는다 — 토큰을 연결해야 열린다.
+      if (state.connected || s.openAccess){
+        var kv = el("div", "kvlist");
+        s.access.forEach(function(pair){
+          var row = el("div", "kvrow");
+          row.appendChild(el("span", "k", pair[0]));
+          row.appendChild(el("span", "v", pair[1]));
+          kv.appendChild(row);
+        });
+        card.appendChild(kv);
+      }
 
       if (s.ssh){
         var cmd = el("div", "cmd", s.ssh);
@@ -629,15 +632,18 @@
           cmd.hidden = true;
           cp.disabled = true;
           cp.textContent = "🔒 토큰 연결 후 복사";
-          var lock = el("div", "lockbox");
-          lock.id = "lock-" + s.id;
-          lock.appendChild(el("span", null, "공개 페이지라 접속 정보는 토큰을 연결하면 열립니다."));
-          var go = el("button", "btn tiny", "토큰 연결하러 가기");
-          go.type = "button";
-          go.addEventListener("click", function(){ setTab("run"); focusToken(); });
-          lock.appendChild(go);
-          card.appendChild(lock);
         }
+      }
+
+      if (!state.connected && !s.openAccess){
+        var lock = el("div", "lockbox");
+        lock.id = "lock-" + s.id;
+        lock.appendChild(el("span", null, "공개 페이지라 접속 정보(호스트·포트·계정)는 토큰을 연결하면 열립니다."));
+        var go = el("button", "btn tiny", "토큰 연결하러 가기");
+        go.type = "button";
+        go.addEventListener("click", function(){ setTab("run"); focusToken(); });
+        lock.appendChild(go);
+        card.appendChild(lock);
       }
 
       if (s.panel){
