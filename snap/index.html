@@ -620,7 +620,7 @@
   }
 
   function renderAnswer(res){
-    const raw=tidy(res.answer);
+    const raw=tidy(esc(res.answer||''));
     const tags=['문제','핵심 개념','풀이','정답'];
     const order=[['문제','','sec'],['핵심 개념','','sec key'],['풀이','','sec'],['정답','','sec ansr']];
     const parts=[];
@@ -665,6 +665,7 @@
     else if(!document.hidden && $('video').style.display!=='none' && !stream && !shotDataUrl){ /* 필요 시 재시작 */ }
   });
   window.addEventListener('pagehide', stopCam);
+  window.__snapRender = renderAnswer; // 검사용
 })();
 </script>
 </body>
