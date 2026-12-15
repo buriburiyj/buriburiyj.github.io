@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0d12" />
+<meta name="color-scheme" content="dark" />
+<title>서버 콘솔 · 폰에서 바로 부리는 무료 서버</title>
+<meta name="description" content="아이폰 Safari에서 무료 서버 현황·SSH 명령 복사·strawberry-server 원격 실행(/exec·/kv·/notes)을 한 화면에서. 토큰은 이 브라우저에만 저장됩니다." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>" />
+<script>
+  /* 화면 오류 수집 — 점검할 때 window.__pageErrors 로 확인합니다. */
+  window.__pageErrors = [];
+  window.addEventListener("error", function(e){ window.__pageErrors.push(String((e && e.message) || e)); });
+  window.addEventListener("unhandledrejection", function(e){
+    window.__pageErrors.push("unhandledrejection: " + String((e && e.reason && e.reason.message) || (e && e.reason) || ""));
+  });
+</script>
+<style>
+  :root{
+    --bg:#0a0d12; --card:#121924; --card2:#16202d;
+    --line:#22303f; --line2:#2c3d50; --txt:#e8eef6; --dim:#93a4b8; --dim2:#6b7d90;
+    --accent:#7cf5c8; --accent2:#6aa9ff; --warn:#ffb86b; --bad:#ff7a85; --own:#c7a6ff;
+    --radius:15px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(900px 420px at 80% -12%, #16303f 0%, transparent 62%),
+               radial-gradient(700px 380px at -12% 6%, #1a2740 0%, transparent 58%), var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    font-size:14px; padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  }
+  a{color:var(--accent2);text-decoration:none}
+  code,pre{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 13px}
+
+  /* top bar */
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    background:rgba(10,13,18,.86);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .topbar .row{display:flex;align-items:center;gap:9px;min-height:52px}
+  .brand{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .brand b{font-size:15px;letter-spacing:-.01em}
+  .brand span{font-size:11px;color:var(--dim2)}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
+    padding:5px 9px;font-size:11px;font-weight:700;color:var(--dim);background:rgba(22,32,45,.8);white-space:nowrap}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
+  .chip.ok{color:var(--accent);border-color:rgba(124,245,200,.35);background:rgba(124,245,200,.08)}
+  .chip.ok .dot{background:var(--accent);box-shadow:0 0 8px rgba(124,245,200,.7)}
+  .chip.bad{color:var(--bad);border-color:rgba(255,122,133,.35);background:rgba(255,122,133,.08)}
+  .chip.bad .dot{background:var(--bad)}
+  .chip.warn{color:var(--warn);border-color:rgba(255,184,107,.35);background:rgba(255,184,107,.08)}
+  .chip.warn .dot{background:var(--warn)}
+  .connbtn{border:1px solid rgba(124,245,200,.35);background:rgba(124,245,200,.12);color:var(--accent);
+    border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800;min-height:38px}
+  .connbtn.on{border-color:var(--line2);background:transparent;color:var(--dim)}
+
+  /* views */
+  .view{padding-top:14px}
+  .view[hidden]{display:none}
+  .lead{font-size:12.5px;color:var(--dim);margin:0 0 12px}
+  .lead b{color:var(--txt)}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+  .stat .v{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .k{font-size:10.5px;color:var(--dim2)}
+  .stat.a .v{color:var(--accent)} .stat.b .v{color:var(--accent2)} .stat.c .v{color:var(--own)} .stat.d .v{color:var(--warn)}
+
+  .card{background:linear-gradient(180deg,rgba(22,32,45,.92),rgba(18,25,36,.92));border:1px solid var(--line);
+    border-radius:var(--radius);padding:13px;margin-bottom:11px}
+  .card h3{font-size:14.5px;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+  .card .sub{font-size:11.5px;color:var(--dim2);margin:3px 0 0}
+  .card .body{margin-top:10px}
+
+  /* server card */
+  .srv{position:relative;overflow:hidden}
+  .srv::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--top,var(--dim2))}
+  .srv[data-state="ok"]::before{--top:var(--accent)}
+  .srv[data-state="warn"]::before{--top:var(--warn)}
+  .srv[data-state="off"]::before{--top:var(--dim2)}
+  .srv-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .srv-head .ttl{flex:1 1 auto;min-width:0}
+  .srv-head .ttl h3{font-size:14.5px}
+  .srv-head .role{font-size:11px;color:var(--dim2);margin-top:2px}
+  .state{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;
+    border:1px solid var(--line2);color:var(--dim);background:rgba(10,13,18,.6)}
+  .state.ok{color:var(--accent);border-color:rgba(124,245,200,.35)}
+  .state.warn{color:var(--warn);border-color:rgba(255,184,107,.35)}
+  .state.off{color:var(--dim2)}
+
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+  .specs div{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:9px;padding:6px 8px;min-width:0}
+  .specs .k{font-size:10px;color:var(--dim2);display:block}
+  .specs .v{font-size:12px;font-weight:700;overflow-wrap:anywhere}
+
+  .kvlist{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+  .kvlist .kvrow{display:flex;gap:8px;font-size:12px;align-items:baseline}
+  .kvlist .k{color:var(--dim2);flex:0 0 52px;font-size:11px}
+  .kvlist .v{color:var(--txt);min-width:0;overflow-wrap:anywhere}
+
+  .cmd{margin-top:9px;background:#080b10;border:1px solid var(--line2);border-radius:10px;padding:9px 10px;
+    font-size:11.5px;color:#cfe0ef;overflow-wrap:anywhere;white-space:pre-wrap;word-break:break-all}
+  .cmdbar{display:flex;gap:7px;margin-top:8px}
+  .keep{margin-top:10px;font-size:11.5px;color:var(--dim);border-left:2px solid var(--line2);padding-left:9px}
+  .keep p{margin:0 0 3px}
+  .keep p:last-child{margin:0}
+  .keep .warnp{color:var(--warn)}
+
+  .lockbox{display:flex;flex-direction:column;gap:7px;align-items:flex-start;justify-content:center;
+    background:rgba(10,13,18,.55);border:1px dashed var(--line2);border-radius:10px;padding:11px;margin-top:9px;
+    font-size:11.5px;color:var(--dim2)}
+
+  /* buttons & inputs */
+  .btn{background:rgba(124,245,200,.12);border:1px solid rgba(124,245,200,.35);color:var(--accent);
+    border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:800;cursor:pointer;min-height:38px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:active{transform:scale(.985)}
+  .btn.blue{background:rgba(106,169,255,.13);border-color:rgba(106,169,255,.4);color:var(--accent2)}
+  .btn.ghost{background:transparent;border-color:var(--line2);color:var(--dim)}
+  .btn.danger{background:rgba(255,122,133,.1);border-color:rgba(255,122,133,.35);color:var(--bad)}
+  .btn.block{width:100%}
+  .btn.tiny{padding:5px 9px;font-size:11px;min-height:30px;border-radius:8px}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.grow{flex:1 1 auto}
+
+  label.lb{display:block;font-size:11px;color:var(--dim2);margin:0 0 4px}
+  .input,textarea.input{width:100%;background:#080b10;border:1px solid var(--line2);border-radius:10px;
+    color:var(--txt);padding:10px;font-size:13px;min-height:42px}
+  .input:focus,textarea.input:focus{outline:none;border-color:rgba(124,245,200,.5)}
+  textarea.input{resize:vertical;min-height:88px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.45}
+  .fieldrow{margin-bottom:9px}
+
+  .seg{display:flex;background:rgba(10,13,18,.6);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+  .seg button{flex:1 1 0;border:0;background:transparent;color:var(--dim);border-radius:8px;padding:8px 4px;
+    font-size:12px;font-weight:700;min-height:36px;cursor:pointer;white-space:nowrap}
+  .seg button[aria-pressed="true"]{background:rgba(124,245,200,.14);color:var(--accent2)}
+
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;
+    background:rgba(106,169,255,.12);color:var(--accent2);border:1px solid rgba(106,169,255,.32)}
+  .pill.ok{background:rgba(124,245,200,.12);color:var(--accent);border-color:rgba(124,245,200,.32)}
+  .pill.bad{background:rgba(255,122,133,.12);color:var(--bad);border-color:rgba(255,122,133,.32)}
+  .pill.q{background:rgba(255,184,107,.12);color:var(--warn);border-color:rgba(255,184,107,.32)}
+
+  .out{margin-top:10px}
+  .out .meta{font-size:11px;color:var(--dim2);margin:0 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  pre.term{background:#06090d;border:1px solid var(--line2);border-radius:10px;padding:10px;margin:0;
+    font-size:11.5px;line-height:1.5;color:#d7e6f2;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  pre.term.err{color:#ffc2c7;border-color:rgba(255,122,133,.35)}
+  .msgline{font-size:11.5px;color:var(--dim);margin:8px 0 0;min-height:1em;overflow-wrap:anywhere}
+  .msgline.bad{color:var(--bad)}
+  .msgline.ok{color:var(--accent)}
+
+  .notelist{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+  .note{background:rgba(10,13,18,.55);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  .note .nh{display:flex;gap:8px;align-items:baseline}
+  .note .t{font-size:12.5px;font-weight:700;flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  .note .w{font-size:10.5px;color:var(--dim2);white-space:nowrap}
+  .note .c{font-size:11.5px;color:var(--dim);margin-top:3px;white-space:pre-wrap;max-height:66px;overflow:hidden;overflow-wrap:anywhere}
+  .note .acts{display:flex;gap:6px;margin-top:7px}
+
+  /* tabs */
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);
+    background:rgba(10,13,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{border:0;background:transparent;color:var(--dim2);padding:9px 4px 10px;font-size:11px;font-weight:700;
+    display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;cursor:pointer}
+  .tabbar button .em{font-size:17px;line-height:1;filter:grayscale(.5);opacity:.75}
+  .tabbar button[aria-selected="true"]{color:var(--accent)}
+  .tabbar button[aria-selected="true"] .em{filter:none;opacity:1}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));
+    background:rgba(124,245,200,.16);border:1px solid rgba(124,245,200,.4);color:var(--accent);
+    border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;z-index:40;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .toast.bad{background:rgba(255,122,133,.16);border-color:rgba(255,122,133,.4);color:var(--bad)}
+
+  .flow{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .flow .step{display:flex;gap:9px;align-items:flex-start;background:rgba(10,13,18,.5);border:1px solid var(--line);
+    border-radius:10px;padding:9px 10px}
+  .flow .step .n{flex:0 0 20px;height:20px;border-radius:50%;background:rgba(124,245,200,.14);color:var(--accent);
+    font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .flow .step .tx{font-size:12px;color:var(--dim);min-width:0}
+  .flow .step .tx b{color:var(--txt);display:block;font-size:12.5px;margin-bottom:1px}
+  .yesno{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .yesno div{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:11.5px}
+  .yesno .h{font-size:11px;font-weight:800;margin-bottom:4px}
+  .yesno .yes .h{color:var(--accent)} .yesno .no .h{color:var(--warn)}
+  .yesno ul{margin:0;padding-left:15px;color:var(--dim)}
+  .yesno li{margin-bottom:2px}
+  footer{margin:18px 0 6px;font-size:11px;color:var(--dim2);line-height:1.6}
+  .hint{font-size:11px;color:var(--dim2);margin:7px 0 0}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap row">
+    <div class="brand">
+      <b>🖥️ 서버 콘솔</b>
+      <span>폰 Safari · 통합 무료 서버</span>
+    </div>
+    <button class="chip" id="health-chip" type="button" aria-label="서버 상태 다시 확인"><span class="dot"></span><span id="health-text">확인 중</span></button>
+    <button class="connbtn" id="conn-btn" type="button">토큰 연결</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ========================= 서버 ========================= -->
+  <section class="view" id="view-servers" aria-label="서버 현황">
+    <p class="lead">확보한 무료 서버 <b>8대</b>의 스펙·유지 조건·접속 정보. SSH 명령은 <b>토큰을 연결하면</b> 열립니다(공개 페이지라 접속 정보는 잠가 둡니다).</p>
+
+    <div class="grid2">
+      <div class="stat a"><div class="v" id="s-total">8</div><div class="k">관리 중인 서버</div></div>
+      <div class="stat b"><div class="v" id="s-ssh">3</div><div class="k">SSH 붙는 곳</div></div>
+      <div class="stat c"><div class="v">1</div><div class="k">API 서버 (24h)</div></div>
+      <div class="stat d"><div class="v" id="s-wait">2</div><div class="k">세팅 대기</div></div>
+    </div>
+
+    <div id="server-list"></div>
+
+    <div class="card">
+      <h3>📌 상태 표기 규칙</h3>
+      <p class="sub">폰 브라우저는 SSH 포트(예: 25464)를 확인할 수 없습니다. 그래서 <b>마지막으로 실제 확인한 날짜</b>를 적고, 확인 못 한 값은 <b>확인 못 함</b>으로 둡니다.</p>
+      <p class="hint">strawberry-server만 <code>/health</code>로 지금 상태를 실시간 확인합니다.</p>
+    </div>
+  </section>
+
+  <!-- ========================= 실행 ========================= -->
+  <section class="view" id="view-run" aria-label="원격 실행" hidden>
+    <div class="card" id="connect-card">
+      <h3>🔑 서버 연결 <span class="pill" id="conn-pill">미연결</span></h3>
+      <p class="sub">허브와 <b>같은 토큰</b>입니다. 값을 이 브라우저 <code>localStorage</code>에만 저장하고, 요청마다 <code>Authorization: Bearer …</code>로만 보냅니다. 화면·코드에는 남기지 않습니다.</p>
+      <div class="body">
+        <div class="fieldrow">
+          <label class="lb" for="token-input">API_TOKEN</label>
+          <input class="input" id="token-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="API_TOKEN 값 붙여넣기" />
+        </div>
+        <div class="cmdbar">
+          <button class="btn grow" id="token-save" type="button">연결</button>
+          <button class="btn ghost" id="token-clear" type="button">연결 해제</button>
+        </div>
+        <p class="msgline" id="connect-msg"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>▶ 원격 실행 <span class="pill" id="exec-pill">대기</span></h3>
+      <p class="sub"><code>strawberry-server</code>가 <code>strawberry-runner</code>(GitHub Actions)에 넘기고, 이 화면이 2.5초마다 결과를 확인합니다. 한 번에 최대 120초.</p>
+      <div class="body">
+        <div class="seg" role="group" aria-label="실행 모드">
+          <button type="button" data-mode="shell_cmd" aria-pressed="true">셸</button>
+          <button type="button" data-mode="python_script" aria-pressed="false">파이썬</button>
+          <button type="button" data-mode="http_check" aria-pressed="false">HTTP 체크</button>
+        </div>
+        <p class="hint" id="mode-hint">bash -c로 실행합니다. 실행 서버는 GitHub Actions(Ubuntu)입니다.</p>
+
+        <div class="fieldrow" id="url-field" hidden style="margin-top:9px">
+          <label class="lb" for="url-input">확인할 URL (여러 개는 줄바꿈으로)</label>
+          <textarea class="input" id="url-input" placeholder="https://yjunserver.alwaysdata.net&#10;https://strawberry-server.buriburiyejun.workers.dev/health"></textarea>
+        </div>
+
+        <div class="fieldrow" id="code-field" style="margin-top:9px">
+          <label class="lb" for="code-input">명령 / 스크립트</label>
+          <textarea class="input" id="code-input">echo hello from $(uname -s); free -m | head -2; df -h / | tail -1</textarea>
+        </div>
+
+        <div class="cmdbar">
+          <button class="btn grow" id="exec-run" type="button">▶ 실행</button>
+          <button class="btn ghost" id="exec-stop" type="button">중지</button>
+        </div>
+        <div class="cmdbar">
+          <button class="btn ghost tiny" id="exec-again" type="button">결과 다시 확인</button>
+          <button class="btn ghost tiny" id="exec-copy" type="button">출력 복사</button>
+          <button class="btn ghost tiny" id="exec-clear" type="button">지우기</button>
+        </div>
+        <p class="msgline" id="exec-msg"></p>
+
+        <div class="out" id="exec-out" hidden>
+          <p class="meta"><span id="exec-timing">—</span> <span id="exec-task" style="color:var(--dim2)"></span></p>
+          <pre class="term" id="exec-stdout">—</pre>
+          <pre class="term err" id="exec-stderr" hidden></pre>
+          <p class="hint" id="exec-note" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🗄️ KV 저장소</h3>
+      <p class="sub">서버 D1의 key-value. <code>GET/PUT/DELETE /kv/:key</code></p>
+      <div class="body">
+        <div class="fieldrow">
+          <label class="lb" for="kv-key">key</label>
+          <input class="input" id="kv-key" type="text" autocapitalize="off" spellcheck="false" placeholder="busy:yjun" />
+        </div>
+        <div class="fieldrow">
+          <label class="lb" for="kv-value">value (JSON 또는 글자)</label>
+          <textarea class="input" id="kv-value" spellcheck="false" placeholder='{"ok":true}'></textarea>
+        </div>
+        <div class="cmdbar">
+          <button class="btn grow" id="kv-get" type="button">불러오기</button>
+          <button class="btn blue" id="kv-put" type="button">저장</button>
+          <button class="btn danger" id="kv-del" type="button">삭제</button>
+        </div>
+        <p class="msgline" id="kv-msg"></p>
+        <pre class="term" id="kv-out" hidden>—</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📝 노트 <button class="btn ghost tiny" id="notes-refresh" type="button" style="margin-left:auto">새로고침</button></h3>
+      <p class="sub">최근 10개 · <code>GET/POST/DELETE /notes</code></p>
+      <div class="body">
+        <div class="notelist" id="notes-list"><p class="hint">아직 불러오지 않았습니다.</p></div>
+        <div class="fieldrow" style="margin-top:10px">
+          <label class="lb" for="note-title">제목</label>
+          <input class="input" id="note-title" type="text" placeholder="폰에서 남기는 메모" />
+        </div>
+        <div class="fieldrow">
+          <label class="lb" for="note-content">내용</label>
+          <textarea class="input" id="note-content" placeholder="내용"></textarea>
+        </div>
+        <div class="fieldrow">
+          <label class="lb" for="note-tags">태그 (쉼표로 구분)</label>
+          <input class="input" id="note-tags" type="text" placeholder="phone, server" />
+        </div>
+        <button class="btn block" id="note-save" type="button">노트 저장</button>
+        <p class="msgline" id="notes-msg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= 가이드 ========================= -->
+  <section class="view" id="view-guide" aria-label="가이드" hidden>
+    <div class="card">
+      <h3>🧭 구조 한눈에</h3>
+      <p class="sub">폰도 맥도 <b>같은 서버·같은 토큰</b> 하나로 이어집니다.</p>
+      <div class="flow">
+        <div class="step"><span class="n">1</span><span class="tx"><b>아이폰 Safari · 이 화면</b>토큰은 localStorage에만. /exec·/kv·/notes·/health 호출</span></div>
+        <div class="step"><span class="n">2</span><span class="tx"><b>strawberry-server</b>Cloudflare Workers + D1. 자다 깨는 서버가 아니라 요청 때만 도는 API(24시간)</span></div>
+        <div class="step"><span class="n">3</span><span class="tx"><b>strawberry-runner</b>GitHub Actions에서 명령·파이썬 실행 → 결과를 서버에 기록</span></div>
+        <div class="step"><span class="n">4</span><span class="tx"><b>맥북 CLI yjun</b>같은 API·같은 토큰으로 맥에서 한 줄 실행. 폰과 결과를 같이 봄</span></div>
+        <div class="step"><span class="n">5</span><span class="tx"><b>Altare·Alwaysdata 등 직접 서버</b>SSH는 이 화면에서 실행하지 않습니다 — 명령만 복사해 터미널/CLI에서 사용</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📱 폰에서 되는 것 / 안 되는 것</h3>
+      <div class="yesno">
+        <div class="yes"><div class="h">되는 것</div><ul>
+          <li>서버 현황·스펙 확인</li><li>SSH 명령 복사</li><li>/exec 실행·결과</li>
+          <li>/kv 읽기·쓰기</li><li>/notes 남기기</li><li>health 확인</li></ul></div>
+        <div class="no"><div class="h">안 되는 것</div><ul>
+          <li>SSH 직접 접속(포트 차단)</li><li>Altare 전원 Start/Stop(패스키 필요)</li>
+          <li>비밀번호 보기</li><li>토큰 없이 서버 탭 열기</li></ul></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🤖 다른 AI에게 넘길 서버 요약</h3>
+      <p class="sub">비밀번호·토큰·이메일을 뺀 텍스트. 복사해서 그대로 붙여넣으면 됩니다.</p>
+      <div class="body">
+        <div class="lockbox" id="handoff-lock">🔒 토큰을 연결하면 요약 텍스트가 나옵니다.</div>
+        <pre class="term" id="handoff-text" hidden>—</pre>
+        <div class="cmdbar">
+          <button class="btn block" id="handoff-copy" type="button" disabled>요약 텍스트 복사</button>
+        </div>
+        <p class="msgline" id="handoff-msg"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🛡️ 지키는 선</h3>
+      <div class="keep">
+        <p>비밀번호·API 토큰은 코드·레포·URL에 넣지 않습니다. 이 화면도 localStorage에만 둡니다.</p>
+        <p>strawberry-runner는 공개 레포라 <b>/exec 명령 원문이 Actions 로그에 공개</b>로 남습니다 — 비밀값을 명령에 넣지 마세요.</p>
+        <p>명령 출력은 전부 <code>textContent</code>로만 그립니다(HTML 주입 없음).</p>
+      </div>
+    </div>
+
+    <footer>
+      <a href="./">← 딸기 통합 허브</a> · <a href="../">메인</a> · <a href="../free-deals/">free-deals</a>
+      <br />© 2026 Yune · 확인 못 한 값은 확인 못 함으로 남깁니다.
+    </footer>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<nav class="tabbar" role="tablist" aria-label="화면 전환">
+  <button type="button" role="tab" data-tab="servers" aria-selected="true"><span class="em">🖥️</span>서버</button>
+  <button type="button" role="tab" data-tab="run" aria-selected="false"><span class="em">▶</span>실행</button>
+  <button type="button" role="tab" data-tab="guide" aria-selected="false"><span class="em">🧭</span>가이드</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  var CFG = {
+    server: "https://strawberry-server.buriburiyejun.workers.dev",
+    tokenKey: "strawberry.apiToken"   // hub/index.html 과 같은 키
+  };
+
+  var state = {
+    token: "",
+    connected: false,
+    mode: "shell_cmd",
+    task: "",
+    tries: 0,
+    timer: null,
+    out: null
+  };
+  var POLL_MS = 2500, POLL_MAX = 120;
+
+  /* ------------------------------------------------------------- utilities */
+  function $(id){ return document.getElementById(id); }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function clear(node){ while (node && node.firstChild) node.removeChild(node.firstChild); }
+  function setMsg(id, text, kind){
+    var n = $(id); if (!n) return;
+    n.textContent = text || "";
+    n.className = "msgline" + (kind ? " " + kind : "");
+  }
+  function fmtTime(iso){
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      return d.toLocaleString("ko-KR", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    } catch (e) { return d.toISOString().slice(5, 16).replace("T", " "); }
+  }
+  var toastTimer = null;
+  function toast(text, bad){
+    var t = $("toast"); if (!t) return;
+    t.textContent = text;
+    t.className = "toast show" + (bad ? " bad" : "");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.className = "toast" + (bad ? " bad" : ""); }, 1500);
+  }
+  function fallbackCopy(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, text.length);
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(text, btn, label){
+    text = String(text || "");
+    function done(ok){
+      if (btn && label){ var old = btn.textContent; btn.textContent = ok ? "복사됨 ✓" : "복사 실패"; setTimeout(function(){ btn.textContent = old; }, 1500); }
+      toast(ok ? "복사됨" : "복사 실패 — 길게 눌러 직접 복사해 주세요", !ok);
+    }
+    if (!text){ done(false); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  /* --------------------------------------------------------------- 서버 데이터 */
+  var SERVERS = [
+    {
+      id:"altare1", name:"Altare 1호기", tag:"yjun-ubuntu-26", role:"지휘관 · CLI·스케줄·분배",
+      state:"ok", stateText:"가동 확인",
+      checked:"12-12 18:32 가동 확인 · 지금 확인 불가",
+      spec:[["CPU","1.25 vCPU"],["RAM","4 GiB"],["디스크","15 GiB"],["OS","Ubuntu 26.04"]],
+      access:[["호스트","sg-sgp05.altare.global"],["포트","25464"],["계정","root"],["방식","proot · systemd 없음"]],
+      ssh:"ssh root@sg-sgp05.altare.global -p 25464",
+      panel:{label:"Altare 콘솔", href:"https://altare.global"},
+      keep:["Discord 연동 필수 · 계정당 앱 1개","앱 시작·재생성은 아이폰 Safari Face ID 패스키 세션에서만","유지보수 때 예고 없이 삭제될 수 있고 무료 스냅샷 없음"],
+      note:"Xvnc + openbox + noVNC 웹 데스크톱 가동 중. 24시간 root CLI를 통째로 맡길 수 있는 유일한 곳."
+    },
+    {
+      id:"altare2", name:"Altare 2호기", tag:"yjun-ubuntu-26-2", role:"분산 실행 · 1호기와 동일 스펙",
+      state:"warn", stateText:"중지 위험",
+      checked:"12-08 00:30 생성 · 만료 예정 12-23 무렵",
+      spec:[["CPU","1.25 vCPU"],["RAM","4 GiB"],["디스크","15 GiB"],["OS","Ubuntu 26.04"]],
+      access:[["호스트","sg-sgp06.altare.global"],["포트","25459"],["계정","root"],["방식","proot · systemd 없음"]],
+      ssh:"ssh root@sg-sgp06.altare.global -p 25459",
+      panel:{label:"Altare 콘솔", href:"https://altare.global"},
+      keep:["이 계정은 Google 14일 연령 확인에 걸려 12-23 무렵 사용 중지 → 2호기도 함께 끊길 수 있음","Discord 연동(미인증 계정) 상태 확인 필요"],
+      note:"같은 계정으로 앱을 더 만들 수 없습니다(계정당 1개). 서버 안 Docker·포트 분할로 역할을 나눕니다."
+    },
+    {
+      id:"alwaysdata", name:"Alwaysdata", tag:"yjunserver", role:"웹·DB·Cron · 평생 무료",
+      state:"ok", stateText:"웹 200",
+      checked:"오늘 웹 응답 200 · SSH 포트 열림 확인",
+      spec:[["CPU","0.25 CPU"],["RAM","256 MB"],["디스크","1 GB"],["스택","Python·Node·PHP·MySQL"]],
+      access:[["호스트","ssh-yjunserver.alwaysdata.net"],["계정","yjunserver"],["웹","https://yjunserver.alwaysdata.net"],["패널","admin.alwaysdata.com"]],
+      ssh:"ssh yjunserver@ssh-yjunserver.alwaysdata.net",
+      panel:{label:"관리 패널", href:"https://admin.alwaysdata.com/"},
+      keep:["연장·광고 없이 계속 무료","256 MB RAM — 가벼운 웹훅·경량 API·DB에 적합"],
+      note:"SSH·웹·DB·Cron이 한 계정에 다 있습니다. 24시간 상시 웹훅용으로 가장 안정적."
+    },
+    {
+      id:"wispbyte", name:"Wispbyte", tag:"yjun-bot-server", role:"Python 봇 · 슬립 없음",
+      state:"warn", stateText:"만료 주의",
+      checked:"12-06 11:05 가동 확인 · 이후 확인 못 함",
+      spec:[["CPU","35%"],["RAM","512 MB"],["디스크","1 GB"],["런타임","Python 3.11"]],
+      access:[["주소","78.154.103.51:9483"],["서버 ID","d1bb6974"],["콘솔","wispbyte.com/client/servers/d1bb6974/console"]],
+      ssh:null,
+      panel:{label:"콘솔 열기", href:"https://wispbyte.com/client/servers/d1bb6974/console"},
+      keep:["14일마다 1회 로그인 필요","주간 유지 로그인 스케줄은 12-09 일시정지 → 미접속 만료가 다가옴"],
+      note:"SSH는 없고 웹 콘솔에서 파일·명령을 다룹니다. 대기 루프 main.py가 돌고 있었음."
+    },
+    {
+      id:"katabump", name:"KataBump", tag:"yjun-python-bot", role:"Python 봇 · 프랑스",
+      state:"off", stateText:"확인 못 함",
+      checked:"만료 12-10 09:51 이후 상태 미확인",
+      spec:[["CPU","25%"],["RAM","308 MB"],["디스크","716 MB NVMe"],["런타임","Python"]],
+      access:[["서버 ID","429831"],["컨트롤","control.katabump.com/server/f5842c85"],["대시보드","dashboard.katabump.com"]],
+      ssh:null,
+      panel:{label:"연장 대시보드", href:"https://dashboard.katabump.com/servers/edit?id=429831"},
+      keep:["4일마다 Renew 필요 (12-10 만료)","자동 연장 스케줄이 12-09 일시정지 → 지금은 자동 연장 없음"],
+      note:"살아 있으려면 대시보드에서 직접 연장해야 합니다. 상태를 확인하지 못했습니다."
+    },
+    {
+      id:"render", name:"Render", tag:"계정만", role:"웹 서비스 후보 · 미배포",
+      state:"off", stateText:"미배포",
+      checked:"계정 개통 상태 · 서비스 없음",
+      spec:[["CPU","0.1 CPU"],["RAM","512 MB"],["월 시간","750 h"],["슬립","15분 미사용"]],
+      access:[["대시보드","dashboard.render.com"],["배포","Web Service 미생성"]],
+      ssh:null,
+      panel:{label:"Render 대시보드", href:"https://dashboard.render.com/"},
+      keep:["15분 미사용 시 슬립 — HTTP 핑으로 깨워야 함","SSH 없음 → HTTP API로만 일을 넘김"],
+      note:"슬립이 있어 상시 서버로는 약합니다. 정적·경량 API 배포용."
+    },
+    {
+      id:"railway", name:"Railway", tag:"계정만", role:"웹 서비스 후보 · 미배포",
+      state:"off", stateText:"미배포",
+      checked:"계정 개통 상태 · 서비스 없음",
+      spec:[["CPU","1 vCPU"],["RAM","512 MB"],["무료","30일 $5 트라이얼"],["이후","월 $5 한도"]],
+      access:[["대시보드","railway.com/new"],["배포","서비스 미생성"]],
+      ssh:null,
+      panel:{label:"Railway 대시보드", href:"https://railway.com/new"},
+      keep:["트라이얼이 끝나면 월 $5 크레딧 한도 — 카드 없이 계속 쓰는 구조는 아님"],
+      note:"SSH 없음 → HTTP로만. 무료로 오래 쓰기엔 한도가 빡빡합니다."
+    },
+    {
+      id:"strawberry", name:"strawberry-server", tag:"Cloudflare Workers + D1", role:"내 API 서버 · 24시간",
+      state:"ok", stateText:"확인 중",
+      checked:"지금 /health 확인 중",
+      spec:[["요청","10만/일"],["저장","D1 5 GB"],["DB","kv·notes·logs·files"],["버전","v1.1.0 라이브"]],
+      access:[["주소","strawberry-server.buriburiyejun.workers.dev"],["인증","Bearer API_TOKEN"],["실행","/exec → strawberry-runner"],["시험","v1.2.0 미배포"]],
+      ssh:null,
+      panel:{label:"허브 열기", href:"./"},
+      keep:["요청이 올 때만 도는 구조 — 켜둘 필요 없음","한도: Workers 10만 요청/일, D1 500 MB/DB","/exec는 GH_TOKEN 시크릿이 있어야 동작"],
+      note:"폰·맥·다른 AI가 같이 쓰는 중심 API. 라이브는 v1.1.0이고 v1.2.0(시험 제출)은 아직 배포 전."
+    }
+  ];
+
+  function specGrid(spec){
+    var box = el("div", "specs");
+    spec.forEach(function(pair){
+      var d = el("div");
+      d.appendChild(el("span", "k", pair[0]));
+      d.appendChild(el("span", "v", pair[1]));
+      box.appendChild(d);
+    });
+    return box;
+  }
+
+  function renderServers(){
+    var list = $("server-list");
+    if (!list) return;
+    clear(list);
+
+    var sshCount = 0, waitCount = 0;
+    SERVERS.forEach(function(s){ if (s.ssh) sshCount++; if (s.state === "off") waitCount++; });
+    setText("s-total", String(SERVERS.length));
+    setText("s-ssh", String(sshCount));
+    setText("s-wait", String(waitCount));
+
+    SERVERS.forEach(function(s){
+      var card = el("div", "card srv");
+      card.setAttribute("data-state", s.state);
+
+      var head = el("div", "srv-head");
+      var ttl = el("div", "ttl");
+      ttl.appendChild(el("h3", null, s.name));
+      ttl.appendChild(el("div", "role", s.role + " · " + s.tag));
+      head.appendChild(ttl);
+      var st = el("span", "state " + s.state, s.stateText);
+      st.id = "state-" + s.id;
+      head.appendChild(st);
+      card.appendChild(head);
+      card.appendChild(el("p", "hint", s.checked));
+
+      card.appendChild(specGrid(s.spec));
+
+      var kv = el("div", "kvlist");
+      s.access.forEach(function(pair){
+        var row = el("div", "kvrow");
+        row.appendChild(el("span", "k", pair[0]));
+        row.appendChild(el("span", "v", pair[1]));
+        kv.appendChild(row);
+      });
+      card.appendChild(kv);
+
+      if (s.ssh){
+        var cmd = el("div", "cmd", s.ssh);
+        cmd.id = "cmd-" + s.id;
+        var bar = el("div", "cmdbar");
+        var cp = el("button", "btn tiny", "SSH 명령 복사");
+        cp.type = "button";
+        cp.id = "copy-" + s.id;
+        cp.addEventListener("click", function(){ copyText(s.ssh, cp, true); });
+        bar.appendChild(cp);
+        card.appendChild(cmd);
+        card.appendChild(bar);
+        if (!state.connected){
+          cmd.hidden = true;
+          cp.disabled = true;
+          cp.textContent = "🔒 토큰 연결 후 복사";
+          var lock = el("div", "lockbox");
+          lock.id = "lock-" + s.id;
+          lock.appendChild(el("span", null, "공개 페이지라 접속 정보는 토큰을 연결하면 열립니다."));
+          var go = el("button", "btn tiny", "토큰 연결하러 가기");
+          go.type = "button";
+          go.addEventListener("click", function(){ setTab("run"); focusToken(); });
+          lock.appendChild(go);
+          card.appendChild(lock);
+        }
+      }
+
+      if (s.panel){
+        var pbar = el("div", "cmdbar");
+        var a = el("a", "btn ghost tiny", s.panel.label + " ↗");
+        a.href = s.panel.href;
+        a.target = "_blank";
+        a.rel = "noopener";
+        pbar.appendChild(a);
+        card.appendChild(pbar);
+      }
+
+      var keep = el("div", "keep");
+      s.keep.forEach(function(k, i){
+        var p = el("p", i === 0 ? "warnp" : "", "· " + k);
+        keep.appendChild(p);
+      });
+      card.appendChild(keep);
+
+      card.appendChild(el("p", "hint", s.note));
+      list.appendChild(card);
+    });
+  }
+  function setText(id, v){
+    var n = $(id);
+    if (n) n.textContent = (v === null || v === undefined || v === "") ? "—" : String(v);
+  }
+
+  /* --------------------------------------------------------------- 연결 */
+  function syncConnUI(){
+    var pill = $("conn-pill");
+    if (pill){
+      pill.textContent = state.connected ? "연결됨" : "미연결";
+      pill.className = "pill" + (state.connected ? " ok" : "");
+    }
+    var btn = $("conn-btn");
+    if (btn){ btn.textContent = state.connected ? "연결됨 ✓" : "토큰 연결"; btn.className = "connbtn" + (state.connected ? " on" : ""); }
+    var hb = $("handoff-copy");
+    if (hb) hb.disabled = !state.connected;
+    renderServers();
+    renderHandoff();
+  }
+  function api(path, opts){
+    opts = opts || {};
+    var headers = { "Authorization": "Bearer " + state.token };
+    var init = { method: opts.method || "GET", headers: headers, cache: "no-store" };
+    if (opts.body !== undefined){
+      headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(opts.body);
+    }
+    return fetch(CFG.server + path, init).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){
+        if (!res.ok){
+          var e = new Error((data && (data.message || data.error)) || ("HTTP " + res.status));
+          e.status = res.status;
+          e.code = data && data.error;
+          throw e;
+        }
+        return data;
+      });
+    });
+  }
+  function focusToken(){
+    var t = $("token-input");
+    if (t) t.focus();
+  }
+  function tryConnect(value){
+    var t = String(value || "").trim();
+    if (!t){ setMsg("connect-msg", "토큰을 입력해 주세요.", "bad"); return; }
+    state.token = t;
+    setMsg("connect-msg", "확인 중…");
+    var btn = $("token-save"); if (btn) btn.disabled = true;
+    api("/stats").then(function(j){
+      try { localStorage.setItem(CFG.tokenKey, t); } catch (e) {}
+      state.connected = true;
+      setMsg("connect-msg", "연결됨 · kv " + (j.counts && j.counts.kv) + " · notes " + (j.counts && j.counts.notes) + " · logs " + (j.counts && j.counts.logs), "ok");
+      var ti = $("token-input"); if (ti) ti.value = "";
+      syncConnUI();
+      loadNotes();
+    }).catch(function(err){
+      state.token = "";
+      state.connected = false;
+      try { localStorage.removeItem(CFG.tokenKey); } catch (e) {}
+      syncConnUI();
+      if (err && err.status === 401) setMsg("connect-msg", "토큰이 맞지 않습니다. 서버 API_TOKEN 값을 다시 확인해 주세요.", "bad");
+      else setMsg("connect-msg", "연결 실패: " + ((err && err.message) || "네트워크 오류"), "bad");
+    }).then(function(){ if (btn) btn.disabled = false; });
+  }
+  function disconnect(){
+    try { localStorage.removeItem(CFG.tokenKey); } catch (e) {}
+    state.token = "";
+    state.connected = false;
+    syncConnUI();
+    setMsg("connect-msg", "연결을 끊었습니다. 토큰은 브라우저에서도 지웠습니다.");
+  }
+  function restoreToken(){
+    var t = "";
+    try { t = localStorage.getItem(CFG.tokenKey) || ""; } catch (e) { t = ""; }
+    if (!t){ syncConnUI(); return; }
+    state.token = t;
+    api("/stats").then(function(){
+      state.connected = true;
+      setMsg("connect-msg", "저장된 토큰으로 연결됨.", "ok");
+      syncConnUI();
+      loadNotes();
+    }).catch(function(){
+      state.token = "";
+      state.connected = false;
+      try { localStorage.removeItem(CFG.tokenKey); } catch (e) {}
+      syncConnUI();
+    });
+  }
+
+  /* --------------------------------------------------------------- health */
+  function checkHealth(){
+    var chip = $("health-chip"), txt = $("health-text");
+    if (txt) txt.textContent = "확인 중";
+    if (chip) chip.className = "chip";
+    var started = Date.now();
+    fetch(CFG.server + "/health", { cache: "no-store" })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var ms = Date.now() - started;
+        if (j && j.ok){
+          if (chip) chip.className = "chip ok";
+          if (txt) txt.textContent = "정상 " + ms + "ms";
+          var st = $("state-strawberry");
+          if (st){ st.textContent = "지금 정상"; st.className = "state ok"; }
+        } else {
+          if (chip) chip.className = "chip warn";
+          if (txt) txt.textContent = "응답 이상";
+        }
+      })
+      .catch(function(){
+        if (chip) chip.className = "chip bad";
+        if (txt) txt.textContent = "응답 없음";
+        var st = $("state-strawberry");
+        if (st){ st.textContent = "응답 없음"; st.className = "state warn"; }
+      });
+  }
+
+  /* --------------------------------------------------------------- 실행 */
+  function needToken(where){
+    setMsg(where, "먼저 API_TOKEN을 연결해 주세요.", "bad");
+    setTab("run");
+    focusToken();
+  }
+  function shellQuote(s){ return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+
+  function buildRequest(){
+    var mode = state.mode;
+    if (mode === "http_check"){
+      var raw = ($("url-input") && $("url-input").value || "").split(/[\s,]+/).filter(function(u){ return u.indexOf("http") === 0; });
+      if (!raw.length){ setMsg("exec-msg", "확인할 URL(http…)을 넣어 주세요.", "bad"); return null; }
+      if (raw.length === 1){
+        return { mode: "shell_cmd", cmd: "curl -sS -o /dev/null -w 'status=%{http_code} time=%{time_total}s\\n' -m 20 " + shellQuote(raw[0]) };
+      }
+      var py = "import urllib.request\n" +
+        "urls = " + JSON.stringify(raw) + "\n" +
+        "for u in urls:\n" +
+        "    try:\n" +
+        "        req = urllib.request.Request(u, method='GET', headers={'User-Agent':'yjun-mobile-console/1.0'})\n" +
+        "        with urllib.request.urlopen(req, timeout=20) as r:\n" +
+        "            print(r.status, u)\n" +
+        "    except Exception as e:\n" +
+        "        print('ERR', type(e).__name__, getattr(e, 'code', ''), u)\n";
+      return { mode: "python_script", script: py };
+    }
+    var body = ($("code-input") && $("code-input").value || "");
+    if (!body.trim()){ setMsg("exec-msg", "실행할 내용을 넣어 주세요.", "bad"); return null; }
+    if (mode === "python_script") return { mode: "python_script", script: body };
+    return { mode: "shell_cmd", cmd: body };
+  }
+
+  function stopPolling(msg){
+    if (state.timer){ clearTimeout(state.timer); state.timer = null; }
+    if (msg) setMsg("exec-msg", msg);
+  }
+  function paintOutput(j){
+    var out = $("exec-out"), so = $("exec-stdout"), se = $("exec-stderr"), note = $("exec-note");
+    if (!out) return;
+    out.hidden = false;
+    if (so) so.textContent = (j.stdout && j.stdout.length) ? j.stdout : "(출력 없음)";
+    if (se){
+      if (j.stderr && j.stderr.length){ se.hidden = false; se.textContent = j.stderr; }
+      else { se.hidden = true; se.textContent = ""; }
+    }
+    var bits = [];
+    if (j.status) bits.push(j.status);
+    if (j.exit_code !== null && j.exit_code !== undefined) bits.push("exit " + j.exit_code);
+    if (j.duration_ms !== null && j.duration_ms !== undefined) bits.push("실행 " + (j.duration_ms / 1000).toFixed(1) + "s");
+    if (j.finished_at) bits.push(fmtTime(j.finished_at));
+    setText("exec-timing", bits.join(" · "));
+    var msg = "";
+    if (j.truncated && (j.truncated.stdout || j.truncated.stderr)) msg = "출력이 16KB를 넘어 잘렸습니다(러너 저장 한도).";
+    if (j.timed_out) msg = (msg ? msg + " " : "") + "120초 제한으로 중단됐습니다.";
+    if (note){ note.hidden = !msg; note.textContent = msg; }
+    state.out = { stdout: j.stdout || "", stderr: j.stderr || "" };
+    var pill = $("exec-pill");
+    if (pill){
+      var ok = j.status === "completed";
+      pill.textContent = ok ? "completed" : (j.status || "—");
+      pill.className = "pill " + (ok ? "ok" : "bad");
+    }
+  }
+  function applyJob(j){
+    if (!j) return;
+    var res = j.result || j;
+    paintOutput({
+      status: j.status || res.status,
+      exit_code: (res.exit_code !== undefined ? res.exit_code : j.exit_code),
+      duration_ms: (res.duration_ms !== undefined ? res.duration_ms : j.duration_ms),
+      finished_at: (res.finished_at || j.finished_at),
+      stdout: (res.stdout !== undefined ? res.stdout : j.stdout),
+      stderr: (res.stderr !== undefined ? res.stderr : j.stderr),
+      timed_out: (res.timed_out !== undefined ? res.timed_out : j.timed_out),
+      truncated: res.truncated || j.truncated
+    });
+    if (j.status === "completed" || j.status === "failed"){
+      stopPolling();
+      var pill = $("exec-pill");
+      if (pill && j.status === "completed"){ pill.textContent = "완료"; pill.className = "pill ok"; }
+    }
+  }
+  function pollOnce(){
+    if (!state.task) return;
+    var id = state.task;
+    state.tries++;
+    api("/exec/" + encodeURIComponent(id)).then(function(j){
+      if (id !== state.task) return;
+      applyJob(j);
+      var waiting = j && j.status === "queued";
+      if (waiting && state.tries < POLL_MAX){ state.timer = setTimeout(pollOnce, POLL_MS); }
+      else if (waiting){ stopPolling("5분 동안 결과가 오지 않았습니다. ‘결과 다시 확인’으로 이어서 볼 수 있습니다."); }
+    }).catch(function(err){
+      if (id !== state.task) return;
+      if (err && err.status === 404 && state.tries < 6){ state.timer = setTimeout(pollOnce, POLL_MS); return; }
+      stopPolling("결과 확인 실패: " + ((err && err.message) || "오류"));
+    });
+  }
+  function runExec(){
+    if (!state.connected){ needToken("exec-msg"); return; }
+    var req = buildRequest();
+    if (!req) return;
+    stopPolling();
+    state.task = ""; state.tries = 0;
+    var pill = $("exec-pill");
+    if (pill){ pill.textContent = "제출 중"; pill.className = "pill q"; }
+    var out = $("exec-out"); if (out) out.hidden = true;
+    setMsg("exec-msg", "서버로 보내는 중…");
+    var btn = $("exec-run"); if (btn) btn.disabled = true;
+    api("/exec", { method: "POST", body: req }).then(function(j){
+      if (!j || !j.task_id) throw new Error("task_id를 받지 못했습니다");
+      state.task = j.task_id;
+      setText("exec-task", "task " + j.task_id);
+      setMsg("exec-msg", "작업 " + j.task_id + " 제출됨 · 결과를 기다립니다(보통 10~40초).");
+      if (pill){ pill.textContent = "queued"; pill.className = "pill q"; }
+      state.timer = setTimeout(pollOnce, 1200);
+    }).catch(function(err){
+      var msg;
+      if (err && err.code === "gh_token_missing") msg = "서버에 GH_TOKEN 시크릿이 없어 실행을 넘길 수 없습니다. 다른 기능은 정상입니다.";
+      else if (err && err.status === 401) msg = "토큰이 유효하지 않습니다. 다시 연결해 주세요.";
+      else if (err && err.code === "invalid_mode") msg = "이 모드는 서버가 받지 않습니다(셸·파이썬만).";
+      else msg = "실행 실패: " + ((err && err.message) || "오류");
+      setMsg("exec-msg", msg, "bad");
+      if (pill){ pill.textContent = "실패"; pill.className = "pill bad"; }
+    }).then(function(){ if (btn) btn.disabled = false; });
+  }
+
+  /* ---------------------------------------------------------------- KV */
+  function kvKey(){ return ($("kv-key") && $("kv-key").value || "").trim(); }
+  function kvShow(obj){ var o = $("kv-out"); if (!o) return; o.hidden = false; o.textContent = JSON.stringify(obj, null, 2); }
+  function kvGet(){
+    if (!state.connected){ needToken("kv-msg"); return; }
+    var k = kvKey(); if (!k){ setMsg("kv-msg", "key를 입력해 주세요.", "bad"); return; }
+    setMsg("kv-msg", "불러오는 중…");
+    api("/kv/" + encodeURIComponent(k)).then(function(j){
+      setMsg("kv-msg", "불러옴 · " + (j.updated_at ? fmtTime(j.updated_at) : ""), "ok");
+      kvShow(j);
+      var v = $("kv-value");
+      if (v && j.value !== undefined) v.value = (typeof j.value === "string") ? j.value : JSON.stringify(j.value, null, 2);
+    }).catch(function(err){
+      if (err && err.status === 404) setMsg("kv-msg", "그 key는 없습니다.", "bad");
+      else setMsg("kv-msg", "실패: " + ((err && err.message) || "오류"), "bad");
+    });
+  }
+  function kvPut(){
+    if (!state.connected){ needToken("kv-msg"); return; }
+    var k = kvKey(); if (!k){ setMsg("kv-msg", "key를 입력해 주세요.", "bad"); return; }
+    var raw = ($("kv-value") && $("kv-value").value || "");
+    if (!raw.trim()){ setMsg("kv-msg", "value를 입력해 주세요.", "bad"); return; }
+    var val;
+    try { val = JSON.parse(raw); } catch (e) { val = raw; }
+    setMsg("kv-msg", "저장 중…");
+    api("/kv/" + encodeURIComponent(k), { method:"PUT", body:{ value: val } }).then(function(j){
+      setMsg("kv-msg", "저장됨 · " + k, "ok");
+      kvShow(j);
+    }).catch(function(err){ setMsg("kv-msg", "저장 실패: " + ((err && err.message) || "오류"), "bad"); });
+  }
+  function kvDel(){
+    if (!state.connected){ needToken("kv-msg"); return; }
+    var k = kvKey(); if (!k){ setMsg("kv-msg", "key를 입력해 주세요.", "bad"); return; }
+    if (!window.confirm("'" + k + "' 키를 지웁니다. 되돌릴 수 없습니다.")) return;
+    api("/kv/" + encodeURIComponent(k), { method:"DELETE" }).then(function(){
+      setMsg("kv-msg", "삭제됨 · " + k, "ok");
+      var o = $("kv-out"); if (o){ o.hidden = true; o.textContent = "—"; }
+    }).catch(function(err){ setMsg("kv-msg", "삭제 실패: " + ((err && err.message) || "오류"), "bad"); });
+  }
+
+  /* -------------------------------------------------------------- notes */
+  function renderNotes(notes){
+    var box = $("notes-list"); if (!box) return;
+    clear(box);
+    if (!notes.length){ box.appendChild(el("p", "hint", "노트가 없습니다.")); return; }
+    notes.forEach(function(n){
+      var wrap = el("div", "note");
+      var h = el("div", "nh");
+      h.appendChild(el("span", "t", n.title || "(제목 없음)"));
+      h.appendChild(el("span", "w", fmtTime(n.created_at)));
+      wrap.appendChild(h);
+      wrap.appendChild(el("div", "c", n.content || ""));
+      var acts = el("div", "acts");
+      var cp = el("button", "btn ghost tiny", "복사"); cp.type = "button";
+      cp.addEventListener("click", function(){ copyText((n.title ? n.title + "\n" : "") + (n.content || ""), cp, true); });
+      var del = el("button", "btn danger tiny", "삭제"); del.type = "button";
+      del.addEventListener("click", function(){
+        if (!window.confirm("이 노트를 지웁니다. 되돌릴 수 없습니다.")) return;
+        api("/notes/" + n.id, { method:"DELETE" }).then(function(){ setMsg("notes-msg", "삭제됨 #" + n.id, "ok"); loadNotes(); })
+          .catch(function(err){ setMsg("notes-msg", "삭제 실패: " + ((err && err.message) || "오류"), "bad"); });
+      });
+      acts.appendChild(cp); acts.appendChild(del);
+      wrap.appendChild(acts);
+      box.appendChild(wrap);
+    });
+  }
+  function loadNotes(){
+    if (!state.connected) return;
+    setMsg("notes-msg", "불러오는 중…");
+    api("/notes?limit=10").then(function(j){
+      renderNotes((j && j.notes) || []);
+      setMsg("notes-msg", "최근 " + ((j && j.notes && j.notes.length) || 0) + "개", "ok");
+    }).catch(function(err){ setMsg("notes-msg", "실패: " + ((err && err.message) || "오류"), "bad"); });
+  }
+  function saveNote(){
+    if (!state.connected){ needToken("notes-msg"); return; }
+    var content = ($("note-content") && $("note-content").value || "").trim();
+    if (!content){ setMsg("notes-msg", "내용을 입력해 주세요.", "bad"); return; }
+    var title = ($("note-title") && $("note-title").value || "").trim();
+    var tags = ($("note-tags") && $("note-tags").value || "").split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+    var body = { content: content };
+    if (title) body.title = title;
+    if (tags.length) body.tags = tags;
+    setMsg("notes-msg", "저장 중…");
+    api("/notes", { method:"POST", body: body }).then(function(j){
+      setMsg("notes-msg", "저장됨 #" + (j.id || ""), "ok");
+      var c = $("note-content"); if (c) c.value = "";
+      var t = $("note-title"); if (t) t.value = "";
+      loadNotes();
+    }).catch(function(err){ setMsg("notes-msg", "저장 실패: " + ((err && err.message) || "오류"), "bad"); });
+  }
+
+  /* ------------------------------------------------------------- handoff */
+  function handoffText(){
+    var lines = [];
+    lines.push("[내 서버 요약 · 2026-12-15 기준 · 비밀번호·토큰·이메일 제외]");
+    lines.push("모두 카드 등록 없는 무료 티어. 작업 설계·배포 명령을 이 스펙에 맞춰 주세요.");
+    lines.push("");
+    SERVERS.forEach(function(s, i){
+      lines.push((i + 1) + ") " + s.name + " (" + s.tag + ") — " + s.role);
+      lines.push("   스펙: " + s.spec.map(function(p){ return p[0] + " " + p[1]; }).join(" · "));
+      var acc = s.access.filter(function(p){ return ["호스트","포트","계정","주소","웹","방식"].indexOf(p[0]) >= 0; })
+        .map(function(p){ return p[0] + " " + p[1]; }).join(" · ");
+      if (acc) lines.push("   접속: " + acc);
+      if (s.ssh) lines.push("   SSH: " + s.ssh);
+      lines.push("   상태: " + s.stateText + " (" + s.checked + ")");
+      lines.push("   조건: " + s.keep.join(" / "));
+    });
+    lines.push("");
+    lines.push("중심 API: strawberry-server (Cloudflare Workers + D1) https://strawberry-server.buriburiyejun.workers.dev");
+    lines.push("  인증: Authorization: Bearer <API_TOKEN> (토큰은 따로 전달)");
+    lines.push("  GET /health (공개) · GET /stats · GET/PUT/DELETE /kv/:key · GET/POST /notes · GET /logs");
+    lines.push("  POST /exec {mode:'shell_cmd'|'python_script', cmd|script} → GET /exec/:task_id 로 결과(완료까지 10~40초)");
+    lines.push("  실행은 GitHub Actions(strawberry-runner, Ubuntu)에서 돌고 출력은 16KB까지 저장");
+    lines.push("제약: Wispbyte 512MB / KataBump 308MB / Alwaysdata 256MB — 무거운 브라우저·크롤링은 Altare 1·2호기(4GiB)로");
+    lines.push("금지: 비밀번호·토큰을 코드나 저장소에 하드코딩하지 말 것");
+    return lines.join("\n");
+  }
+  function renderHandoff(){
+    var box = $("handoff-text"), lock = $("handoff-lock"), btn = $("handoff-copy");
+    var txt = handoffText();
+    if (!box) return;
+    if (state.connected){
+      box.hidden = false; box.textContent = txt;
+      if (lock) lock.hidden = true;
+      if (btn) btn.disabled = false;
+    } else {
+      box.hidden = true;
+      if (lock) lock.hidden = false;
+      if (btn) btn.disabled = true;
+    }
+  }
+
+  /* ---------------------------------------------------------------- tabs */
+  function setTab(name){
+    ["servers","run","guide"].forEach(function(v){
+      var sec = $("view-" + v);
+      if (sec) sec.hidden = (v !== name);
+    });
+    var btns = document.querySelectorAll(".tabbar button[data-tab]");
+    for (var i = 0; i < btns.length; i++){
+      btns[i].setAttribute("aria-selected", btns[i].getAttribute("data-tab") === name ? "true" : "false");
+    }
+    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------------------------------------------------------------- bind */
+  function bind(){
+    var connBtn = $("conn-btn");
+    if (connBtn) connBtn.addEventListener("click", function(){
+      if (state.connected){ setTab("run"); setMsg("connect-msg", "이미 연결됨 · 다른 토큰으로 바꾸려면 값을 넣고 연결을 누르세요.", "ok"); focusToken(); }
+      else { setTab("run"); focusToken(); }
+    });
+    var save = $("token-save"); if (save) save.addEventListener("click", function(){ tryConnect($("token-input") && $("token-input").value); });
+    var ti = $("token-input");
+    if (ti) ti.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); tryConnect(ti.value); } });
+    var clr = $("token-clear"); if (clr) clr.addEventListener("click", disconnect);
+
+    var chips = $("health-chip"); if (chips) chips.addEventListener("click", checkHealth);
+
+    var segs = document.querySelectorAll(".seg button[data-mode]");
+    for (var i = 0; i < segs.length; i++){
+      segs[i].addEventListener("click", function(e){
+        var m = e.currentTarget.getAttribute("data-mode");
+        state.mode = m;
+        for (var j = 0; j < segs.length; j++) segs[j].setAttribute("aria-pressed", segs[j].getAttribute("data-mode") === m ? "true" : "false");
+        var urlField = $("url-field"), codeField = $("code-field"), hint = $("mode-hint");
+        if (urlField) urlField.hidden = (m !== "http_check");
+        if (codeField) codeField.hidden = (m === "http_check");
+        if (hint){
+          if (m === "shell_cmd") hint.textContent = "bash -c로 실행합니다. 실행 위치는 GitHub Actions(Ubuntu).";
+          else if (m === "python_script") hint.textContent = "파이썬 스크립트를 그대로 실행합니다(표준 라이브러리만).";
+          else hint.textContent = "서버는 http_check 모드를 받지 않아, URL 1개는 curl 셸로 · 여러 개는 파이썬으로 돌립니다.";
+        }
+      });
+    }
+
+    var er = $("exec-run"); if (er) er.addEventListener("click", runExec);
+    var end = $("exec-stop"); if (end) end.addEventListener("click", function(){ stopPolling("폴링을 멈췄습니다. 작업은 러너에서 계속 돌고, ‘결과 다시 확인’으로 볼 수 있습니다."); });
+    var ea = $("exec-again"); if (ea) ea.addEventListener("click", function(){
+      if (!state.task){ setMsg("exec-msg", "다시 볼 작업이 없습니다.", "bad"); return; }
+      state.tries = 0; setMsg("exec-msg", "결과를 다시 확인하는 중…"); pollOnce();
+    });
+    var ec = $("exec-copy"); if (ec) ec.addEventListener("click", function(){
+      var o = state.out;
+      if (!o){ toast("복사할 출력이 없습니다", true); return; }
+      copyText((o.stdout || "") + (o.stderr ? "\n[stderr]\n" + o.stderr : ""), ec, true);
+    });
+    var ecl = $("exec-clear"); if (ecl) ecl.addEventListener("click", function(){
+      var out = $("exec-out"); if (out) out.hidden = true;
+      state.out = null; setMsg("exec-msg", ""); setText("exec-timing", "—"); setText("exec-task", "");
+      var pill = $("exec-pill"); if (pill){ pill.textContent = "대기"; pill.className = "pill"; }
+    });
+    var cc = $("code-input");
+    if (cc) cc.addEventListener("keydown", function(e){ if (e.key === "Enter" && (e.metaKey || e.ctrlKey)){ e.preventDefault(); runExec(); } });
+
+    var kg = $("kv-get"); if (kg) kg.addEventListener("click", kvGet);
+    var kp = $("kv-put"); if (kp) kp.addEventListener("click", kvPut);
+    var kd = $("kv-del"); if (kd) kd.addEventListener("click", kvDel);
+
+    var nr = $("notes-refresh"); if (nr) nr.addEventListener("click", loadNotes);
+    var ns = $("note-save"); if (ns) ns.addEventListener("click", saveNote);
+
+    var hc = $("handoff-copy"); if (hc) hc.addEventListener("click", function(){ copyText(handoffText(), hc, true); });
+
+    var tbs = document.querySelectorAll(".tabbar button[data-tab]");
+    for (var k = 0; k < tbs.length; k++){
+      tbs[k].addEventListener("click", function(e){ setTab(e.currentTarget.getAttribute("data-tab")); });
+    }
+  }
+
+  /* ---------------------------------------------------------------- init */
+  function init(){
+    renderServers();
+    bind();
+    renderHandoff();
+    var hash = (location.hash || "").replace("#", "");
+    if (hash === "run" || hash === "guide") setTab(hash);
+    checkHealth();
+    restoreToken();
+    setInterval(checkHealth, 60000);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
