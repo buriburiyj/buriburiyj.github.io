@@ -355,7 +355,7 @@
       shotBlob=b; shotPng=null;
       toPng(b).then(p=>{ shotPng=p; }).catch(()=>{});
       const fr=new FileReader();
-      fr.onload=()=>{ shotDataUrl=fr.result; showShot(fr.result); };
+      fr.onload=()=>{ shotDataUrl=fr.result; showShot(fr.result); autoSolve(); };
       fr.readAsDataURL(b);
     }, 'image/jpeg', 0.86);
   }
@@ -373,7 +373,14 @@
     $('rowCam').style.display='none';
     $('rowShot').style.display='flex'; $('rowShot2').style.display='flex';
     $('answerCard').style.display='none';
-    setNote('이미지 복사는 PNG로 클립보드에 들어갑니다. 다른 앱에 붙여넣기(Cmd/Ctrl+V, 길게 눌러 붙여넣기) 하세요.');
+    setNote('사진을 찍거나 고르면 풀이가 바로 시작됩니다. 이미지 복사(PNG)·다시 풀이·회전 버튼도 그대로 쓸 수 있어요.');
+  }
+
+  /* ── 찍거나 고르면 바로 풀이 시작 ── */
+  function autoSolve(){
+    if(!shotDataUrl || busy) return;
+    if(!code()){ openGate(); return; }
+    setTimeout(()=>{ if(!busy) runSolve(); }, 350);
   }
 
   function backToCamera(){
@@ -398,6 +405,7 @@
       shotDataUrl=dataUrl; shotBlob=blob; shotPng=null;
       toPng(blob).then(p=>{ shotPng=p; }).catch(()=>{});
       showShot(dataUrl);
+      autoSolve();
     }).catch(()=>toast('사진을 읽지 못했습니다'));
     e.target.value='';
   });
@@ -504,10 +512,12 @@
   });
 
   /* ── solve ── */
-  const PROMPT = '사진 속 문제를 풀어 줘. 아래 형식만 쓰고 다른 말은 붙이지 마.\n' +
-    '[문제]\n(사진 속 문제를 그대로 옮겨 적기)\n[핵심 개념]\n(한두 줄)\n[풀이]\n(단계별로)\n[정답]\n(최종 답)\n\n' +
-    '수식은 LaTeX나 $ 기호를 쓰지 말고 3x = 15, 12 x 4 = 48 처럼 평문으로 써.';
-  const SYS = '너는 한국 학생의 시험 문제 풀이를 돕는 선생님이다. 사진 속 문제를 정확히 읽고 한국어로 단계별로 풀이한다. 사진이 흐리거나 잘려서 읽을 수 없으면 보이지 않는 부분을 한 줄로 알려 준다.';
+  const PROMPT = '이미지 안에 보이는 모든 문제를 위에서부터 번호 순서대로 하나도 빠짐없이 전부 풀어 줘. ' +
+    '문제가 몇 개든 끝까지 다 풀고, 중간에 생략하거나 "나머지는 같은 방식"으로 넘기지 마.\n' +
+    '문제마다 아래 형식을 그대로 써서 문제 수만큼 반복해. 첫 줄부터 [문제 1] 로 시작해.\n' +
+    '[문제 n]\n(문제를 그대로 옮겨 적기)\n[핵심 개념 n]\n(한 줄)\n[풀이 n]\n(단계별로)\n[정답 n]\n(최종 답)\n\n' +
+    'n 에는 문제 번호(1, 2, 3 …)를 넣어. 인사말이나 구분선(---, ***)은 쓰지 마. 수식은 LaTeX나 $ 기호를 쓰지 말고 3x = 15, 12 x 4 = 48 처럼 평문으로 써.';
+  const SYS = '너는 한국 학생의 시험 문제 풀이를 돕는 선생님이다. 사진 속에 보이는 모든 문제를 위에서부터 번호·순서대로 하나도 빠짐없이 전부 풀이한다. 문제를 중간에 생략하거나 "나머지는 같은 방식"으로 넘기지 않는다. 인사말·서론·구분선은 쓰지 않는다. 사진이 흐리거나 잘려서 읽을 수 없는 문제는 그 문제만 한 줄로 알려 준다.';
 
   function messages(dataUrl){
     return [
@@ -543,7 +553,7 @@
     const r=await fetch(base, {
       method:'POST',
       headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
-      body:JSON.stringify({ model, messages:messages(dataUrl), temperature:0.2, max_tokens:1400 })
+      body:JSON.stringify({ model, messages:messages(dataUrl), temperature:0.2, max_tokens:3072 })
     });
     const j=await r.json().catch(()=>({}));
     if(!r.ok) throw new Error((j.error && j.error.message) || ('HTTP '+r.status));
@@ -568,7 +578,9 @@
     throw firstErr || new Error('풀이 실패');
   }
 
-  $('btnSolve').addEventListener('click', async ()=>{
+  $('btnSolve').addEventListener('click', ()=>runSolve());
+
+  async function runSolve(){
     if(busy || !shotDataUrl) return;
     if(!code()){ openGate(); return; }
     busy=true;
@@ -602,14 +614,16 @@
       body.innerHTML='<div class="err">풀이하지 못했습니다.<br>'+esc(msg)+esc(extra)+'<br><br>사진이 흐리면 다시 찍거나, 설정에서 백업 AI 키를 넣어 보세요.</div>';
     }finally{
       clearInterval(tick); busy=false;
-      $('btnSolve').disabled=false; $('btnSolve').textContent='바로 풀이';
+      $('btnSolve').disabled=false; $('btnSolve').textContent='다시 풀이';
     }
-  });
+  }
 
   function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
   function tidy(t){
     return String(t||'')
+      .replace(/^\s*[-*=]{3,}\s*$/gm,'')
+      .replace(/\*\*\*/g,'')
       .replace(/\$\$?/g,'')
       .replace(/\\times/g,'×').replace(/\\div/g,'÷').replace(/\\cdot/g,'·')
       .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'$1/$2')
@@ -621,26 +635,24 @@
 
   function renderAnswer(res){
     const raw=tidy(esc(res.answer||''));
-    const tags=['문제','핵심 개념','풀이','정답'];
-    const order=[['문제','','sec'],['핵심 개념','','sec key'],['풀이','','sec'],['정답','','sec ansr']];
+    const re=/\[(문제|핵심 개념|풀이|정답)\s*(\d+)?\]/g;
     const parts=[];
-    const re=/\[(문제|핵심 개념|풀이|정답)\]/g;
-    let m, last=null, lastIdx=0;
+    let m, last=null, lastNum='', lastIdx=0;
     while((m=re.exec(raw))!==null){
-      if(last!==null) parts.push({name:last, text:raw.slice(lastIdx, m.index)});
-      last=m[1]; lastIdx=m.index+m[0].length;
+      if(last!==null) parts.push({name:last, num:lastNum, text:raw.slice(lastIdx, m.index)});
+      last=m[1]; lastNum=m[2]||''; lastIdx=m.index+m[0].length;
     }
-    if(last!==null) parts.push({name:last, text:raw.slice(lastIdx)});
+    if(last!==null) parts.push({name:last, num:lastNum, text:raw.slice(lastIdx)});
 
     const cls={'문제':'sec','핵심 개념':'sec key','풀이':'sec','정답':'sec ansr'};
-    const label={'문제':'문제','핵심 개념':'핵심 개념','풀이':'풀이','정답':'정답'};
 
     let html='';
     if(parts.length){
       for(const p of parts){
         const txt=p.text.trim();
         if(!txt) continue;
-        html+='<div class="'+cls[p.name]+'"><h4>'+label[p.name]+'</h4><div class="body">'+txt+'</div></div>';
+        const label=p.name+(p.num?' '+p.num:'');
+        html+='<div class="'+cls[p.name]+'"><h4>'+label+'</h4><div class="body">'+txt+'</div></div>';
       }
     } else {
       html='<div class="sec"><div class="body">'+raw+'</div></div>';
