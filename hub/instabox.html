@@ -89,8 +89,10 @@
   .big:active{transform:scale(.975)}
   .big.on{border-color:rgba(124,245,200,.5);background:linear-gradient(180deg,rgba(124,245,200,.16),rgba(124,245,200,.06));color:var(--accent)}
   .big.off{border-color:rgba(255,122,133,.45);background:linear-gradient(180deg,rgba(255,122,133,.14),rgba(255,122,133,.05));color:var(--bad)}
-  .big[disabled]{opacity:.35}
+  .big[disabled]{opacity:.4}
   .big.primary{box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .big.on.primary{box-shadow:0 10px 26px rgba(124,245,200,.16)}
+  .big.off.primary{box-shadow:0 10px 26px rgba(255,122,133,.16)}
 
   .wide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
     min-height:52px;border-radius:13px;border:1px solid var(--line2);background:var(--card2);padding:0 14px;
@@ -158,8 +160,8 @@
     </div>
 
     <div class="actions">
-      <button class="big off" id="btn-on" type="button">켜기<small>Resume</small></button>
-      <button class="big on" id="btn-off" type="button">끄기<small>Pause</small></button>
+      <button class="big on" id="btn-on" type="button">켜기<small>Resume</small></button>
+      <button class="big off" id="btn-off" type="button">끄기<small>Pause</small></button>
     </div>
 
     <button class="wide blue" id="btn-crd" type="button">
@@ -206,7 +208,7 @@
   var PIN_KEY = "instabox_pin_v1";
 
   var $ = function(id){ return document.getElementById(id); };
-  var state = { machine: null, busy: false, timer: null, lastError: null };
+  var state = { machine: null, busy: false, timer: null, lastError: null, noticeUntil: 0 };
 
   function pin(){ try { return localStorage.getItem(PIN_KEY) || ""; } catch(e){ return ""; } }
   function setPin(v){ try { localStorage.setItem(PIN_KEY, v); } catch(e){} }
@@ -220,10 +222,11 @@
     toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1900);
   }
 
-  function setMsg(text, kind){
+  function setMsg(text, kind, holdSec){
     var m = $("msg");
     m.textContent = text || "";
     m.className = "msgline" + (kind ? " " + kind : "");
+    if (holdSec) state.noticeUntil = Date.now() + holdSec * 1000;
   }
 
   function kst(iso){
@@ -337,7 +340,7 @@
       }
       hideGate();
       renderMachine(r.body.machine);
-      setMsg("마지막 확인 " + hhmm(new Date()) + " · 10초마다 자동", "");
+      if (Date.now() > state.noticeUntil) setMsg("마지막 확인 " + hhmm(new Date()) + " · 10초마다 자동", "");
       return r.body.machine;
     }).catch(function(e){
       renderError("network", "네트워크 오류: " + String(e && e.message || e));
@@ -378,12 +381,12 @@
       setMsg(kind === "resume" ? "전원을 넣는 중… (보통 10~40초)" : "일시정지하는 중…", "");
       return waitFor(targets, 60).then(function(m){
         state.busy = false;
-        if (!m) { setMsg("끝까지 확인하지 못했어요. 새로고침 해보세요.", "err"); return refresh(); }
+        if (!m) { setMsg("끝까지 확인하지 못했어요. 새로고침 해보세요.", "err", 12); return refresh(); }
         if (kind === "resume") {
-          setMsg("켜졌어요. 이제 Chrome 원격 데스크톱 Online까지 몇 초 더 걸릴 수 있어요.", "ok");
+          setMsg("켜졌어요. Chrome 원격 데스크톱이 Online까지 몇 초 더 걸릴 수 있어요.", "ok", 12);
           toast("켜짐 · Running");
         } else {
-          setMsg("일시정지했어요. 요금이 멈췄습니다.", "ok");
+          setMsg("일시정지했어요. 요금이 멈췄습니다.", "ok", 12);
           toast("꺼짐 · Paused");
         }
         renderMachine(m);
