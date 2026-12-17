@@ -102,14 +102,14 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   padding:calc(env(safe-area-inset-top) + 6px) 10px calc(env(safe-area-inset-bottom) + 8px);
   position:absolute;
 }
-.topbar{display:flex;align-items:center;gap:7px;height:40px;flex:0 0 auto}
-.ibtn{width:38px;height:38px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);
+.topbar{display:flex;align-items:center;gap:6px;height:44px;flex:0 0 auto}
+.ibtn{width:42px;height:42px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);
   display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;position:relative}
-.ibtn::after{content:'';position:absolute;inset:-3px;border-radius:14px}
+.ibtn::after{content:'';position:absolute;inset:-1px;border-radius:14px}
 .ibtn:active{background:rgba(0,0,0,.5)}
 .tbtitle{font-weight:900;font-size:15px;letter-spacing:-.5px;color:var(--gold);
   text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.evalpill{font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:10px;min-height:32px;display:flex;align-items:center;
+.evalpill{font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:10px;min-height:36px;display:flex;align-items:center;
   background:rgba(110,168,255,.16);border:1px solid rgba(110,168,255,.4);color:#bcd8ff;white-space:nowrap}
 .evalpill:active{background:rgba(110,168,255,.3)}
 .chippill{margin-left:auto;font-weight:900;font-size:13px;padding:6px 10px;border-radius:11px;
@@ -118,7 +118,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 /* slot edit badge (장식: 슬롯 전체가 수정 트리거) */
 .slotbox{position:relative;flex:0 0 auto;width:42px;height:62px}
-.slotbox.op{width:25px}
+.slotbox.op{width:32px}
 .filled .rm{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;opacity:.45;font-weight:900;pointer-events:none}
 .oslot.filled .rm{display:none}
 .edt{position:absolute;left:0;right:0;bottom:0;height:22px;z-index:2;pointer-events:none;
@@ -207,7 +207,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .gtxt{font-size:9.5px;color:var(--dim2);font-weight:800;min-width:52px;text-align:right;white-space:nowrap}
 
 /* hand */
-.hand{flex:0 0 auto;margin-top:14px}
+.hand{flex:0 0 auto;margin-top:10px}
 .hlabel{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:800;color:#96ada0;
   letter-spacing:.6px;margin:0 2px 4px}
 .hlabel .n{margin-left:auto;color:var(--dim2);font-weight:700;letter-spacing:0}
