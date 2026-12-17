@@ -726,6 +726,7 @@ function say(text,ms){
   clearTimeout(say._t); say._t=setTimeout(()=>b.classList.remove('show'), ms||2600);
 }
 function renderHome(){
+  if(G.P[0]) G.bank.chips[0]=G.P[0].chips;
   $('#homeChips').textContent=fmtNum(G.bank.chips[0]);
   $('#homeExact').textContent=G.bank.exact;
   $('#homeRounds').textContent=G.bank.rounds;
@@ -1108,7 +1109,8 @@ function openShowdown(){
   $('#sdBody').innerHTML = rows
     + '<div class="sdwin">'+(s.wasDraw? '팟 '+fmtNum(s.winAmt)+'칩을 나눠 가집니다.'
         : (s.winner===0?'+':'') + fmtNum(s.winAmt)+'칩 → '+G.P[s.winner].name)+'</div>'
-    + (s.bonuses.length? '<div class="bonuslist">'+s.bonuses.map(x=>'<div>'+x+'</div>').join('')+'</div>':'');
+    + (s.bonuses.length? '<div class="bonuslist">'+s.bonuses.map(x=>'<div>'+x+'</div>').join('')+'</div>':'')
+    + (G.P[0].chips<ANTE ? '<button class="abtn pri" data-t="refill" style="width:100%;margin-top:9px">🪙 칩 떨어짐 · 무료 리필 +1,000</button>' : '');
   let t='';
   if(G.mode==='ai'){
     if(s.wasDraw) t='비겼네. 다음엔 내가 가져간다.';
@@ -1255,7 +1257,11 @@ function handleT(k,el,ev){
       startRound();
       break;
     }
-    case 'to-home': closeModal('mShow'); G.phase='menu'; $('#game').classList.remove('on'); $('#home').classList.add('on'); renderHome(); break;
+    case 'refill':
+      G.P[0].chips=1000; G.bank.chips[0]=1000; SFX.chip(); toast('칩 +1,000 리필!',1500);
+      renderHome(); openShowdown();
+      break;
+    case 'to-home': closeModal('mShow'); G.phase='menu'; G.bank.chips[0]=G.P[0].chips; $('#game').classList.remove('on'); $('#home').classList.add('on'); renderHome(); break;
     case 'cover-go': {
       G.cover=null; $('#cover').classList.remove('on'); SFX.deal(1);
       beginTurn();
