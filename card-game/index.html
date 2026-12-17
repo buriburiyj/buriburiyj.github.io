@@ -217,7 +217,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 @keyframes breathe{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 2px rgba(242,199,86,.55),0 0 18px rgba(242,199,86,.4)}}
 
 /* modals */
-.modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+.modal{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
   background:rgba(2,12,9,.72);backdrop-filter:blur(7px);padding:14px}
 .modal.on{display:flex}
 #mJoker{z-index:58}
@@ -262,7 +262,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .jkops button.on{background:linear-gradient(160deg,#f2c756,#c99821);color:#1f1707}
 
 /* cover */
-.cover{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+.cover{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
   background:linear-gradient(170deg,#07130f,#020a07);text-align:center;padding:24px}
 .cover.on{display:flex}
 .cover .nm{font-size:30px;font-weight:900;color:var(--gold);letter-spacing:-1px}
@@ -294,12 +294,19 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   animation:exactPop .7s ease}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.toast{position:fixed;left:50%;top:182px;transform:translateX(-50%) translateY(-8px);
+.toast{position:absolute;left:50%;top:182px;transform:translateX(-50%) translateY(-8px);
   background:rgba(8,26,19,.95);border:1px solid rgba(242,199,86,.45);color:#ffe9b4;
   font-size:12px;font-weight:800;padding:9px 16px;border-radius:14px;opacity:0;
   transition:opacity .2s, transform .2s;pointer-events:none;z-index:80;white-space:nowrap;
   box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}</style>
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* desktop: phone-sized canvas centered */
+@media (min-width:540px){
+  body{background:#02100b;display:flex;align-items:center;justify-content:center}
+  #app{position:relative;inset:auto;width:400px;height:min(864px,100dvh);border-radius:22px;overflow:hidden;
+    box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.75)}
+}</style>
 </head>
 <body>
 <div id="app">
