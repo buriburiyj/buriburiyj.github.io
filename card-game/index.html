@@ -32,9 +32,24 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 #home{
   background:
     radial-gradient(120% 60% at 50% -10%, #1a8a5e 0%, #0b4a34 42%, #04211a 100%);
-  padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 16px);
-  overflow-y:auto;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 16px);
+  overflow-y:auto;justify-content:flex-start;
 }
+.homebody{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+
+/* ---------- RULE SUMMARY BAR ---------- */
+.rulebar{display:flex;flex-direction:column;align-items:center;gap:4px;
+  flex:0 0 auto;width:100%;max-width:100%;border:0;background:none;padding:0;margin:0 0 10px;
+  text-align:center;overflow:hidden}
+.rrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;width:100%}
+.rchip{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;line-height:1;
+  padding:4px 6px;border-radius:8px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.13);
+  color:#d3e4d9;white-space:nowrap;letter-spacing:-.1px}
+.rchip b{color:var(--gold);font-weight:900}
+.rchip .em{font-size:10px;line-height:1}
+#game .rulebar{margin:4px 0 0;gap:3px}
+#game .rrow{gap:3px}
+#game .rchip{font-size:9px;padding:3px 5px;border-radius:7px}
 .brandbig{text-align:center;margin-top:6px}
 .brandbig .t{font-size:54px;font-weight:900;letter-spacing:-3px;
   background:linear-gradient(180deg,#fff8e2,#f2c756 55%,#a9781a);
@@ -91,6 +106,16 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .chippill{margin-left:auto;font-weight:900;font-size:13px;padding:6px 10px;border-radius:11px;
   background:linear-gradient(150deg,rgba(58,209,154,.22),rgba(58,209,154,.08));
   border:1px solid rgba(58,209,154,.45);color:#7ff0c2;white-space:nowrap}
+
+/* slot edit / undo badges */
+.oslot.filled,.fracslot,.slot.filled{position:relative}
+.filled .rm{position:absolute;top:0;right:1px;font-size:9px;line-height:1;opacity:.4;font-weight:900}
+.oslot.filled .rm{display:none}
+.fracslot .rm{font-size:10px;opacity:.5}
+.filled .edt{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:7.5px;
+  line-height:1;font-weight:900;letter-spacing:.2px;color:#fff;background:rgba(101,72,188,.78);
+  border-radius:5px;padding:1.5px 4px;white-space:nowrap}
+.filled .edt:active{background:rgba(101,72,188,1)}
 
 /* opponent */
 .opp{flex:0 0 auto;margin-top:4px;border-radius:16px;padding:7px 10px 9px;
@@ -211,6 +236,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .abtn.pri{background:linear-gradient(160deg,#f2c756,#c99821);color:#1f1707;border-color:#ffeaa8}
 .abtn.pri small{opacity:.75}
 .abtn.ghost{background:rgba(0,0,0,.3);border-color:var(--line)}
+.actions.four .abtn{font-size:11.5px;padding:5px 1px}
+.actions.four .abtn small{font-size:8px}
 .abtn.danger{background:linear-gradient(160deg,rgba(224,72,58,.32),rgba(224,72,58,.16));border-color:rgba(224,72,58,.55);color:#ffb2a8}
 .abtn:disabled{opacity:.34;filter:grayscale(.6)}
 .abtn.go{animation:breathe 1.8s infinite}
@@ -250,6 +277,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .pick.dim{opacity:.35;filter:grayscale(.7)}
 .pick .badge{position:absolute;top:-7px;right:-6px;background:var(--gold);color:#20180a;
   font-size:8.5px;padding:1px 4px;border-radius:6px;font-weight:900}
+.pick .fje{position:absolute;bottom:1px;left:2px;font-size:7.5px;line-height:1.2;font-weight:900;
+  color:#fff;background:rgba(101,72,188,.78);border-radius:5px;padding:1px 3px;letter-spacing:.2px}
+.pick .fje:active{background:rgba(122,92,192,.5)}
 .pick.sym{background:rgba(255,255,255,.1);color:#f0ead9;border-color:rgba(255,255,255,.2)}
 .pick.sym.sel{border-color:var(--gold);background:rgba(242,199,86,.2)}
 .jkvals{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
@@ -313,6 +343,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
   <!-- ============ HOME ============ -->
   <section id="home" class="screen on">
+    <button class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
+    <div class="homebody">
     <div class="brandbig">
       <div class="t">1 · 20</div>
       <div class="s">숫자 4장 + 기호 3장, 1 또는 20에 가장 가까운 수식은?</div>
@@ -344,6 +376,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button data-t="mute">🔊 <span id="muteLabel">소리</span></button>
     </div>
     <div class="footnote">가상 칩 전용 · 현실 돈·환전 없음<br>언제든 "무료 리필"로 이어서 플레이</div>
+    </div>
   </section>
 
   <!-- ============ GAME ============ -->
@@ -356,6 +389,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <button class="ibtn" data-t="mute" id="muteBtn" aria-label="소리">🔊</button>
       <button class="ibtn" data-t="rules" aria-label="규칙">?</button>
     </div>
+
+    <button class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
 
     <div class="opp" id="oppPanel">
       <div class="bubble" id="bubble"></div>
@@ -375,7 +410,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div class="expr">
       <div class="expr-row" id="exprRow"></div>
       <div class="resrow" id="resRow">
-        <span class="resdist">카드를 탭해 수식을 만드세요</span>
+        <span class="resdist">카드를 탭해 놓기 · 놓은 칸을 탭하면 해제</span>
       </div>
       <div class="gaugewrap">
         <div class="gauge"><div class="gfill" id="gfill"></div></div>
@@ -409,13 +444,15 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <h3>3. 분수 만들기 (기호 1장 폐기)</h3>
       <p>기호 카드 1장을 버리는 대신, 숫자 2장을 <b>분자/분모</b>로 묶어 1개의 항으로 쓸 수 있어요.
          그러면 항이 3개(분수 + 숫자 2개), 기호가 2개가 되어 <span class="kbd">항1 (기호) 항2 (기호) 항3</span> 으로 완성합니다.
-         <br><b>분수 만들기</b> 버튼 → 분자·분모에 쓸 숫자 2장과 버릴 기호 1장을 고르세요. <b>분수 취소</b>로 되돌릴 수 있어요.</p>
+         <br><b>분수</b> 버튼 → 분자·분모에 쓸 숫자 2장과 버릴 기호 1장을 고르세요. 만든 뒤에도 <b>분수 수정</b> 또는 <b>분수 취소</b>로 바로 정정할 수 있어요.</p>
       <h3>4. 연산 순서</h3>
       <p>기본은 <b>× 먼저</b>, 나누기는 분수 항으로 먼저 계산해요. 상단 토글을 누르면 <b>왼쪽부터 순서대로</b>로 바뀝니다.</p>
       <h3>5. 베팅 (가상 칩)</h3>
       <p>라운드 시작 <b>앤티 50</b> → 수식 조합 → <b>체크 / 콜 / +50 / +100 / 올인 / 다이</b> → 쇼다운. 칩은 전부 가상이고 파산하면 무료 리필!</p>
       <h3>6. 🎯 정타 잭팟</h3>
       <p>결과가 <b>정확히 1 또는 20</b>이면 <b>EXACT HIT!</b> — 이기면 팟 <b>2배</b> 잭팟이 터집니다.</p>
+      <h3 style="margin-top:12px">7. 정정은 한 번에</h3>
+      <p>놓은 숫자·기호 칸을 <b>탭하면 바로 손패로</b> 돌아옵니다. 조커 칸의 <b>수정</b> 뱃지를 누르면 값을 다시 고를 수 있고, 분수 칸의 <b>수정</b>은 분수 수정, <b>✕</b>는 분수 취소예요.</p>
       <p style="margin-top:10px;opacity:.8">상대 패는 쇼다운까지 모두 가려집니다. 추리와 블러핑은 배팅으로!</p>
       <div class="mact"><button class="pri" data-t="close-rules">확인</button></div>
     </div>
@@ -435,8 +472,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
   <div class="modal" id="mFrac">
     <div class="sheet">
-      <h3>🧮 분수 만들기 <span style="font-size:11px;color:#a9c0b2">기호 1장 폐기</span></h3>
-      <p class="hint">① 분자 → ② 분모 순서로 숫자를 고르고, ③ 버릴 기호 1장을 고르세요.<br>기존에 놓은 조합은 초기화됩니다.</p>
+      <h3><span id="fracTitle">🧮 분수 만들기</span> <span style="font-size:11px;color:#a9c0b2">기호 1장 폐기</span></h3>
+      <p class="hint" id="fracHint">① 분자 → ② 분모 순서로 숫자를 고르고, ③ 버릴 기호 1장을 고르세요.<br>놓아둔 카드는 그대로 남습니다.</p>
       <div style="font-size:10.5px;font-weight:800;color:#96ada0;margin-top:8px">숫자 2장</div>
       <div class="pickrow" id="fracNums"></div>
       <div style="font-size:10.5px;font-weight:800;color:#96ada0;margin-top:8px">버릴 기호 1장</div>
@@ -771,34 +808,39 @@ function slotHTML(p,i){
   if(!c) return '<div class="slot" data-slot="n'+i+'">·</div>';
   const v=cval(c); const val=(v==null?'?':v);
   const face=c.joker?'★':c.suit;
-  return '<div class="slot filled'+(isRed(c)||c.joker?' red':'')+'" data-slot="n'+i+'">'
+  return '<div class="slot filled'+(isRed(c)||c.joker?' red':'')+'" data-slot="n'+i+'" title="탭하면 손패로">'
     +'<span class="c">'+face+'</span>'+val
-    +(c.joker?'<span class="tag">J</span>':'')+'</div>';
+    +(c.joker?'<span class="edt" data-jke="'+c.id+'" role="button" aria-label="조커 값 수정">수정</span>':'')
+    +'<span class="rm">✕</span></div>';
 }
 function opSlotHTML(p,i){
   const c=p.ex.opSlots[i];
   if(!c) return '<div class="oslot empty" data-slot="o'+i+'">?</div>';
-  return '<div class="oslot filled" data-slot="o'+i+'">'+opShow(cop(c))+'</div>';
+  return '<div class="oslot filled" data-slot="o'+i+'" title="탭하면 손패로">'+opShow(cop(c))
+    +(c.joker?'<span class="edt" data-jke="'+c.id+'" role="button" aria-label="조커 기호 수정">수정</span>':'')
+    +'<span class="rm">✕</span></div>';
 }
 function fracHTML(p){
   const f=p.ex.fr;
   if(!f.active) return '';
   if(!f.num||!f.den) return '<div class="fracslot" data-slot="frac">?<span class="bar"></span>?</div>';
-  return '<div class="fracslot filled" data-slot="frac">'+cval(f.num)+'<span class="bar"></span>'+cval(f.den)+'</div>';
+  return '<div class="fracslot filled" data-slot="frac" title="수정 = 분수 수정 · ✕ = 분수 취소">'+cval(f.num)+'<span class="bar"></span>'+cval(f.den)
+    +'<span class="edt" data-fre="1" role="button" aria-label="분수 수정">수정</span>'
+    +'<span class="rm">✕</span></div>';
 }
 function renderExpr(p){
   const ex=p.ex;
   let html='';
   if(ex.fr.active){
     html+=fracHTML(p);
-    html+='<div class="oslot'+(ex.opSlots[0]?' filled':' empty')+'" data-slot="o0">'+(ex.opSlots[0]?opShow(cop(ex.opSlots[0])):'?')+'</div>';
+    html+=opSlotHTML(p,0);
     html+=slotHTML(p,1);
-    html+='<div class="oslot'+(ex.opSlots[1]?' filled':' empty')+'" data-slot="o1">'+(ex.opSlots[1]?opShow(cop(ex.opSlots[1])):'?')+'</div>';
+    html+=opSlotHTML(p,1);
     html+=slotHTML(p,2);
   } else {
     for(let i=0;i<4;i++){
       html+=slotHTML(p,i);
-      if(i<3) html+='<div class="oslot'+(ex.opSlots[i]?' filled':' empty')+'" data-slot="o'+i+'">'+(ex.opSlots[i]?opShow(cop(ex.opSlots[i])):'?')+'</div>';
+      if(i<3) html+=opSlotHTML(p,i);
     }
   }
   $('#exprRow').innerHTML=html;
@@ -847,17 +889,21 @@ function renderOpp(){
 }
 function renderActions(){
   const bar=$('#actionBar');
+  bar.className='actions';
   const me=G.P[G.viewer];
   const isMyTurn = !G.P[G.turn].isAI;
   if(G.phase==='show'){ bar.innerHTML=''; return; }
   if(!isMyTurn){ bar.innerHTML='<button class="abtn ghost" disabled>상대 차례…</button>'; renderExpr(me); return; }
   if(G.phase==='build'){
     const info=computeEx(me.ex,G.evalMode);
+    const fr=me.ex.fr.active;
+    if(fr) bar.className='actions four';
     bar.innerHTML=
-      '<button class="abtn ghost" data-t="frac">🧮 분수'+(me.ex.fr.active?' 취소':' 만들기')+'</button>'
-      +'<button class="abtn ghost" data-t="clear">↺ 지우기</button>'
+      '<button class="abtn ghost" data-t="frac">🧮 분수<small>'+(fr?'수정':'만들기')+'</small></button>'
+      +(fr?'<button class="abtn ghost" data-t="frac-unset">✕ 분수<small>취소</small></button>':'')
+      +'<button class="abtn ghost" data-t="clear">↺ 전체<small>비우기</small></button>'
       +'<button class="abtn pri'+(info?' go':'')+'" data-t="bet" '+(info?'':'disabled')+'>베팅하기<small>'+
-        (info?'수식 완성':'수식을 완성하세요')+'</small></button>';
+        (info?'수식 완성':'완성 필요')+'</small></button>';
     return;
   }
   const toCall=Math.max(G.contrib[0],G.contrib[1])-G.contrib[G.viewer];
@@ -1127,11 +1173,12 @@ function openModal(id){ $('#'+id).classList.add('on'); }
 function closeModal(id){ $('#'+id).classList.remove('on'); }
 
 /* joker picker */
-function openJoker(card,pi,after){
-  G.jkTarget=card; G.jkSel=null; G.jkPi=pi; G.jkAfter=after||null;
+function openJoker(card,pi,after,mode){
+  G.jkTarget=card; G.jkSel=null; G.jkPi=pi; G.jkAfter=after||null; G.jkMode=mode||'place';
   const isSym=card.kind==='sym';
-  $('#jkTitle').textContent = isSym?'기호 조커 선택':'숫자 조커 선택';
-  $('#jkHint').textContent = isSym?'+ − × 중 하나를 고르세요.':'1~10 중 원하는 숫자를 고르세요.';
+  $('#jkTitle').textContent = (isSym?'기호 조커':'숫자 조커')+(mode==='edit'?' 수정':' 선택');
+  $('#jkHint').textContent = (isSym?'+ − × 중 하나를 고르세요.':'1~10 중 원하는 숫자를 고르세요.')
+    + (mode==='edit'?' (지금 값이 선택되어 있어요)':'');
   if(isSym){
     $('#jkBody').innerHTML='<div class="jkops">'
       +'<button data-t="jko-+" data-v="+">+</button>'
@@ -1145,6 +1192,7 @@ function openJoker(card,pi,after){
     $('#jkBody').innerHTML=h;
     if(card.chosenV!=null) G.jkSel=card.chosenV;
   }
+  $('#mJoker [data-t="jk-ok"]').textContent = mode==='edit'?'수정 완료':'놓기';
   refreshJokerSel();
   openModal('mJoker');
   SFX.click();
@@ -1169,7 +1217,16 @@ function commitJoker(){
 
 /* fraction builder */
 function openFrac(){
-  G.frac={num:null,den:null,disc:null,pi:G.viewer};
+  const p=G.P[G.viewer];
+  const f=p.ex.fr;
+  const editing=!!f.active;
+  G.frac = editing ? {num:f.num,den:f.den,disc:f.disc,pi:G.viewer,edit:true}
+                   : {num:null,den:null,disc:null,pi:G.viewer,edit:false};
+  $('#fracTitle').innerHTML = editing?'🧮 분수 수정':'🧮 분수 만들기';
+  $('#fracHint').innerHTML = editing
+    ? '분자 → 분모 → 버릴 기호를 다시 고르세요.<br>놓아둔 숫자·기호는 그대로 남습니다.'
+    : '① 분자 → ② 분모 순서로 숫자를 고르고, ③ 버릴 기호 1장을 고르세요.<br>놓아둔 카드는 그대로 남습니다.';
+  $('#mFrac [data-t="frac-ok"]').textContent = editing?'수정 적용':'분수 만들기';
   refreshFrac();
   openModal('mFrac');
   SFX.click();
@@ -1179,15 +1236,17 @@ function refreshFrac(){
   $('#fracNums').innerHTML=p.hand.nums.map(c=>{
     const sel = c===G.frac.num?'분자':(c===G.frac.den?'분모':null);
     const v=cval(c);
-    return '<div class="pick'+(isRed(c)?' red':'')+(sel?' sel':'')+(c===G.frac.disc?' dim':'')+'" data-fc="'+c.id+'">'
+    return '<div class="pick'+(isRed(c)?' red':'')+(sel?' sel':'')+'" data-fc="'+c.id+'">'
       +(c.joker?(v==null?'?':v):(c.v===1?'A':c.v))
-      +(sel?'<span class="badge">'+sel+'</span>':'')+'</div>';
+      +(sel?'<span class="badge">'+sel+'</span>':'')
+      +(c.joker?'<span class="fje" data-fje="'+c.id+'">값</span>':'')+'</div>';
   }).join('');
   $('#fracSyms').innerHTML=p.hand.syms.map(c=>{
     const sel = c===G.frac.disc;
     const o=cop(c);
     return '<div class="pick sym'+(sel?' sel':'')+'" data-fs="'+c.id+'">'+(o?opShow(o):'?')
-      +(sel?'<span class="badge">폐기</span>':'')+'</div>';
+      +(sel?'<span class="badge">폐기</span>':'')
+      +(c.joker?'<span class="fje" data-fje="'+c.id+'">값</span>':'')+'</div>';
   }).join('');
   const ok = G.frac.num && G.frac.den && G.frac.disc;
   $('#fracPreview').textContent = ok ? cval(G.frac.num)+' / '+cval(G.frac.den)+'  ·  버림 '+opShow(cop(G.frac.disc)) : '';
@@ -1195,11 +1254,23 @@ function refreshFrac(){
 }
 function applyFracFromModal(){
   const p=G.P[G.viewer];
-  if(!(G.frac.num&&G.frac.den&&G.frac.disc)) return;
-  p.ex=newExpr();
-  p.ex.fr={active:true,num:G.frac.num,den:G.frac.den,disc:G.frac.disc};
+  const f=G.frac;
+  if(!(f.num&&f.den&&f.disc)) return;
+  const prev=p.ex;
+  const ex=newExpr();
+  ex.fr={active:true,num:f.num,den:f.den,disc:f.disc};
+  /* 이미 놓아둔 나머지 카드는 살려서 같은 자리에 다시 놓는다 */
+  const keepN=[];
+  prev.numSlots.forEach(c=>{ if(c && c!==f.num && c!==f.den && c!==f.disc && keepN.indexOf(c)<0) keepN.push(c); });
+  ex.numSlots[1]=keepN[0]||null;
+  ex.numSlots[2]=keepN[1]||null;
+  const keepO=[];
+  prev.opSlots.forEach(c=>{ if(c && c!==f.disc && c!==f.num && c!==f.den && keepO.indexOf(c)<0) keepO.push(c); });
+  ex.opSlots[0]=keepO[0]||null;
+  ex.opSlots[1]=keepO[1]||null;
+  p.ex=ex;
   closeModal('mFrac'); SFX.place();
-  toast('분수 완성! 남은 숫자 2장 · 기호 2장을 놓으세요',2200);
+  toast(f.edit?'분수 수정 완료!':'분수 완성! 남은 숫자 2장 · 기호 2장을 놓으세요',2200);
   render();
 }
 
@@ -1207,6 +1278,12 @@ function applyFracFromModal(){
 document.addEventListener('click', function(ev){
   const t=ev.target.closest('[data-t]');
   if(t){ handleT(t.dataset.t, t, ev); return; }
+  const jke=ev.target.closest('[data-jke]');
+  if(jke){ onJokerBadge(jke.dataset.jke); return; }
+  const fre=ev.target.closest('[data-fre]');
+  if(fre){ onFracEdit(); return; }
+  const fje=ev.target.closest('[data-fje]');
+  if(fje){ onFracJokerEdit(fje.dataset.fje); return; }
   const card=ev.target.closest('[data-card]');
   if(card){ onCardTap(card.dataset.card); return; }
   const slot=ev.target.closest('[data-slot]');
@@ -1236,13 +1313,13 @@ function handleT(k,el,ev){
       break;
     case 'jk-cancel': closeModal('mJoker'); break;
     case 'jk-ok': commitJoker(); break;
-    case 'frac': {
+    case 'frac': openFrac(); break;
+    case 'frac-unset': {
       const p=G.P[G.viewer];
-      if(p.ex.fr.active){ p.ex=newExpr(); SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); }
-      else openFrac();
+      if(p.ex.fr.active){ p.ex.fr={active:false,num:null,den:null,disc:null}; SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); }
       break;
     }
-    case 'clear': { G.P[G.viewer].ex=newExpr(); SFX.click(); render(); break; }
+    case 'clear': { G.P[G.viewer].ex=newExpr(); SFX.click(); toast('전체 비우기'); render(); break; }
     case 'frac-cancel': closeModal('mFrac'); break;
     case 'frac-ok': applyFracFromModal(); break;
     case 'bet': humanBuildDone(); break;
@@ -1275,13 +1352,36 @@ function handleT(k,el,ev){
 }
 function onCardTap(id){
   if(G.phase!=='build') return;
-  const p=G.P[G.viewer];
+  const p=G.P[G.viewer], ex=p.ex;
   const c=p.hand.nums.concat(p.hand.syms).find(x=>x.id===id);
   if(!c) return;
-  if(isUsed(p,c)){ toast('이미 조합에 쓰였어요 — 위 칸을 탭하면 빠집니다'); return; }
+  if(isUsed(p,c)){
+    /* 1탭 되돌리기: 이미 놓은 카드를 손패에서 다시 탭해도 빠진다 */
+    if(ex.fr.active && (ex.fr.num===c||ex.fr.den===c||ex.fr.disc===c)){
+      ex.fr={active:false,num:null,den:null,disc:null};
+      SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); return;
+    }
+    let hit=false;
+    ex.numSlots.forEach((s,i)=>{ if(s===c){ ex.numSlots[i]=null; hit=true; } });
+    ex.opSlots.forEach((s,i)=>{ if(s===c){ ex.opSlots[i]=null; hit=true; } });
+    SFX.click(); if(hit) toast('카드를 뺐어요'); render(); return;
+  }
   if(c.joker){ openJoker(c,G.viewer); return; }
   if(placeCard(p,c)){ SFX.place(); render(); }
   else toast('이 종류의 칸이 다 찼어요');
+}
+function onJokerBadge(id){
+  if(G.phase!=='build') return;
+  const p=G.P[G.viewer];
+  const c=p.hand.nums.concat(p.hand.syms).find(x=>x.id===id);
+  if(!c || !c.joker) return;
+  openJoker(c,G.viewer,()=>{ render(); }, 'edit');
+}
+function onFracEdit(){
+  if(G.phase!=='build') return;
+  const p=G.P[G.viewer];
+  if(!p.ex.fr.active) return;
+  openFrac();
 }
 function onSlotTap(slotName){
   if(G.phase!=='build') return;
@@ -1316,8 +1416,25 @@ function onFracSym(id){
   G.frac.disc = (G.frac.disc===c)?null:c;
   SFX.click(); refreshFrac();
 }
+function onFracJokerEdit(id){
+  const p=G.P[G.viewer];
+  const c=p.hand.nums.concat(p.hand.syms).find(x=>x.id===id);
+  if(!c || !c.joker) return;
+  openJoker(c,G.viewer,()=>{ refreshFrac(); }, 'edit');
+}
 
-/* boot */
+/* ================= boot ================= */
+const RULE_CHIPS =
+  '<span class="rrow">'
+  +'<span class="rchip"><span class="em">🎯</span> <b>1</b> 또는 <b>20</b> 맞추기</span>'
+  +'<span class="rchip">K <b>+</b> Q <b>−</b> J <b>×</b></span>'
+  +'</span>'
+  +'<span class="rrow">'
+  +'<span class="rchip"><span class="em">★</span>조커 <b>1~10</b> / <b>+ − ×</b></span>'
+  +'<span class="rchip">분수 = 기호 <b>1</b>장 폐기</span>'
+  +'<span class="rchip">정타 <b>×2</b></span>'
+  +'</span>';
+$$('.rulebar').forEach(el=>{ el.innerHTML=RULE_CHIPS; });
 renderHome();
 $('#evalPill').textContent = G.evalMode==='std'?'× 먼저':'← 순서대로';
 </script>
