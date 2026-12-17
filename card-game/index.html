@@ -16,15 +16,23 @@
   --line:rgba(255,255,255,.12);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%}
+html,body{margin:0;padding:0;height:100%;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  touch-action:manipulation;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{
   background:#04211a; color:var(--ink);
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",system-ui,sans-serif;
-  -webkit-font-smoothing:antialiased; overscroll-behavior:none; user-select:none;
+  -webkit-font-smoothing:antialiased;
   overflow:hidden;
 }
-button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-weight:700}
-#app{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden}
+button,.card,.slot,.oslot,.fracslot,.pick,.edt,.fje{
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;font-weight:700;
+  padding:0;margin:0;-webkit-appearance:none;appearance:none;touch-action:manipulation}
+#app{position:fixed;left:0;right:0;top:0;height:100%;height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden}
 .screen{position:absolute;inset:0;display:none;flex-direction:column}
 .screen.on{display:flex}
 
@@ -82,7 +90,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .modebtn.gold .dd{color:#4a3a12}
 .modebtn.gold .ar{color:#3a2c0a}
 .homelinks{display:flex;gap:8px;margin-top:12px}
-.homelinks button{flex:1;padding:11px 6px;border-radius:13px;font-size:12.5px;
+.homelinks button{flex:1;min-height:46px;padding:11px 6px;border-radius:13px;font-size:12.5px;
   background:rgba(0,0,0,.28);border:1px solid var(--line);color:#e4efe7;font-weight:700}
 .homelinks button:active{background:rgba(0,0,0,.45)}
 .footnote{text-align:center;font-size:10.5px;color:#7f9689;margin-top:14px;line-height:1.5}
@@ -95,27 +103,28 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   position:absolute;
 }
 .topbar{display:flex;align-items:center;gap:7px;height:40px;flex:0 0 auto}
-.ibtn{width:34px;height:34px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);
-  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.ibtn{width:38px;height:38px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;position:relative}
+.ibtn::after{content:'';position:absolute;inset:-3px;border-radius:14px}
 .ibtn:active{background:rgba(0,0,0,.5)}
 .tbtitle{font-weight:900;font-size:15px;letter-spacing:-.5px;color:var(--gold);
   text-shadow:0 2px 8px rgba(0,0,0,.5)}
-.evalpill{font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:10px;
+.evalpill{font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:10px;min-height:32px;display:flex;align-items:center;
   background:rgba(110,168,255,.16);border:1px solid rgba(110,168,255,.4);color:#bcd8ff;white-space:nowrap}
 .evalpill:active{background:rgba(110,168,255,.3)}
 .chippill{margin-left:auto;font-weight:900;font-size:13px;padding:6px 10px;border-radius:11px;
   background:linear-gradient(150deg,rgba(58,209,154,.22),rgba(58,209,154,.08));
   border:1px solid rgba(58,209,154,.45);color:#7ff0c2;white-space:nowrap}
 
-/* slot edit / undo badges */
-.oslot.filled,.fracslot,.slot.filled{position:relative}
-.filled .rm{position:absolute;top:0;right:1px;font-size:9px;line-height:1;opacity:.4;font-weight:900}
+/* slot edit badge (장식: 슬롯 전체가 수정 트리거) */
+.slotbox{position:relative;flex:0 0 auto;width:42px;height:62px}
+.slotbox.op{width:25px}
+.filled .rm{position:absolute;top:1px;right:2px;font-size:10px;line-height:1;opacity:.45;font-weight:900;pointer-events:none}
 .oslot.filled .rm{display:none}
-.fracslot .rm{font-size:10px;opacity:.5}
-.filled .edt{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:7.5px;
-  line-height:1;font-weight:900;letter-spacing:.2px;color:#fff;background:rgba(101,72,188,.78);
-  border-radius:5px;padding:1.5px 4px;white-space:nowrap}
-.filled .edt:active{background:rgba(101,72,188,1)}
+.edt{position:absolute;left:0;right:0;bottom:0;height:22px;z-index:2;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:9.5px;line-height:1;font-weight:900;letter-spacing:.2px;color:#fff;
+  background:rgba(101,72,188,.92);border-radius:0 0 7px 7px;white-space:nowrap}
 .slot.target,.oslot.target{border-color:var(--gold)!important;background:rgba(242,199,86,.16)!important;
   color:var(--gold)!important;box-shadow:0 0 0 2px rgba(242,199,86,.28)}
 
@@ -163,21 +172,24 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.09);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 .expr-row{display:flex;align-items:center;justify-content:center;gap:3px;min-height:52px;flex-wrap:nowrap}
-.slot{width:42px;height:62px;border-radius:8px;display:flex;align-items:center;justify-content:center;
-  font-size:16px;font-weight:900;position:relative;
+.slot{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:0;
+  font-size:16px;font-weight:900;
   background:rgba(255,255,255,.05);border:1.5px dashed rgba(255,255,255,.22);color:#8fa79a}
+.slot.has-edit{padding-bottom:22px}
 .slot.filled{background:linear-gradient(160deg,#fffdf6,#eee5d2);color:#181410;border:0;
   box-shadow:0 3px 8px rgba(0,0,0,.4);animation:pop .18s ease}
 .slot.filled.red{color:#b7261a}
 .slot.filled .c{position:absolute;top:1px;left:3px;font-size:7px;opacity:.7}
 .slot.filled .tag{position:absolute;bottom:1px;right:2px;font-size:6px;color:#7a5cc0;opacity:.9}
 @keyframes pop{0%{transform:scale(.75)}70%{transform:scale(1.06)}100%{transform:scale(1)}}
-.oslot{width:25px;height:62px;display:flex;align-items:center;justify-content:center;
-  font-size:17px;font-weight:900;color:#d9e6dd;border-radius:8px}
+.oslot{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:900;color:#d9e6dd;border-radius:8px;background:none;border:0;padding:0}
+.oslot.has-edit{padding-bottom:22px}
 .oslot.empty{color:#5b7267;font-size:12px}
 .oslot.filled{background:rgba(255,255,255,.1);animation:pop .18s ease}
-.fracslot{width:42px;height:62px;border-radius:8px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;font-size:13px;font-weight:900;line-height:1;
+.fracslot{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;font-size:13px;font-weight:900;line-height:1;padding:0;
   background:rgba(180,140,255,.12);border:1.5px dashed rgba(180,140,255,.45);color:#c9b2ff}
 .fracslot.filled{background:linear-gradient(160deg,#fffdf6,#eee5d2);color:#181410;border:0;
   box-shadow:0 3px 8px rgba(0,0,0,.4);animation:pop .18s ease}
@@ -204,11 +216,11 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   width:100%;max-width:78px;height:112px;border-radius:12px;position:relative;
   background:linear-gradient(160deg,#fffdf7,#eee5d1);color:#171310;
   box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.07);
-  display:flex;align-items:center;justify-content:center;flex:1 1 0;
+  display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;
+  padding:0;border:0;-webkit-appearance:none;appearance:none;
   transition:transform .12s ease, opacity .15s, filter .15s;
-  transform-style:preserve-3d;
 }
-.card:active{transform:translateY(-4px) scale(1.03)}
+.card:active{transform:translateY(-3px) scale(1.02)}
 .card.red{color:#b7261a}
 .card .corner{position:absolute;top:5px;left:6px;font-size:12px;font-weight:900;line-height:1}
 .card .corner.br{top:auto;bottom:5px;left:auto;right:6px;transform:rotate(180deg);font-size:11px}
@@ -263,6 +275,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 .sheet b{color:var(--gold)}
 .sheet .kbd{background:rgba(255,255,255,.12);padding:1px 5px;border-radius:5px;font-size:11px;font-weight:800}
 .mact{display:flex;gap:8px;margin-top:14px}
+/* 시트가 길어 스크롤되어도 확인 버튼이 항상 화면에 남도록 */
+.sheet .mact{position:sticky;bottom:-18px;margin:14px -16px -18px;padding:12px 16px 18px;
+  background:linear-gradient(180deg,rgba(10,47,35,0) 0%,#0a2f23 42%,#0a2f23 100%);z-index:3}
 .mact button{flex:1;min-height:46px;border-radius:14px;font-size:13.5px;font-weight:900;
   background:rgba(255,255,255,.12);border:1px solid var(--line)}
 .mact button.pri{background:linear-gradient(160deg,#f2c756,#c99821);color:#1f1707;border-color:#ffeaa8}
@@ -271,17 +286,20 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
 /* picker rows */
 .pickrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px}
-.pick{width:44px;height:60px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+.pickbox{position:relative;width:44px;height:60px}
+.pick{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;display:flex;align-items:center;justify-content:center;
   font-size:17px;font-weight:900;background:linear-gradient(160deg,#fffdf7,#eee5d1);color:#171310;
-  border:2px solid transparent;box-shadow:0 3px 8px rgba(0,0,0,.4);position:relative}
+  border:2px solid transparent;box-shadow:0 3px 8px rgba(0,0,0,.4);padding:0}
+.pick .jklab{position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:900;line-height:1;
+  color:#fff;background:rgba(101,72,188,.9);border-radius:0 0 6px 6px;letter-spacing:.2px}
+.pick.has-jk{padding-bottom:14px}
 .pick.red{color:#b7261a}
 .pick.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,199,86,.35),0 3px 8px rgba(0,0,0,.4);transform:translateY(-3px)}
 .pick.dim{opacity:.35;filter:grayscale(.7)}
 .pick .badge{position:absolute;top:-7px;right:-6px;background:var(--gold);color:#20180a;
   font-size:8.5px;padding:1px 4px;border-radius:6px;font-weight:900}
-.pick .fje{position:absolute;bottom:1px;left:2px;font-size:7.5px;line-height:1.2;font-weight:900;
-  color:#fff;background:rgba(101,72,188,.78);border-radius:5px;padding:1px 3px;letter-spacing:.2px}
-.pick .fje:active{background:rgba(122,92,192,.5)}
+.pickbox .fje{display:none}
 .pick.sym{background:rgba(255,255,255,.1);color:#f0ead9;border-color:rgba(255,255,255,.2)}
 .pick.sym.sel{border-color:var(--gold);background:rgba(242,199,86,.2)}
 .jkvals{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
@@ -345,7 +363,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 
   <!-- ============ HOME ============ -->
   <section id="home" class="screen on">
-    <button class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
+    <button type="button" class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
     <div class="homebody">
     <div class="brandbig">
       <div class="t">1 · 20</div>
@@ -359,13 +377,13 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <div class="stat"><div class="k">판 수</div><div class="v" id="homeRounds">0</div></div>
     </div>
 
-    <button class="modebtn gold" data-t="mode-ai">
+    <button type="button" class="modebtn gold" data-t="mode-ai">
       <span class="ic">🤖</span>
       <span class="tx"><span class="tt">AI 대전 (1:1)</span>
         <span class="dd">AI도 분수까지 탐색해 최적 수식을 짠다.<br>정타 잭팟 · 카드 손맛 연출</span></span>
       <span class="ar">›</span>
     </button>
-    <button class="modebtn" data-t="mode-p2">
+    <button type="button" class="modebtn" data-t="mode-p2">
       <span class="ic">👥</span>
       <span class="tx"><span class="tt">친구랑 2인 (패스앤플레이)</span>
         <span class="dd">한 폰으로 번갈아. 턴 사이 화면 가림막으로<br>히든 패를 지켜요</span></span>
@@ -373,9 +391,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     </button>
 
     <div class="homelinks">
-      <button data-t="rules">📖 규칙</button>
-      <button data-t="eval">⚙️ <span id="evalLabel">× 먼저</span></button>
-      <button data-t="mute">🔊 <span id="muteLabel">소리</span></button>
+      <button type="button" data-t="rules">📖 규칙</button>
+      <button type="button" data-t="eval">⚙️ <span id="evalLabel">× 먼저</span></button>
+      <button type="button" data-t="mute">🔊 <span id="muteLabel">소리</span></button>
     </div>
     <div class="footnote">가상 칩 전용 · 현실 돈·환전 없음<br>언제든 "무료 리필"로 이어서 플레이</div>
     </div>
@@ -384,15 +402,15 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   <!-- ============ GAME ============ -->
   <section id="game" class="screen">
     <div class="topbar">
-      <button class="ibtn" data-t="quit" aria-label="나가기">←</button>
+      <button type="button" class="ibtn" data-t="quit" aria-label="나가기">←</button>
       <div class="tbtitle">1·20</div>
-      <button class="evalpill" data-t="eval" id="evalPill">× 먼저</button>
+      <button type="button" class="evalpill" data-t="eval" id="evalPill">× 먼저</button>
       <div class="chippill" id="myChips">1,000</div>
-      <button class="ibtn" data-t="mute" id="muteBtn" aria-label="소리">🔊</button>
-      <button class="ibtn" data-t="rules" aria-label="규칙">?</button>
+      <button type="button" class="ibtn" data-t="mute" id="muteBtn" aria-label="소리">🔊</button>
+      <button type="button" class="ibtn" data-t="rules" aria-label="규칙">?</button>
     </div>
 
-    <button class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
+    <button type="button" class="rulebar" data-t="rules" aria-label="핵심 규칙 요약 — 누르면 전체 규칙"></button>
 
     <div class="opp" id="oppPanel">
       <div class="bubble" id="bubble"></div>
@@ -454,9 +472,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <h3>6. 🎯 정타 잭팟</h3>
       <p>결과가 <b>정확히 1 또는 20</b>이면 <b>EXACT HIT!</b> — 이기면 팟 <b>2배</b> 잭팟이 터집니다.</p>
       <h3 style="margin-top:12px">7. 정정은 한 번에</h3>
-      <p>놓은 숫자·기호 칸을 <b>탭하면 바로 손패로</b> 돌아오고, <b>빈 칸을 먼저 탭</b>하면 다음에 고른 카드가 그 자리에 들어갑니다. 조커 칸의 <b>수정</b> 뱃지를 누르면 값을 다시 고를 수 있고, 분수 칸의 <b>수정</b>은 분수 수정, <b>✕</b>는 분수 취소예요.</p>
+      <p>놓은 숫자·기호 칸을 <b>탭하면 바로 손패로</b> 돌아오고, <b>빈 칸을 먼저 탭</b>하면 다음에 고른 카드가 그 자리에 들어갑니다. <b>조커 칸은 칸 전체를 탭</b>하면 값 수정 창이 열리고, 조커를 빼려면 손패의 그 조커를 다시 탭하거나 값 창의 <b>빼기</b>를 누르세요. <b>분수 칸을 탭</b>하면 분수 수정으로 들어가고, 분수 취소는 아래 <b>✕ 분수</b> 버튼이에요.</p>
       <p style="margin-top:10px;opacity:.8">상대 패는 쇼다운까지 모두 가려집니다. 추리와 블러핑은 배팅으로!</p>
-      <div class="mact"><button class="pri" data-t="close-rules">확인</button></div>
+      <div class="mact"><button type="button" class="pri" data-t="close-rules">확인</button></div>
     </div>
   </div>
 
@@ -466,8 +484,9 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <p class="hint" id="jkHint">원하는 값을 고르면 카드에 새겨집니다.</p>
       <div id="jkBody"></div>
       <div class="mact">
-        <button data-t="jk-cancel">취소</button>
-        <button class="pri" data-t="jk-ok" disabled>놓기</button>
+        <button type="button" data-t="jk-remove" id="jkRemove" style="display:none">빼기</button>
+        <button type="button" data-t="jk-cancel">취소</button>
+        <button type="button" class="pri" data-t="jk-ok" disabled>놓기</button>
       </div>
     </div>
   </div>
@@ -482,8 +501,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <div class="pickrow" id="fracSyms"></div>
       <div id="fracPreview" style="text-align:center;font-size:13px;font-weight:900;color:var(--gold);margin-top:8px;min-height:20px"></div>
       <div class="mact">
-        <button data-t="frac-cancel">취소</button>
-        <button class="pri" data-t="frac-ok" disabled>분수 만들기</button>
+        <button type="button" data-t="frac-cancel">취소</button>
+        <button type="button" class="pri" data-t="frac-ok" disabled>분수 만들기</button>
       </div>
     </div>
   </div>
@@ -495,8 +514,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <div class="sd" id="sdBody"></div>
       <div class="taunt" id="sdTaunt"></div>
       <div class="mact">
-        <button data-t="to-home">그만하기</button>
-        <button class="pri" data-t="next-round">다음 라운드 →</button>
+        <button type="button" data-t="to-home">그만하기</button>
+        <button type="button" class="pri" data-t="next-round">다음 라운드 →</button>
       </div>
     </div>
   </div>
@@ -505,7 +524,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div>
       <div class="nm" id="coverName">플레이어 2</div>
       <div class="sub">화면을 상대에게 넘겨주세요.<br>상대의 히든 패는 가려집니다.</div>
-      <button data-t="cover-go">준비됐어요</button>
+      <button type="button" data-t="cover-go">준비됐어요</button>
     </div>
   </div>
 
@@ -795,15 +814,15 @@ function cardHTML(c,opt){
     const v=cval(c);
     const rank = c.joker ? (v==null?'?':v) : (c.v===1?'A':String(c.v));
     const suit = c.joker?'★':c.suit;
-    return '<div class="'+cls.join(' ')+'" data-card="'+c.id+'"'+style+'>'
+    return '<button type="button" class="'+cls.join(' ')+'" data-card="'+c.id+'"'+style+'>'
       +'<span class="corner">'+rank+'</span><span class="big">'+rank+'</span>'
       +'<span class="corner br">'+suit+'</span>'
-      +(c.joker?'<span class="tag">JOKER</span>':'')+'</div>';
+      +(c.joker?'<span class="tag">JOKER</span>':'')+'</button>';
   }
   const o=cop(c); const ch=o?opShow(o):'?';
-  return '<div class="'+cls.join(' ')+'" data-card="'+c.id+'"'+style+'>'
+  return '<button type="button" class="'+cls.join(' ')+'" data-card="'+c.id+'"'+style+'>'
     +'<span class="corner">'+(c.joker?'★':c.rank)+'</span><span class="big op">'+ch+'</span>'
-    +(c.joker?'<span class="tag">JOKER</span>':'<span class="corner br">'+c.suit+'</span>')+'</div>';
+    +(c.joker?'<span class="tag">JOKER</span>':'<span class="corner br">'+c.suit+'</span>')+'</button>';
 }
 function isTarget(k,i){ return !!G.slotTarget && G.slotTarget.k===k && G.slotTarget.i===i; }
 function canSlotTake(p,k,i,c){
@@ -818,28 +837,31 @@ function placeInto(p,k,i,c){
 }
 function slotHTML(p,i){
   const c=p.ex.numSlots[i];
-  if(!c) return '<div class="slot'+(isTarget('n',i)?' target':'')+'" data-slot="n'+i+'">·</div>';
+  if(!c) return '<div class="slotbox"><button type="button" class="slot'+(isTarget('n',i)?' target':'')+'" data-slot="n'+i+'">·</button></div>';
   const v=cval(c); const val=(v==null?'?':v);
   const face=c.joker?'★':c.suit;
-  return '<div class="slot filled'+(isRed(c)||c.joker?' red':'')+'" data-slot="n'+i+'" title="탭하면 손패로">'
+  /* 조커 칸은 슬롯 전체(42*62)가 값 수정 트리거 — 작은 뱃지 대신 큰 탭 영역 */
+  return '<div class="slotbox"><button type="button" class="slot filled'
+    +(c.joker?' has-edit':'')+(isRed(c)||c.joker?' red':'')+'" data-slot="n'+i+'"'
+    +(c.joker?' data-jke="'+c.id+'" title="탭하면 조커 값 수정"':' title="탭하면 손패로"')+'>'
     +'<span class="c">'+face+'</span>'+val
-    +(c.joker?'<span class="edt" data-jke="'+c.id+'" role="button" aria-label="조커 값 수정">수정</span>':'')
-    +'<span class="rm">✕</span></div>';
+    +(c.joker?'<span class="edt">수정</span>':'<span class="rm">✕</span>')
+    +'</button></div>';
 }
 function opSlotHTML(p,i){
   const c=p.ex.opSlots[i];
-  if(!c) return '<div class="oslot empty'+(isTarget('o',i)?' target':'')+'" data-slot="o'+i+'">?</div>';
-  return '<div class="oslot filled" data-slot="o'+i+'" title="탭하면 손패로">'+opShow(cop(c))
-    +(c.joker?'<span class="edt" data-jke="'+c.id+'" role="button" aria-label="조커 기호 수정">수정</span>':'')
-    +'<span class="rm">✕</span></div>';
+  if(!c) return '<div class="slotbox op"><button type="button" class="oslot empty'+(isTarget('o',i)?' target':'')+'" data-slot="o'+i+'">?</button></div>';
+  return '<div class="slotbox op"><button type="button" class="oslot filled'+(c.joker?' has-edit':'')+'" data-slot="o'+i+'"'
+    +(c.joker?' data-jke="'+c.id+'" title="탭하면 조커 기호 수정"':' title="탭하면 손패로"')+'>'+opShow(cop(c))
+    +(c.joker?'<span class="edt">수정</span>':'<span class="rm">✕</span>')
+    +'</button></div>';
 }
 function fracHTML(p){
   const f=p.ex.fr;
   if(!f.active) return '';
-  if(!f.num||!f.den) return '<div class="fracslot" data-slot="frac">?<span class="bar"></span>?</div>';
-  return '<div class="fracslot filled" data-slot="frac" title="수정 = 분수 수정 · ✕ = 분수 취소">'+cval(f.num)+'<span class="bar"></span>'+cval(f.den)
-    +'<span class="edt" data-fre="1" role="button" aria-label="분수 수정">수정</span>'
-    +'<span class="rm">✕</span></div>';
+  if(!f.num||!f.den) return '<div class="slotbox"><button type="button" class="fracslot" data-slot="frac">?<span class="bar"></span>?</button></div>';
+  return '<div class="slotbox"><button type="button" class="fracslot filled" data-slot="frac" title="탭하면 분수 수정">'+cval(f.num)+'<span class="bar"></span>'+cval(f.den)
+    +'</button></div>';
 }
 function renderExpr(p){
   const ex=p.ex;
@@ -906,28 +928,28 @@ function renderActions(){
   const me=G.P[G.viewer];
   const isMyTurn = !G.P[G.turn].isAI;
   if(G.phase==='show'){ bar.innerHTML=''; return; }
-  if(!isMyTurn){ bar.innerHTML='<button class="abtn ghost" disabled>상대 차례…</button>'; renderExpr(me); return; }
+  if(!isMyTurn){ bar.innerHTML='<button type="button" class="abtn ghost" disabled>상대 차례…</button>'; renderExpr(me); return; }
   if(G.phase==='build'){
     const info=computeEx(me.ex,G.evalMode);
     const fr=me.ex.fr.active;
     if(fr) bar.className='actions four';
     bar.innerHTML=
-      '<button class="abtn ghost" data-t="frac">🧮 분수<small>'+(fr?'수정':'만들기')+'</small></button>'
-      +(fr?'<button class="abtn ghost" data-t="frac-unset">✕ 분수<small>취소</small></button>':'')
-      +'<button class="abtn ghost" data-t="clear">↺ 전체<small>비우기</small></button>'
-      +'<button class="abtn pri'+(info?' go':'')+'" data-t="bet" '+(info?'':'disabled')+'>베팅하기<small>'+
+      '<button type="button" class="abtn ghost" data-t="frac">🧮 분수<small>'+(fr?'수정':'만들기')+'</small></button>'
+      +(fr?'<button type="button" class="abtn ghost" data-t="frac-unset">✕ 분수<small>취소</small></button>':'')
+      +'<button type="button" class="abtn ghost" data-t="clear">↺ 전체<small>비우기</small></button>'
+      +'<button type="button" class="abtn pri'+(info?' go':'')+'" data-t="bet" '+(info?'':'disabled')+'>베팅하기<small>'+
         (info?'수식 완성':'완성 필요')+'</small></button>';
     return;
   }
   const toCall=Math.max(G.contrib[0],G.contrib[1])-G.contrib[G.viewer];
   const canCheck = toCall<=0;
   bar.innerHTML=
-    '<button class="abtn pri" data-t="'+(canCheck?'check':'call')+'">'+(canCheck?'체크':'콜')+
+    '<button type="button" class="abtn pri" data-t="'+(canCheck?'check':'call')+'">'+(canCheck?'체크':'콜')+
       (canCheck?'':'<small>+'+fmtNum(toCall)+'</small>')+'</button>'
-    +'<button class="abtn" data-t="raise50">+50</button>'
-    +'<button class="abtn" data-t="raise100">+100</button>'
-    +'<button class="abtn" data-t="allin">올인<small>'+fmtNum(me.chips)+'</small></button>'
-    +'<button class="abtn danger" data-t="fold">다이</button>';
+    +'<button type="button" class="abtn" data-t="raise50">+50</button>'
+    +'<button type="button" class="abtn" data-t="raise100">+100</button>'
+    +'<button type="button" class="abtn" data-t="allin">올인<small>'+fmtNum(me.chips)+'</small></button>'
+    +'<button type="button" class="abtn danger" data-t="fold">다이</button>';
 }
 function render(){
   if(G.phase==='menu'){ renderHome(); return; }
@@ -1169,7 +1191,7 @@ function openShowdown(){
     + '<div class="sdwin">'+(s.wasDraw? '팟 '+fmtNum(s.winAmt)+'칩을 나눠 가집니다.'
         : (s.winner===0?'+':'') + fmtNum(s.winAmt)+'칩 → '+G.P[s.winner].name)+'</div>'
     + (s.bonuses.length? '<div class="bonuslist">'+s.bonuses.map(x=>'<div>'+x+'</div>').join('')+'</div>':'')
-    + (G.P[0].chips<ANTE ? '<button class="abtn pri" data-t="refill" style="width:100%;margin-top:9px">🪙 칩 떨어짐 · 무료 리필 +1,000</button>' : '');
+    + (G.P[0].chips<ANTE ? '<button type="button" class="abtn pri" data-t="refill" style="width:100%;margin-top:9px">🪙 칩 떨어짐 · 무료 리필 +1,000</button>' : '');
   let t='';
   if(G.mode==='ai'){
     if(s.wasDraw) t='비겼네. 다음엔 내가 가져간다.';
@@ -1189,23 +1211,24 @@ function closeModal(id){ $('#'+id).classList.remove('on'); }
 function openJoker(card,pi,after,mode){
   G.jkTarget=card; G.jkSel=null; G.jkPi=pi; G.jkAfter=after||null; G.jkMode=mode||'place';
   const isSym=card.kind==='sym';
-  $('#jkTitle').textContent = (isSym?'기호 조커':'숫자 조커')+(mode==='edit'?' 수정':' 선택');
+  $('#jkTitle').textContent = (isSym?'기호 조커':'숫자 조커')+(mode==='edit'?' 수정':(mode==='pick'?' 값':' 선택'));
   $('#jkHint').textContent = (isSym?'+ − × 중 하나를 고르세요.':'1~10 중 원하는 숫자를 고르세요.')
     + (mode==='edit'?' (지금 값이 선택되어 있어요)':'');
   if(isSym){
     $('#jkBody').innerHTML='<div class="jkops">'
-      +'<button data-t="jko-+" data-v="+">+</button>'
-      +'<button data-t="jko--" data-v="-">−</button>'
-      +'<button data-t="jko-*" data-v="*">×</button></div>';
+      +'<button type="button" data-t="jko-+" data-v="+">+</button>'
+      +'<button type="button" data-t="jko--" data-v="-">−</button>'
+      +'<button type="button" data-t="jko-*" data-v="*">×</button></div>';
     if(card.chosenOp) G.jkSel=card.chosenOp;
   } else {
     let h='<div class="jkvals">';
-    for(let v=1;v<=10;v++) h+='<button data-t="jkv-'+v+'" data-v="'+v+'">'+v+'</button>';
+    for(let v=1;v<=10;v++) h+='<button type="button" data-t="jkv-'+v+'" data-v="'+v+'">'+v+'</button>';
     h+='</div>';
     $('#jkBody').innerHTML=h;
     if(card.chosenV!=null) G.jkSel=card.chosenV;
   }
-  $('#mJoker [data-t="jk-ok"]').textContent = mode==='edit'?'수정 완료':'놓기';
+  $('#mJoker [data-t="jk-ok"]').textContent = mode==='edit'?'수정 완료':(mode==='pick'?'이 값으로':'놓기');
+  $('#jkRemove').style.display = mode==='edit'?'':'none';
   refreshJokerSel();
   openModal('mJoker');
   SFX.click();
@@ -1249,17 +1272,19 @@ function refreshFrac(){
   $('#fracNums').innerHTML=p.hand.nums.map(c=>{
     const sel = c===G.frac.num?'분자':(c===G.frac.den?'분모':null);
     const v=cval(c);
-    return '<div class="pick'+(isRed(c)?' red':'')+(sel?' sel':'')+'" data-fc="'+c.id+'">'
+    return '<div class="pickbox"><button type="button" class="pick'+(isRed(c)?' red':'')+(sel?' sel':'')+(c.joker?' has-jk':'')+'" data-fc="'+c.id+'">'
       +(c.joker?(v==null?'?':v):(c.v===1?'A':c.v))
       +(sel?'<span class="badge">'+sel+'</span>':'')
-      +(c.joker?'<span class="fje" data-fje="'+c.id+'">값</span>':'')+'</div>';
+      +(c.joker?'<span class="jklab">조커 값</span>':'')
+      +'</button></div>';
   }).join('');
   $('#fracSyms').innerHTML=p.hand.syms.map(c=>{
     const sel = c===G.frac.disc;
     const o=cop(c);
-    return '<div class="pick sym'+(sel?' sel':'')+'" data-fs="'+c.id+'">'+(o?opShow(o):'?')
+    return '<div class="pickbox"><button type="button" class="pick sym'+(sel?' sel':'')+(c.joker?' has-jk':'')+'" data-fs="'+c.id+'">'+(o?opShow(o):'?')
       +(sel?'<span class="badge">폐기</span>':'')
-      +(c.joker?'<span class="fje" data-fje="'+c.id+'">값</span>':'')+'</div>';
+      +(c.joker?'<span class="jklab">조커 값</span>':'')
+      +'</button></div>';
   }).join('');
   const ok = G.frac.num && G.frac.den && G.frac.disc;
   $('#fracPreview').textContent = ok ? cval(G.frac.num)+' / '+cval(G.frac.den)+'  ·  버림 '+opShow(cop(G.frac.disc)) : '';
@@ -1324,7 +1349,17 @@ function handleT(k,el,ev){
     case 'quit':
       if(confirm('게임을 나갈까요? 칩은 초기화됩니다.')){ G.phase='menu'; $('#game').classList.remove('on'); $('#home').classList.add('on'); renderHome(); }
       break;
-    case 'jk-cancel': closeModal('mJoker'); break;
+    case 'jk-cancel': G.jkAfter=null; closeModal('mJoker'); break;
+    case 'jk-remove': {
+      const c=G.jkTarget;
+      if(c){
+        const ex=G.P[G.viewer].ex;
+        ex.numSlots.forEach((s,i)=>{ if(s===c) ex.numSlots[i]=null; });
+        ex.opSlots.forEach((s,i)=>{ if(s===c) ex.opSlots[i]=null; });
+        G.jkAfter=null; closeModal('mJoker'); SFX.click(); toast('조커를 뺐어요'); render();
+      }
+      break;
+    }
     case 'jk-ok': commitJoker(); break;
     case 'frac': openFrac(); break;
     case 'frac-unset': {
@@ -1409,7 +1444,7 @@ function onSlotTap(slotName){
   if(G.phase!=='build') return;
   const p=G.P[G.viewer], ex=p.ex;
   if(slotName==='frac'){
-    if(ex.fr.active){ ex.fr={active:false,num:null,den:null,disc:null}; SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); }
+    if(ex.fr.active) onFracEdit();
     return;
   }
   if(slotName[0]==='n'){
@@ -1427,7 +1462,10 @@ function onSlotTap(slotName){
 function onFracNum(id){
   const p=G.P[G.viewer];
   const c=p.hand.nums.find(x=>x.id===id); if(!c) return;
-  if(c.joker && c.chosenV==null){ openJoker(c,G.viewer,()=>onFracNum(id)); return; }
+  if(c.joker){ openJoker(c,G.viewer,()=>{ fracPickNum(c); }, 'pick'); return; }
+  fracPickNum(c);
+}
+function fracPickNum(c){
   if(G.frac.num===c){ G.frac.num=null; }
   else if(G.frac.den===c){ G.frac.den=null; }
   else if(!G.frac.num){ G.frac.num=c; }
@@ -1438,7 +1476,10 @@ function onFracNum(id){
 function onFracSym(id){
   const p=G.P[G.viewer];
   const c=p.hand.syms.find(x=>x.id===id); if(!c) return;
-  if(c.joker && c.chosenOp==null){ openJoker(c,G.viewer,()=>onFracSym(id)); return; }
+  if(c.joker){ openJoker(c,G.viewer,()=>{ fracPickSym(c); }, 'pick'); return; }
+  fracPickSym(c);
+}
+function fracPickSym(c){
   G.frac.disc = (G.frac.disc===c)?null:c;
   SFX.click(); refreshFrac();
 }
@@ -1461,6 +1502,8 @@ const RULE_CHIPS =
   +'<span class="rchip">정타 <b>×2</b></span>'
   +'</span>';
 $$('.rulebar').forEach(el=>{ el.innerHTML=RULE_CHIPS; });
+/* 모든 버튼은 명시적으로 type="button" (iOS Safari 기본 submit 동작 방지) */
+$$('button:not([type])').forEach(b=>b.setAttribute('type','button'));
 renderHome();
 $('#evalPill').textContent = G.evalMode==='std'?'× 먼저':'← 순서대로';
 </script>
