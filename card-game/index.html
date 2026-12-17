@@ -1105,7 +1105,7 @@ function openShowdown(){
   const title = s.wasDraw ? '무승부 · 팟 분배' : (s.winner===0?'🏆 승리!':'😤 패배');
   $('#sdTitle').textContent = title;
   $('#sdTitle').style.color = s.wasDraw?'#e8dcc0':(s.winner===0?'#7ff0c2':'#ff9b8f');
-  $('#sdExact').innerHTML = s.exactWinner ? '<div class="exactbig">🎯 EXACT HIT! 정타 잭팟 🎯</div>' : '';
+  $('#sdExact').innerHTML = s.exactWinner ? '<div class="exactbig">🎯 EXACT HIT! · '+G.P[s.winner].name+' 정타 잭팟</div>' : '';
   $('#sdBody').innerHTML = rows
     + '<div class="sdwin">'+(s.wasDraw? '팟 '+fmtNum(s.winAmt)+'칩을 나눠 가집니다.'
         : (s.winner===0?'+':'') + fmtNum(s.winAmt)+'칩 → '+G.P[s.winner].name)+'</div>'
