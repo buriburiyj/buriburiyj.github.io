@@ -116,6 +116,8 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
   line-height:1;font-weight:900;letter-spacing:.2px;color:#fff;background:rgba(101,72,188,.78);
   border-radius:5px;padding:1.5px 4px;white-space:nowrap}
 .filled .edt:active{background:rgba(101,72,188,1)}
+.slot.target,.oslot.target{border-color:var(--gold)!important;background:rgba(242,199,86,.16)!important;
+  color:var(--gold)!important;box-shadow:0 0 0 2px rgba(242,199,86,.28)}
 
 /* opponent */
 .opp{flex:0 0 auto;margin-top:4px;border-radius:16px;padding:7px 10px 9px;
@@ -410,7 +412,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
     <div class="expr">
       <div class="expr-row" id="exprRow"></div>
       <div class="resrow" id="resRow">
-        <span class="resdist">카드를 탭해 놓기 · 놓은 칸을 탭하면 해제</span>
+        <span class="resdist">카드를 탭해 놓기 · 칸을 탭하면 해제·자리 지정</span>
       </div>
       <div class="gaugewrap">
         <div class="gauge"><div class="gfill" id="gfill"></div></div>
@@ -452,7 +454,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
       <h3>6. 🎯 정타 잭팟</h3>
       <p>결과가 <b>정확히 1 또는 20</b>이면 <b>EXACT HIT!</b> — 이기면 팟 <b>2배</b> 잭팟이 터집니다.</p>
       <h3 style="margin-top:12px">7. 정정은 한 번에</h3>
-      <p>놓은 숫자·기호 칸을 <b>탭하면 바로 손패로</b> 돌아옵니다. 조커 칸의 <b>수정</b> 뱃지를 누르면 값을 다시 고를 수 있고, 분수 칸의 <b>수정</b>은 분수 수정, <b>✕</b>는 분수 취소예요.</p>
+      <p>놓은 숫자·기호 칸을 <b>탭하면 바로 손패로</b> 돌아오고, <b>빈 칸을 먼저 탭</b>하면 다음에 고른 카드가 그 자리에 들어갑니다. 조커 칸의 <b>수정</b> 뱃지를 누르면 값을 다시 고를 수 있고, 분수 칸의 <b>수정</b>은 분수 수정, <b>✕</b>는 분수 취소예요.</p>
       <p style="margin-top:10px;opacity:.8">상대 패는 쇼다운까지 모두 가려집니다. 추리와 블러핑은 배팅으로!</p>
       <div class="mact"><button class="pri" data-t="close-rules">확인</button></div>
     </div>
@@ -639,7 +641,7 @@ const G={
   phase:'menu', round:0, pot:0, contrib:[0,0], raises:0, acted:[false,false],
   turn:0, viewer:0, cover:null, dealAnim:false,
   P:[], busy:false, bank:{chips:[1000,1000], rounds:0, exact:0},
-  showdown:null, jkTarget:null, jkSel:null, frac:{num:null,den:null,disc:null,pi:0}
+  showdown:null, jkTarget:null, jkSel:null, slotTarget:null, frac:{num:null,den:null,disc:null,pi:0}
 };
 
 function newExpr(){ return {numSlots:[null,null,null,null], opSlots:[null,null,null], fr:{active:false,num:null,den:null,disc:null}}; }
@@ -803,9 +805,20 @@ function cardHTML(c,opt){
     +'<span class="corner">'+(c.joker?'★':c.rank)+'</span><span class="big op">'+ch+'</span>'
     +(c.joker?'<span class="tag">JOKER</span>':'<span class="corner br">'+c.suit+'</span>')+'</div>';
 }
+function isTarget(k,i){ return !!G.slotTarget && G.slotTarget.k===k && G.slotTarget.i===i; }
+function canSlotTake(p,k,i,c){
+  const ex=p.ex;
+  if(k==='n') return c.kind==='num' && i>=0 && i<ex.numSlots.length && !ex.numSlots[i] && !(ex.fr.active && i===0);
+  return c.kind==='sym' && i>=0 && i<ex.opSlots.length && !ex.opSlots[i] && i < (ex.fr.active?2:3);
+}
+function placeInto(p,k,i,c){
+  if(!canSlotTake(p,k,i,c)) return false;
+  (k==='n'?p.ex.numSlots:p.ex.opSlots)[i]=c;
+  return true;
+}
 function slotHTML(p,i){
   const c=p.ex.numSlots[i];
-  if(!c) return '<div class="slot" data-slot="n'+i+'">·</div>';
+  if(!c) return '<div class="slot'+(isTarget('n',i)?' target':'')+'" data-slot="n'+i+'">·</div>';
   const v=cval(c); const val=(v==null?'?':v);
   const face=c.joker?'★':c.suit;
   return '<div class="slot filled'+(isRed(c)||c.joker?' red':'')+'" data-slot="n'+i+'" title="탭하면 손패로">'
@@ -815,7 +828,7 @@ function slotHTML(p,i){
 }
 function opSlotHTML(p,i){
   const c=p.ex.opSlots[i];
-  if(!c) return '<div class="oslot empty" data-slot="o'+i+'">?</div>';
+  if(!c) return '<div class="oslot empty'+(isTarget('o',i)?' target':'')+'" data-slot="o'+i+'">?</div>';
   return '<div class="oslot filled" data-slot="o'+i+'" title="탭하면 손패로">'+opShow(cop(c))
     +(c.joker?'<span class="edt" data-jke="'+c.id+'" role="button" aria-label="조커 기호 수정">수정</span>':'')
     +'<span class="rm">✕</span></div>';
@@ -950,7 +963,7 @@ function startGame(mode){
 function startRound(){
   G.round++; G.bank.rounds++;
   G.pot=0; G.contrib=[0,0]; G.raises=0; G.acted=[false,false];
-  G.cover=null; G.showdown=null; G.busy=false;
+  G.cover=null; G.showdown=null; G.busy=false; G.slotTarget=null;
 
   const deck=makeDeck();
   shuffle(deck.nums); shuffle(deck.syms);
@@ -1268,7 +1281,7 @@ function applyFracFromModal(){
   prev.opSlots.forEach(c=>{ if(c && c!==f.disc && c!==f.num && c!==f.den && keepO.indexOf(c)<0) keepO.push(c); });
   ex.opSlots[0]=keepO[0]||null;
   ex.opSlots[1]=keepO[1]||null;
-  p.ex=ex;
+  p.ex=ex; G.slotTarget=null;
   closeModal('mFrac'); SFX.place();
   toast(f.edit?'분수 수정 완료!':'분수 완성! 남은 숫자 2장 · 기호 2장을 놓으세요',2200);
   render();
@@ -1316,10 +1329,10 @@ function handleT(k,el,ev){
     case 'frac': openFrac(); break;
     case 'frac-unset': {
       const p=G.P[G.viewer];
-      if(p.ex.fr.active){ p.ex.fr={active:false,num:null,den:null,disc:null}; SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); }
+      if(p.ex.fr.active){ p.ex.fr={active:false,num:null,den:null,disc:null}; G.slotTarget=null; SFX.click(); toast('분수 취소 — 카드가 돌아왔어요'); render(); }
       break;
     }
-    case 'clear': { G.P[G.viewer].ex=newExpr(); SFX.click(); toast('전체 비우기'); render(); break; }
+    case 'clear': { G.P[G.viewer].ex=newExpr(); G.slotTarget=null; SFX.click(); toast('전체 비우기'); render(); break; }
     case 'frac-cancel': closeModal('mFrac'); break;
     case 'frac-ok': applyFracFromModal(); break;
     case 'bet': humanBuildDone(); break;
@@ -1366,6 +1379,15 @@ function onCardTap(id){
     ex.opSlots.forEach((s,i)=>{ if(s===c){ ex.opSlots[i]=null; hit=true; } });
     SFX.click(); if(hit) toast('카드를 뺐어요'); render(); return;
   }
+  const t=G.slotTarget;
+  if(t && canSlotTake(p,t.k,t.i,c)){
+    if(c.joker && (c.kind==='num'?c.chosenV==null:c.chosenOp==null)){
+      openJoker(c,G.viewer,function(){ placeInto(p,t.k,t.i,c); G.slotTarget=null; SFX.place(); render(); });
+      return;
+    }
+    placeInto(p,t.k,t.i,c); G.slotTarget=null; SFX.place(); render(); return;
+  }
+  G.slotTarget=null;
   if(c.joker){ openJoker(c,G.viewer); return; }
   if(placeCard(p,c)){ SFX.place(); render(); }
   else toast('이 종류의 칸이 다 찼어요');
@@ -1392,10 +1414,14 @@ function onSlotTap(slotName){
   }
   if(slotName[0]==='n'){
     const i=+slotName.slice(1);
-    if(ex.numSlots[i]){ ex.numSlots[i]=null; SFX.click(); render(); }
+    if(ex.numSlots[i]){ ex.numSlots[i]=null; G.slotTarget=null; SFX.click(); toast('카드를 뺐어요'); render(); }
+    else if(isTarget('n',i)){ G.slotTarget=null; SFX.click(); render(); }
+    else { G.slotTarget={k:'n',i:i}; SFX.click(); toast('이 칸에 놓을 카드를 탭하세요',1500); render(); }
   } else if(slotName[0]==='o'){
     const i=+slotName.slice(1);
-    if(ex.opSlots[i]){ ex.opSlots[i]=null; SFX.click(); render(); }
+    if(ex.opSlots[i]){ ex.opSlots[i]=null; G.slotTarget=null; SFX.click(); toast('카드를 뺐어요'); render(); }
+    else if(isTarget('o',i)){ G.slotTarget=null; SFX.click(); render(); }
+    else { G.slotTarget={k:'o',i:i}; SFX.click(); toast('이 칸에 놓을 기호를 탭하세요',1500); render(); }
   }
 }
 function onFracNum(id){
