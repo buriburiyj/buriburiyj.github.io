@@ -23,6 +23,10 @@
 | GET | `/auth/google/callback` | — | Google 콜백 → `#auth=<token>`으로 사이트 복귀 |
 | GET | `/auth/github/start` | — | GitHub OAuth 시작 (`?origin=&path=`로 복귀 대상 지정, scope `read:user user:email`) |
 | GET | `/auth/github/callback` | — | GitHub 콜백 → 토큰 교환 → primary verified 이메일(없으면 공개 이메일/`github:<login>`)으로 계정 생성·연결 → `#auth=<token>`으로 사이트 복귀 |
+| GET | `/auth/kakao/start` | — | Kakao OAuth 시작 (`?origin=&path=`로 복귀 대상 지정) → kauth.kakao.com |
+| GET | `/auth/kakao/callback` | — | Kakao 콜백 → 토큰 교환 → 카카오계정 이메일(동의·검증된 경우) 또는 `kakao:<id>`로 계정 생성·연결 → `#auth=<token>`으로 사이트 복귀 |
+| GET | `/auth/naver/start` | — | Naver OAuth 시작 (`?origin=&path=`로 복귀 대상 지정) → nid.naver.com |
+| GET | `/auth/naver/callback` | — | Naver 콜백 → 토큰 교환 → 네이버 프로필 이메일(있으면) 또는 `naver:<id>`로 계정 생성·연결 → `#auth=<token>`으로 사이트 복귀 |
 
 `topics`: `changes`(무료 모델 추가·중단) · `daily`(일일 요약) · `deals`(신규 0원 혜택)
 
@@ -41,6 +45,12 @@ CORS 허용: `https://buriburiyj.github.io`, `https://buriburiyejun.github.io`, 
 | `GITHUB_CLIENT_ID` | Secret (선택) | GitHub OAuth App 클라이언트 ID (`free-ai`, client `Ov23lieWrWmrEYLaBBS2`) |
 | `GITHUB_CLIENT_SECRET` | Secret (선택) | GitHub OAuth App 클라이언트 시크릿 (vault `GITHUB_CLIENT_SECRET`에도 저장) |
 | `GITHUB_REDIRECT_URI` | Var (선택) | 기본 `<worker origin>/auth/github/callback` |
+| `KAKAO_CLIENT_ID` | Secret (선택) | Kakao REST API 키 (JavaScript 키 아님). 설정하면 카카오 로그인 버튼 활성화 |
+| `KAKAO_CLIENT_SECRET` | Secret (선택) | 카카오 로그인 Client Secret — 콘솔에서 "사용"으로 켠 경우에만 필요(기본 비활성) |
+| `KAKAO_REDIRECT_URI` | Var (선택) | 기본 `<worker origin>/auth/kakao/callback` |
+| `NAVER_CLIENT_ID` | Secret (선택) | Naver 로그인 Client ID |
+| `NAVER_CLIENT_SECRET` | Secret (선택) | Naver 로그인 Client Secret (vault `NAVER_CLIENT_SECRET`에도 저장) |
+| `NAVER_REDIRECT_URI` | Var (선택) | 기본 `<worker origin>/auth/naver/callback` |
 | `RESEND_FROM` | Var (선택) | 기본 `free-ai <onboarding@resend.dev>`. 도메인 인증 후 주소로 변경 권장. |
 | `RESEND_REPLY_TO` | Var (선택) | 답장 받을 주소. |
 

@@ -19,6 +19,10 @@
  *   GET  /auth/google/callback           Google OAuth 콜백 → 사이트로 토큰 전달
  *   GET  /auth/github/start              GitHub OAuth 시작 → github.com/login/oauth/authorize
  *   GET  /auth/github/callback           GitHub OAuth 콜백 → 사이트로 토큰 전달
+ *   GET  /auth/kakao/start               Kakao OAuth 시작 → kauth.kakao.com/oauth/authorize
+ *   GET  /auth/kakao/callback            Kakao OAuth 콜백 → 사이트로 토큰 전달
+ *   GET  /auth/naver/start               Naver OAuth 시작 → nid.naver.com/oauth2.0/authorize
+ *   GET  /auth/naver/callback            Naver OAuth 콜백 → 사이트로 토큰 전달
  *
  * 바인딩·시크릿
  *   KV    SUBS                 구독자 저장소 (key: sub:<email>, user:<email>, oauth_state:<state>)
@@ -31,6 +35,12 @@
  *   Secret GITHUB_CLIENT_ID    GitHub OAuth App 클라이언트 ID (선택)
  *   Secret GITHUB_CLIENT_SECRET GitHub OAuth App 클라이언트 시크릿 (선택)
  *   Var   GITHUB_REDIRECT_URI  선택. 기본 <worker origin>/auth/github/callback
+ *   Secret KAKAO_CLIENT_ID     Kakao REST API 키 (JavaScript 키 아님, 선택)
+ *   Secret KAKAO_CLIENT_SECRET 카카오 로그인 Client Secret (콘솔에서 활성화한 경우만, 선택)
+ *   Var   KAKAO_REDIRECT_URI   선택. 기본 <worker origin>/auth/kakao/callback
+ *   Secret NAVER_CLIENT_ID     Naver 로그인 Client ID (선택)
+ *   Secret NAVER_CLIENT_SECRET Naver 로그인 Client Secret (선택)
+ *   Var   NAVER_REDIRECT_URI   선택. 기본 <worker origin>/auth/naver/callback
  *   Var   RESEND_FROM          선택. 기본 "free-ai <onboarding@resend.dev>"
  *   Var   RESEND_REPLY_TO      선택. reply_to 주소
  */
@@ -62,7 +72,7 @@ export default {
     try {
       switch (url.pathname) {
         case "/":
-          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback"] }, 200, cors);
+          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
         case "/health":
           return handleHealth(env, cors);
         case "/subscribe":
@@ -99,6 +109,18 @@ export default {
         case "/auth/github/callback":
           if (request.method !== "GET") return methodNotAllowed(cors);
           return await handleGithubCallback(request, url, env);
+        case "/auth/kakao/start":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleKakaoStart(request, url, env, cors);
+        case "/auth/kakao/callback":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleKakaoCallback(request, url, env);
+        case "/auth/naver/start":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleNaverStart(request, url, env, cors);
+        case "/auth/naver/callback":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleNaverCallback(request, url, env);
         default:
           return json({ ok: false, error: "not_found" }, 404, cors);
       }
@@ -337,6 +359,8 @@ function handleHealth(env, cors) {
     auth_configured: !!env.AUTH_SECRET,
     google_configured: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
     github_configured: !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
+    kakao_configured: !!(env.KAKAO_CLIENT_ID && env.AUTH_SECRET),
+    naver_configured: !!(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET && env.AUTH_SECRET),
     time: new Date().toISOString()
   }, 200, cors);
 }
@@ -703,7 +727,7 @@ async function readJsonBody(request, maxBytes) {
 }
 
 function publicUser(user) {
-  const provider = user.provider || (user.hash ? "password" : (user.googleSub ? "google" : (user.githubSub ? "github" : "password")));
+  const provider = user.provider || (user.hash ? "password" : (user.googleSub ? "google" : (user.githubSub ? "github" : (user.kakaoSub ? "kakao" : (user.naverSub ? "naver" : "password")))));
   return {
     email: user.email,
     provider,
@@ -712,7 +736,11 @@ function publicUser(user) {
     has_password: !!user.hash,
     google_linked: !!user.googleSub,
     github_linked: !!user.githubSub,
-    github_login: user.githubLogin || null
+    github_login: user.githubLogin || null,
+    kakao_linked: !!user.kakaoSub,
+    kakao_nickname: user.kakaoNickname || null,
+    naver_linked: !!user.naverSub,
+    naver_nickname: user.naverNickname || null
   };
 }
 
@@ -783,6 +811,8 @@ async function handleSignup(request, env, cors) {
   if (existing) {
     if (existing.googleSub && !existing.hash) return json({ ok: false, error: "use_google" }, 409, cors);
     if (existing.githubSub && !existing.hash) return json({ ok: false, error: "use_github" }, 409, cors);
+    if (existing.kakaoSub && !existing.hash) return json({ ok: false, error: "use_kakao" }, 409, cors);
+    if (existing.naverSub && !existing.hash) return json({ ok: false, error: "use_naver" }, 409, cors);
     return json({ ok: false, error: "email_taken" }, 409, cors);
   }
 
@@ -820,6 +850,8 @@ async function handleLogin(request, env, cors) {
   if (!user || !user.hash || !user.salt) {
     if (user && user.googleSub) return json({ ok: false, error: "use_google" }, 401, cors);
     if (user && user.githubSub) return json({ ok: false, error: "use_github" }, 401, cors);
+    if (user && user.kakaoSub) return json({ ok: false, error: "use_kakao" }, 401, cors);
+    if (user && user.naverSub) return json({ ok: false, error: "use_naver" }, 401, cors);
     return json({ ok: false, error: "invalid_credentials" }, 401, cors);
   }
   const hash = await pbkdf2Hex(password, user.salt, user.iter || AUTH_ITER);
@@ -1098,5 +1130,267 @@ async function handleGithubCallback(request, url, env) {
   }
   await env.SUBS.put(key, JSON.stringify(user));
   const session = await issueSessionToken(env, email, user.pv || 1);
+  return authRedirect(target, "auth=" + encodeURIComponent(session.token));
+}
+
+/* ------------------------------------------------------------------ Kakao OAuth */
+
+const KAKAO_AUTH_ENDPOINT = "https://kauth.kakao.com/oauth/authorize";
+const KAKAO_TOKEN_ENDPOINT = "https://kauth.kakao.com/oauth/token";
+const KAKAO_USER_ENDPOINT = "https://kapi.kakao.com/v2/user/me";
+
+function kakaoConfigured(env) {
+  /* Client Secret은 Kakao 콘솔에서 "사용"으로 켠 경우에만 필요(기본 비활성) */
+  return !!(env.KAKAO_CLIENT_ID && env.AUTH_SECRET);
+}
+
+function kakaoRedirectUri(env, request) {
+  return env.KAKAO_REDIRECT_URI || (new URL(request.url).origin + "/auth/kakao/callback");
+}
+
+async function handleKakaoStart(request, url, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!kakaoConfigured(env)) return json({ ok: false, error: "kakao_not_configured" }, 503, cors);
+  const state = randomHex(24);
+  let target = SITE_URL + "#";
+  const ro = url.searchParams.get("origin") || "";
+  const rp = url.searchParams.get("path") || "";
+  if (ro && allowedOrigin(ro) && ro !== "null") {
+    const path = rp && /^\/(?!\/)/.test(rp) ? rp : "/";
+    target = ro + path + "#";
+  }
+  await env.SUBS.put("oauth_state:" + state, JSON.stringify({ target, ts: Date.now(), provider: "kakao" }), { expirationTtl: 600 });
+  const params = new URLSearchParams({
+    client_id: env.KAKAO_CLIENT_ID,
+    redirect_uri: kakaoRedirectUri(env, request),
+    response_type: "code",
+    state: state
+  });
+  return new Response(null, { status: 302, headers: { Location: KAKAO_AUTH_ENDPOINT + "?" + params.toString(), "Cache-Control": "no-store" } });
+}
+
+async function handleKakaoCallback(request, url, env) {
+  const err = url.searchParams.get("error");
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  let record = null;
+  if (state) {
+    try { record = await env.SUBS.get("oauth_state:" + state, "json"); } catch (_) {}
+    try { await env.SUBS.delete("oauth_state:" + state); } catch (_) {}
+  }
+  const target = (record && record.target) || (SITE_URL + "#");
+  if (!kakaoConfigured(env)) return authRedirect(target, "auth_error=kakao_not_configured");
+  if (err) return authRedirect(target, "auth_error=kakao_denied");
+  if (!code || !state || !record) return authRedirect(target, "auth_error=kakao_invalid_state");
+
+  const form = new URLSearchParams({
+    grant_type: "authorization_code",
+    client_id: env.KAKAO_CLIENT_ID,
+    redirect_uri: kakaoRedirectUri(env, request),
+    code: code
+  });
+  if (env.KAKAO_CLIENT_SECRET) form.set("client_secret", env.KAKAO_CLIENT_SECRET);
+  let tokenData = null;
+  try {
+    const r = await fetch(KAKAO_TOKEN_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json" },
+      body: form.toString()
+    });
+    tokenData = await r.json();
+    if (!r.ok || !tokenData || tokenData.error || !tokenData.access_token) return authRedirect(target, "auth_error=kakao_token_exchange_failed");
+  } catch (_) {
+    return authRedirect(target, "auth_error=kakao_token_exchange_failed");
+  }
+
+  let kUser = null;
+  try {
+    const r = await fetch(KAKAO_USER_ENDPOINT, {
+      headers: { "Authorization": "Bearer " + tokenData.access_token, "Accept": "application/json" }
+    });
+    kUser = await r.json();
+    if (!r.ok || !kUser || !kUser.id) return authRedirect(target, "auth_error=kakao_user_failed");
+  } catch (_) {
+    return authRedirect(target, "auth_error=kakao_user_failed");
+  }
+
+  const kId = String(kUser.id);
+  const acc = kUser.kakao_account || {};
+  const props = kUser.properties || {};
+  const nickname = String((acc.profile && acc.profile.nickname) || props.nickname || "").slice(0, 80);
+  /* 이메일 동의 항목이 없거나 미검증이면 이메일을 쓰지 않고 kakao:{id} 계정으로 */
+  let email = "";
+  if (acc.email && acc.is_email_valid !== false && acc.is_email_verified !== false) {
+    const e = normalizeEmail(acc.email);
+    if (validEmail(e)) email = e;
+  }
+  const synthetic = "kakao:" + kId;
+  let key = "user:" + (email || synthetic);
+  let user = null;
+  try { user = await env.SUBS.get(key, "json"); } catch (_) {}
+  /* 이전에 이메일 없이 만든 kakao:{id} 계정이 있으면 이메일 계정으로 옮겨 연결 */
+  if (email && !user) {
+    let syn = null;
+    try { syn = await env.SUBS.get("user:" + synthetic, "json"); } catch (_) {}
+    if (syn) {
+      user = syn;
+      user.email = email;
+      await env.SUBS.delete("user:" + synthetic);
+    }
+  }
+  const now = new Date().toISOString();
+  if (!user) {
+    user = {
+      email: email || synthetic,
+      provider: "kakao",
+      kakaoId: kId,
+      kakaoNickname: nickname,
+      kakaoSub: kId,
+      pv: 1,
+      createdAt: now,
+      updatedAt: now,
+      state: {},
+      stateUpdatedAt: null
+    };
+  } else {
+    user.kakaoId = kId;
+    user.kakaoNickname = nickname;
+    user.kakaoSub = kId;
+    if (!user.hash && !user.googleSub && !user.githubSub && !user.naverSub) user.provider = "kakao";
+    user.updatedAt = now;
+    user.pv = user.pv || 1;
+    if (!user.state) user.state = {};
+  }
+  await env.SUBS.put("user:" + user.email, JSON.stringify(user));
+  const session = await issueSessionToken(env, user.email, user.pv || 1);
+  return authRedirect(target, "auth=" + encodeURIComponent(session.token));
+}
+
+/* ------------------------------------------------------------------ Naver OAuth */
+
+const NAVER_AUTH_ENDPOINT = "https://nid.naver.com/oauth2.0/authorize";
+const NAVER_TOKEN_ENDPOINT = "https://nid.naver.com/oauth2.0/token";
+const NAVER_USER_ENDPOINT = "https://openapi.naver.com/v1/nid/me";
+
+function naverConfigured(env) {
+  return !!(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET && env.AUTH_SECRET);
+}
+
+function naverRedirectUri(env, request) {
+  return env.NAVER_REDIRECT_URI || (new URL(request.url).origin + "/auth/naver/callback");
+}
+
+async function handleNaverStart(request, url, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!naverConfigured(env)) return json({ ok: false, error: "naver_not_configured" }, 503, cors);
+  const state = randomHex(24);
+  let target = SITE_URL + "#";
+  const ro = url.searchParams.get("origin") || "";
+  const rp = url.searchParams.get("path") || "";
+  if (ro && allowedOrigin(ro) && ro !== "null") {
+    const path = rp && /^\/(?!\/)/.test(rp) ? rp : "/";
+    target = ro + path + "#";
+  }
+  await env.SUBS.put("oauth_state:" + state, JSON.stringify({ target, ts: Date.now(), provider: "naver" }), { expirationTtl: 600 });
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: env.NAVER_CLIENT_ID,
+    redirect_uri: naverRedirectUri(env, request),
+    state: state
+  });
+  return new Response(null, { status: 302, headers: { Location: NAVER_AUTH_ENDPOINT + "?" + params.toString(), "Cache-Control": "no-store" } });
+}
+
+async function handleNaverCallback(request, url, env) {
+  const err = url.searchParams.get("error");
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  let record = null;
+  if (state) {
+    try { record = await env.SUBS.get("oauth_state:" + state, "json"); } catch (_) {}
+    try { await env.SUBS.delete("oauth_state:" + state); } catch (_) {}
+  }
+  const target = (record && record.target) || (SITE_URL + "#");
+  if (!naverConfigured(env)) return authRedirect(target, "auth_error=naver_not_configured");
+  if (err) return authRedirect(target, "auth_error=naver_denied");
+  if (!code || !state || !record) return authRedirect(target, "auth_error=naver_invalid_state");
+
+  const qp = new URLSearchParams({
+    grant_type: "authorization_code",
+    client_id: env.NAVER_CLIENT_ID,
+    client_secret: env.NAVER_CLIENT_SECRET,
+    code: code,
+    state: state
+  });
+  let tokenData = null;
+  try {
+    const r = await fetch(NAVER_TOKEN_ENDPOINT + "?" + qp.toString(), {
+      method: "GET",
+      headers: { "Accept": "application/json" }
+    });
+    tokenData = await r.json();
+    if (!r.ok || !tokenData || tokenData.error || !tokenData.access_token) return authRedirect(target, "auth_error=naver_token_exchange_failed");
+  } catch (_) {
+    return authRedirect(target, "auth_error=naver_token_exchange_failed");
+  }
+
+  let profile = null;
+  try {
+    const r = await fetch(NAVER_USER_ENDPOINT, {
+      headers: { "Authorization": "Bearer " + tokenData.access_token, "Accept": "application/json" }
+    });
+    const body = await r.json();
+    if (!r.ok || !body || body.resultcode !== "00" || !body.response || !body.response.id) return authRedirect(target, "auth_error=naver_user_failed");
+    profile = body.response;
+  } catch (_) {
+    return authRedirect(target, "auth_error=naver_user_failed");
+  }
+
+  const nId = String(profile.id);
+  const nickname = String(profile.nickname || profile.name || "").slice(0, 80);
+  let email = "";
+  if (profile.email) {
+    const e = normalizeEmail(profile.email);
+    if (validEmail(e)) email = e;
+  }
+  const synthetic = "naver:" + nId;
+  let key = "user:" + (email || synthetic);
+  let user = null;
+  try { user = await env.SUBS.get(key, "json"); } catch (_) {}
+  /* 이전에 이메일 없이 만든 naver:{id} 계정이 있으면 이메일 계정으로 옮겨 연결 */
+  if (email && !user) {
+    let syn = null;
+    try { syn = await env.SUBS.get("user:" + synthetic, "json"); } catch (_) {}
+    if (syn) {
+      user = syn;
+      user.email = email;
+      await env.SUBS.delete("user:" + synthetic);
+    }
+  }
+  const now = new Date().toISOString();
+  if (!user) {
+    user = {
+      email: email || synthetic,
+      provider: "naver",
+      naverId: nId,
+      naverNickname: nickname,
+      naverSub: nId,
+      pv: 1,
+      createdAt: now,
+      updatedAt: now,
+      state: {},
+      stateUpdatedAt: null
+    };
+  } else {
+    user.naverId = nId;
+    user.naverNickname = nickname;
+    user.naverSub = nId;
+    if (!user.hash && !user.googleSub && !user.githubSub && !user.kakaoSub) user.provider = "naver";
+    user.updatedAt = now;
+    user.pv = user.pv || 1;
+    if (!user.state) user.state = {};
+  }
+  await env.SUBS.put("user:" + user.email, JSON.stringify(user));
+  const session = await issueSessionToken(env, user.email, user.pv || 1);
   return authRedirect(target, "auth=" + encodeURIComponent(session.token));
 }

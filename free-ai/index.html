@@ -397,7 +397,7 @@
   .auth-oauth{display:flex;flex-direction:column;gap:8px}
   .btn.auth-google{width:100%;gap:8px;min-height:40px;font-size:13.5px}
   .btn.auth-google svg{width:16px;height:16px;flex:none}
-  .btn.auth-github svg{fill:currentColor;opacity:.88}
+  .btn.auth-github svg,.btn.auth-kakao svg,.btn.auth-naver svg{fill:currentColor;opacity:.88}
   .auth-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:12px 0 0}
   @media (max-width:480px){ .user-email{max-width:64px} .top-actions{gap:3px} .user-chip{padding:2px 3px 2px 7px} }
 
@@ -1012,6 +1012,14 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <span data-i18n="authGithub">GitHub로 계속하기</span>
       </button>
+      <button type="button" class="btn auth-google auth-kakao" id="auth-kakao">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.7c-3.5 0-6.3 2.3-6.3 5.1 0 1.8 1.1 3.4 2.8 4.3-.1.5-.5 1.7-.6 2 0 .1.1.2.2.1.1 0 1.9-1.3 2.4-1.6.5.1 1 .1 1.5.1 3.5 0 6.3-2.3 6.3-5.1S11.5 1.7 8 1.7z"/></svg>
+        <span data-i18n="authKakao">카카오로 계속하기</span>
+      </button>
+      <button type="button" class="btn auth-google auth-naver" id="auth-naver">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 2.4h3.2l3.6 5.3V2.4h2.9v11.2H9.1L5.5 8.2v5.4H2.6z"/></svg>
+        <span data-i18n="authNaver">네이버로 계속하기</span>
+      </button>
     </div>
     <p class="auth-note" data-i18n="authNote"></p>
   </div>
@@ -1233,6 +1241,8 @@ const I18N = {
     authErrTaken: "이미 가입된 이메일입니다. 로그인하세요.",
     authErrUseGoogle: "이 이메일은 Google로 가입되어 있습니다. ‘Google로 계속하기’를 누르세요.",
     authErrUseGithub: "이 이메일은 GitHub로 가입되어 있습니다. ‘GitHub로 계속하기’를 누르세요.",
+    authErrUseKakao: "이 이메일은 카카오로 가입되어 있습니다. ‘카카오로 계속하기’를 누르세요.",
+    authErrUseNaver: "이 이메일은 네이버로 가입되어 있습니다. ‘네이버로 계속하기’를 누르세요.",
     authErrNet: "서버에 연결하지 못했습니다. 네트워크를 확인하세요.",
     authErrUnknown: "요청에 실패했습니다. 잠시 후 다시 시도하세요.",
     authGoogleUnavailable: "Google 로그인이 아직 설정되지 않았습니다.",
@@ -1240,6 +1250,14 @@ const I18N = {
     authGithub: "GitHub로 계속하기",
     authGithubUnavailable: "GitHub 로그인이 아직 설정되지 않았습니다.",
     authGithubDenied: "GitHub 로그인이 취소되었거나 실패했습니다.",
+    authKakao: "카카오로 계속하기",
+    authKakaoUnavailable: "카카오 로그인이 아직 설정되지 않았습니다.",
+    authKakaoDenied: "카카오 로그인이 취소되었거나 실패했습니다.",
+    authNaver: "네이버로 계속하기",
+    authNaverUnavailable: "네이버 로그인이 아직 설정되지 않았습니다.",
+    authNaverDenied: "네이버 로그인이 취소되었거나 실패했습니다.",
+    authKakaoUser: "카카오 사용자",
+    authNaverUser: "네이버 사용자",
     authExpired: "로그인이 만료되었습니다. 다시 로그인하세요."
   },
   en: {
@@ -1453,6 +1471,8 @@ const I18N = {
     authErrTaken: "This email is already registered. Try signing in.",
     authErrUseGoogle: "This email was registered with Google. Use “Continue with Google”.",
     authErrUseGithub: "This email was registered with GitHub. Use “Continue with GitHub”.",
+    authErrUseKakao: "This email was registered with Kakao. Use “Continue with Kakao”.",
+    authErrUseNaver: "This email was registered with Naver. Use “Continue with Naver”.",
     authErrNet: "Could not reach the server. Check your connection.",
     authErrUnknown: "Request failed. Please try again shortly.",
     authGoogleUnavailable: "Google sign-in is not configured yet.",
@@ -1460,6 +1480,14 @@ const I18N = {
     authGithub: "Continue with GitHub",
     authGithubUnavailable: "GitHub sign-in is not configured yet.",
     authGithubDenied: "GitHub sign-in was cancelled or failed.",
+    authKakao: "Continue with Kakao",
+    authKakaoUnavailable: "Kakao sign-in is not configured yet.",
+    authKakaoDenied: "Kakao sign-in was cancelled or failed.",
+    authNaver: "Continue with Naver",
+    authNaverUnavailable: "Naver sign-in is not configured yet.",
+    authNaverDenied: "Naver sign-in was cancelled or failed.",
+    authKakaoUser: "Kakao user",
+    authNaverUser: "Naver user",
     authExpired: "Your session expired. Please sign in again."
   },
   ja: {
@@ -1673,6 +1701,8 @@ const I18N = {
     authErrTaken: "このメールは既に登録されています。ログインしてください。",
     authErrUseGoogle: "このメールは Google で登録されています。「Google で続行」を押してください。",
     authErrUseGithub: "このメールは GitHub で登録されています。「GitHub で続行」を押してください。",
+    authErrUseKakao: "このメールは Kakao で登録されています。「Kakao で続行」を押してください。",
+    authErrUseNaver: "このメールは Naver で登録されています。「Naver で続行」を押してください。",
     authErrNet: "サーバーに接続できませんでした。ネットワークを確認してください。",
     authErrUnknown: "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
     authGoogleUnavailable: "Google ログインはまだ設定されていません。",
@@ -1680,6 +1710,14 @@ const I18N = {
     authGithub: "GitHub で続行",
     authGithubUnavailable: "GitHub ログインはまだ設定されていません。",
     authGithubDenied: "GitHub ログインがキャンセルされたか失敗しました。",
+    authKakao: "Kakao で続行",
+    authKakaoUnavailable: "Kakao ログインはまだ設定されていません。",
+    authKakaoDenied: "Kakao ログインがキャンセルされたか失敗しました。",
+    authNaver: "Naver で続行",
+    authNaverUnavailable: "Naver ログインはまだ設定されていません。",
+    authNaverDenied: "Naver ログインがキャンセルされたか失敗しました。",
+    authKakaoUser: "Kakao ユーザー",
+    authNaverUser: "Naver ユーザー",
     authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。"
   }
 };
@@ -3469,6 +3507,8 @@ let authMode = "login";
 let authBusy = false;
 let googleAvailable = null;
 let githubAvailable = null;
+let kakaoAvailable = null;
+let naverAvailable = null;
 let syncTimer = null;
 let cloudApplying = false;
 
@@ -3575,15 +3615,25 @@ function authErrorKey(code){
     case "invalid_credentials": return "authErrInvalid";
     case "use_google": return "authErrUseGoogle";
     case "use_github": return "authErrUseGithub";
+    case "use_kakao": return "authErrUseKakao";
+    case "use_naver": return "authErrUseNaver";
     default: return "authErrUnknown";
   }
+}
+function authDisplayName(u){
+  if (!u) return "";
+  const em = String(u.email || "");
+  if (em.indexOf("kakao:") === 0) return u.kakao_nickname ? (u.kakao_nickname + " · " + t("authKakaoUser")) : t("authKakaoUser");
+  if (em.indexOf("naver:") === 0) return u.naver_nickname ? (u.naver_nickname + " · " + t("authNaverUser")) : t("authNaverUser");
+  return em;
 }
 function updateAuthUI(){
   const open = $("auth-open"), chip = $("user-chip"), em = $("user-email");
   if (!open || !chip) return;
   if (authUser){
     open.hidden = true; chip.hidden = false;
-    em.textContent = authUser.email; em.title = authUser.email;
+    const nm = authDisplayName(authUser);
+    em.textContent = nm; em.title = nm;
   } else {
     open.hidden = false; chip.hidden = true;
     em.textContent = "";
@@ -3628,16 +3678,20 @@ function signOutLocal(){
   updateAuthUI();
 }
 async function checkGoogleAvailable(){
-  if (googleAvailable === null || githubAvailable === null){
+  if (googleAvailable === null || githubAvailable === null || kakaoAvailable === null || naverAvailable === null){
     try {
       const r = await fetch(NOTIFY_API + "/health", {cache: "no-store"});
       const d = await r.json();
       googleAvailable = !!(d && d.google_configured);
       githubAvailable = !!(d && d.github_configured);
-    } catch (e) { googleAvailable = false; githubAvailable = false; }
+      kakaoAvailable = !!(d && d.kakao_configured);
+      naverAvailable = !!(d && d.naver_configured);
+    } catch (e) { googleAvailable = false; githubAvailable = false; kakaoAvailable = false; naverAvailable = false; }
   }
   updateGoogleBtn();
   updateGithubBtn();
+  updateKakaoBtn();
+  updateNaverBtn();
 }
 function updateGoogleBtn(){
   const b = $("auth-google");
@@ -3650,6 +3704,18 @@ function updateGithubBtn(){
   if (!b) return;
   b.disabled = githubAvailable === false;
   b.title = githubAvailable === false ? t("authGithubUnavailable") : "";
+}
+function updateKakaoBtn(){
+  const b = $("auth-kakao");
+  if (!b) return;
+  b.disabled = kakaoAvailable === false;
+  b.title = kakaoAvailable === false ? t("authKakaoUnavailable") : "";
+}
+function updateNaverBtn(){
+  const b = $("auth-naver");
+  if (!b) return;
+  b.disabled = naverAvailable === false;
+  b.title = naverAvailable === false ? t("authNaverUnavailable") : "";
 }
 async function authAfterToken(token){
   saveAuthToken(token);
@@ -3680,7 +3746,8 @@ async function initAuth(){
       const ok = await authAfterToken(tk);
       if (!ok) toast(t("authErrUnknown"));
     } else if (ae){
-      toast(t(String(ae).indexOf("github") === 0 ? "authGithubDenied" : "authGoogleDenied"));
+      const k = String(ae).indexOf("github") === 0 ? "authGithubDenied" : (String(ae).indexOf("kakao") === 0 ? "authKakaoDenied" : (String(ae).indexOf("naver") === 0 ? "authNaverDenied" : "authGoogleDenied"));
+      toast(t(k));
     }
   }
   updateAuthUI();
@@ -3714,6 +3781,16 @@ $("auth-google").addEventListener("click", () => {
 $("auth-github").addEventListener("click", () => {
   if (githubAvailable === false){ setAuthMsg("err", "authGithubUnavailable"); return; }
   const u = NOTIFY_API + "/auth/github/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
+  location.href = u;
+});
+$("auth-kakao").addEventListener("click", () => {
+  if (kakaoAvailable === false){ setAuthMsg("err", "authKakaoUnavailable"); return; }
+  const u = NOTIFY_API + "/auth/kakao/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
+  location.href = u;
+});
+$("auth-naver").addEventListener("click", () => {
+  if (naverAvailable === false){ setAuthMsg("err", "authNaverUnavailable"); return; }
+  const u = NOTIFY_API + "/auth/naver/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
   location.href = u;
 });
 $("auth-logout").addEventListener("click", () => {
