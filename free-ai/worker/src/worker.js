@@ -17,6 +17,8 @@
  *   PUT  /user/state   (Bearer)          {state} 저장 (API 키는 저장하지 않음)
  *   GET  /auth/google/start              Google OAuth 시작 → accounts.google.com
  *   GET  /auth/google/callback           Google OAuth 콜백 → 사이트로 토큰 전달
+ *   GET  /auth/github/start              GitHub OAuth 시작 → github.com/login/oauth/authorize
+ *   GET  /auth/github/callback           GitHub OAuth 콜백 → 사이트로 토큰 전달
  *
  * 바인딩·시크릿
  *   KV    SUBS                 구독자 저장소 (key: sub:<email>, user:<email>, oauth_state:<state>)
@@ -26,6 +28,9 @@
  *   Secret GOOGLE_CLIENT_ID    Google OAuth 2.0 클라이언트 ID (선택)
  *   Secret GOOGLE_CLIENT_SECRET Google OAuth 2.0 클라이언트 시크릿 (선택)
  *   Var   GOOGLE_REDIRECT_URI  선택. 기본 <worker origin>/auth/google/callback
+ *   Secret GITHUB_CLIENT_ID    GitHub OAuth App 클라이언트 ID (선택)
+ *   Secret GITHUB_CLIENT_SECRET GitHub OAuth App 클라이언트 시크릿 (선택)
+ *   Var   GITHUB_REDIRECT_URI  선택. 기본 <worker origin>/auth/github/callback
  *   Var   RESEND_FROM          선택. 기본 "free-ai <onboarding@resend.dev>"
  *   Var   RESEND_REPLY_TO      선택. reply_to 주소
  */
@@ -57,7 +62,7 @@ export default {
     try {
       switch (url.pathname) {
         case "/":
-          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/auth/google/start", "/auth/google/callback"] }, 200, cors);
+          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback"] }, 200, cors);
         case "/health":
           return handleHealth(env, cors);
         case "/subscribe":
@@ -88,6 +93,12 @@ export default {
         case "/auth/google/callback":
           if (request.method !== "GET") return methodNotAllowed(cors);
           return await handleGoogleCallback(request, url, env);
+        case "/auth/github/start":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleGithubStart(request, url, env, cors);
+        case "/auth/github/callback":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleGithubCallback(request, url, env);
         default:
           return json({ ok: false, error: "not_found" }, 404, cors);
       }
@@ -325,6 +336,7 @@ function handleHealth(env, cors) {
     admin_token_configured: !!env.NOTIFY_ADMIN_TOKEN,
     auth_configured: !!env.AUTH_SECRET,
     google_configured: !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    github_configured: !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
     time: new Date().toISOString()
   }, 200, cors);
 }
@@ -691,13 +703,16 @@ async function readJsonBody(request, maxBytes) {
 }
 
 function publicUser(user) {
+  const provider = user.provider || (user.hash ? "password" : (user.googleSub ? "google" : (user.githubSub ? "github" : "password")));
   return {
     email: user.email,
-    provider: user.provider || (user.hash ? "password" : "google"),
+    provider,
     createdAt: user.createdAt || null,
     stateUpdatedAt: user.stateUpdatedAt || null,
     has_password: !!user.hash,
-    google_linked: !!user.googleSub
+    google_linked: !!user.googleSub,
+    github_linked: !!user.githubSub,
+    github_login: user.githubLogin || null
   };
 }
 
@@ -767,6 +782,7 @@ async function handleSignup(request, env, cors) {
   try { existing = await env.SUBS.get(key, "json"); } catch (_) {}
   if (existing) {
     if (existing.googleSub && !existing.hash) return json({ ok: false, error: "use_google" }, 409, cors);
+    if (existing.githubSub && !existing.hash) return json({ ok: false, error: "use_github" }, 409, cors);
     return json({ ok: false, error: "email_taken" }, 409, cors);
   }
 
@@ -803,6 +819,7 @@ async function handleLogin(request, env, cors) {
   const user = await env.SUBS.get("user:" + email, "json");
   if (!user || !user.hash || !user.salt) {
     if (user && user.googleSub) return json({ ok: false, error: "use_google" }, 401, cors);
+    if (user && user.githubSub) return json({ ok: false, error: "use_github" }, 401, cors);
     return json({ ok: false, error: "invalid_credentials" }, 401, cors);
   }
   const hash = await pbkdf2Hex(password, user.salt, user.iter || AUTH_ITER);
@@ -942,6 +959,139 @@ async function handleGoogleCallback(request, url, env) {
   } else {
     user.googleSub = String(info.sub || user.googleSub || "");
     if (!user.hash) user.provider = "google";
+    user.updatedAt = now;
+    user.pv = user.pv || 1;
+    if (!user.state) user.state = {};
+  }
+  await env.SUBS.put(key, JSON.stringify(user));
+  const session = await issueSessionToken(env, email, user.pv || 1);
+  return authRedirect(target, "auth=" + encodeURIComponent(session.token));
+}
+
+/* ------------------------------------------------------------------ GitHub OAuth */
+
+const GITHUB_AUTH_ENDPOINT = "https://github.com/login/oauth/authorize";
+const GITHUB_TOKEN_ENDPOINT = "https://github.com/login/oauth/access_token";
+const GITHUB_USER_ENDPOINT = "https://api.github.com/user";
+const GITHUB_EMAILS_ENDPOINT = "https://api.github.com/user/emails";
+const GITHUB_API_HEADERS = {
+  "Accept": "application/vnd.github+json",
+  "User-Agent": "free-ai-notify",
+  "X-GitHub-Api-Version": "2022-11-28"
+};
+
+function githubConfigured(env) {
+  return !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET && env.AUTH_SECRET);
+}
+
+function githubRedirectUri(env, request) {
+  return env.GITHUB_REDIRECT_URI || (new URL(request.url).origin + "/auth/github/callback");
+}
+
+async function handleGithubStart(request, url, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!githubConfigured(env)) return json({ ok: false, error: "github_not_configured" }, 503, cors);
+  const state = randomHex(24);
+  let target = SITE_URL + "#";
+  const ro = url.searchParams.get("origin") || "";
+  const rp = url.searchParams.get("path") || "";
+  if (ro && allowedOrigin(ro) && ro !== "null") {
+    const path = rp && /^\/(?!\/)/.test(rp) ? rp : "/";
+    target = ro + path + "#";
+  }
+  await env.SUBS.put("oauth_state:" + state, JSON.stringify({ target, ts: Date.now(), provider: "github" }), { expirationTtl: 600 });
+  const params = new URLSearchParams({
+    client_id: env.GITHUB_CLIENT_ID,
+    redirect_uri: githubRedirectUri(env, request),
+    scope: "read:user user:email",
+    state: state,
+    allow_signup: "true"
+  });
+  return new Response(null, { status: 302, headers: { Location: GITHUB_AUTH_ENDPOINT + "?" + params.toString(), "Cache-Control": "no-store" } });
+}
+
+async function handleGithubCallback(request, url, env) {
+  const err = url.searchParams.get("error");
+  const code = url.searchParams.get("code") || "";
+  const state = url.searchParams.get("state") || "";
+  let record = null;
+  if (state) {
+    try { record = await env.SUBS.get("oauth_state:" + state, "json"); } catch (_) {}
+    try { await env.SUBS.delete("oauth_state:" + state); } catch (_) {}
+  }
+  const target = (record && record.target) || (SITE_URL + "#");
+  if (!githubConfigured(env)) return authRedirect(target, "auth_error=github_not_configured");
+  if (err) return authRedirect(target, "auth_error=github_denied");
+  if (!code || !state || !record) return authRedirect(target, "auth_error=github_invalid_state");
+
+  let tokenData = null;
+  try {
+    const r = await fetch(GITHUB_TOKEN_ENDPOINT, {
+      method: "POST",
+      headers: { "Accept": "application/json", "Content-Type": "application/json", "User-Agent": "free-ai-notify" },
+      body: JSON.stringify({
+        client_id: env.GITHUB_CLIENT_ID,
+        client_secret: env.GITHUB_CLIENT_SECRET,
+        code: code,
+        redirect_uri: githubRedirectUri(env, request)
+      })
+    });
+    tokenData = await r.json();
+    if (!r.ok || !tokenData || tokenData.error || !tokenData.access_token) return authRedirect(target, "auth_error=github_token_exchange_failed");
+  } catch (_) {
+    return authRedirect(target, "auth_error=github_token_exchange_failed");
+  }
+
+  const apiHeaders = Object.assign({ "Authorization": "Bearer " + tokenData.access_token }, GITHUB_API_HEADERS);
+  let ghUser = null;
+  try {
+    const r = await fetch(GITHUB_USER_ENDPOINT, { headers: apiHeaders });
+    ghUser = await r.json();
+    if (!r.ok || !ghUser || !ghUser.id || !ghUser.login) return authRedirect(target, "auth_error=github_user_failed");
+  } catch (_) {
+    return authRedirect(target, "auth_error=github_user_failed");
+  }
+
+  /* primary verified 이메일 우선 → 검증된 다른 이메일 → 공개 이메일 → github:{login} */
+  let email = "";
+  try {
+    const r = await fetch(GITHUB_EMAILS_ENDPOINT, { headers: apiHeaders });
+    if (r.ok) {
+      const list = await r.json();
+      if (Array.isArray(list)) {
+        const verified = list.filter((x) => x && x.verified && validEmail(normalizeEmail(x.email)));
+        const pick = verified.find((x) => x.primary) || verified[0];
+        if (pick) email = normalizeEmail(pick.email);
+      }
+    }
+  } catch (_) {}
+  if (!email && validEmail(normalizeEmail(ghUser.email))) email = normalizeEmail(ghUser.email);
+  if (!email) email = "github:" + String(ghUser.login).toLowerCase();
+
+  const key = "user:" + email;
+  let user = null;
+  try { user = await env.SUBS.get(key, "json"); } catch (_) {}
+  const now = new Date().toISOString();
+  const ghId = String(ghUser.id);
+  const ghLogin = String(ghUser.login);
+  if (!user) {
+    user = {
+      email,
+      provider: "github",
+      githubId: ghId,
+      githubLogin: ghLogin,
+      githubSub: ghId,
+      pv: 1,
+      createdAt: now,
+      updatedAt: now,
+      state: {},
+      stateUpdatedAt: null
+    };
+  } else {
+    user.githubId = ghId;
+    user.githubLogin = ghLogin;
+    user.githubSub = ghId;
+    if (!user.hash && !user.googleSub) user.provider = "github";
     user.updatedAt = now;
     user.pv = user.pv || 1;
     if (!user.state) user.state = {};

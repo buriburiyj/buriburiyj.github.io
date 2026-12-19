@@ -394,8 +394,10 @@
   .auth-hint[hidden]{display:none}
   .auth-divider{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:11.5px;color:var(--faint)}
   .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+  .auth-oauth{display:flex;flex-direction:column;gap:8px}
   .btn.auth-google{width:100%;gap:8px;min-height:40px;font-size:13.5px}
   .btn.auth-google svg{width:16px;height:16px;flex:none}
+  .btn.auth-github svg{fill:currentColor;opacity:.88}
   .auth-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:12px 0 0}
   @media (max-width:480px){ .user-email{max-width:64px} .top-actions{gap:3px} .user-chip{padding:2px 3px 2px 7px} }
 
@@ -885,6 +887,7 @@
   <div class="wrap">
     <p data-i18n="footRule"></p>
     <p data-i18n="footUpdate"></p>
+    <p class="foot-links"><a href="privacy.html" data-i18n="footPrivacy">개인정보처리방침</a> · <a href="terms.html" data-i18n="footTerms">이용약관</a></p>
     <details class="log">
       <summary data-i18n="logSummary">실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)</summary>
       <div class="table-scroll">
@@ -1000,10 +1003,16 @@
       <button type="submit" class="btn primary wide" id="auth-submit">로그인</button>
     </form>
     <div class="auth-divider"><span data-i18n="authOr">또는</span></div>
-    <button type="button" class="btn auth-google" id="auth-google">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 2.9-2.3 5.4-4.8 7.1l7.7 6c4.5-4.1 6.9-10.2 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.8 2.3-8.2 2.3-6.3 0-11.6-3.7-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
-      <span data-i18n="authGoogle">Google로 계속하기</span>
-    </button>
+    <div class="auth-oauth">
+      <button type="button" class="btn auth-google" id="auth-google">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 2.9-2.3 5.4-4.8 7.1l7.7 6c4.5-4.1 6.9-10.2 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.8 2.3-8.2 2.3-6.3 0-11.6-3.7-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        <span data-i18n="authGoogle">Google로 계속하기</span>
+      </button>
+      <button type="button" class="btn auth-google auth-github" id="auth-github">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span data-i18n="authGithub">GitHub로 계속하기</span>
+      </button>
+    </div>
     <p class="auth-note" data-i18n="authNote"></p>
   </div>
 </div>
@@ -1100,6 +1109,7 @@ const I18N = {
     chipAll: "전체", chipCoding: "코딩", chipReasoning: "추론", chipVision: "비전", chipKeyless: "키 없이", chip1m: "1M+ 컨텍스트", chipExtra: "오디오·임베딩 포함",
     footRule: "무료 판정은 각 카탈로그의 가격 필드가 0인 모델만. 가격 정보가 없으면 무료로 단정하지 않습니다. 키 없이 200은 실제 chat/completions 호출이 200을 반환한 경우에만 표시합니다.",
     footUpdate: "갱신: GitHub Actions가 6시간마다 free-ai/data.json을 다시 만듭니다. 이 페이지는 그 파일과 브라우저 직접 호출 두 경로로 읽습니다.",
+    footPrivacy: "개인정보처리방침", footTerms: "이용약관",
     logSummary: "실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)", logTarget: "대상", logMs: "지연", logResult: "결과",
     logFree: "무료 {free} / 전체 {total}", logOk: "200 OK · {sample}", logFailed: "실패", logBrowserErr: "브라우저: {err}",
     loadFail: "data.json을 불러오지 못했습니다.", retry: "다시 시도",
@@ -1222,10 +1232,14 @@ const I18N = {
     authErrInvalid: "이메일 또는 비밀번호가 올바르지 않습니다.",
     authErrTaken: "이미 가입된 이메일입니다. 로그인하세요.",
     authErrUseGoogle: "이 이메일은 Google로 가입되어 있습니다. ‘Google로 계속하기’를 누르세요.",
+    authErrUseGithub: "이 이메일은 GitHub로 가입되어 있습니다. ‘GitHub로 계속하기’를 누르세요.",
     authErrNet: "서버에 연결하지 못했습니다. 네트워크를 확인하세요.",
     authErrUnknown: "요청에 실패했습니다. 잠시 후 다시 시도하세요.",
     authGoogleUnavailable: "Google 로그인이 아직 설정되지 않았습니다.",
     authGoogleDenied: "Google 로그인이 취소되었거나 실패했습니다.",
+    authGithub: "GitHub로 계속하기",
+    authGithubUnavailable: "GitHub 로그인이 아직 설정되지 않았습니다.",
+    authGithubDenied: "GitHub 로그인이 취소되었거나 실패했습니다.",
     authExpired: "로그인이 만료되었습니다. 다시 로그인하세요."
   },
   en: {
@@ -1315,6 +1329,7 @@ const I18N = {
     chipAll: "All", chipCoding: "Coding", chipReasoning: "Reasoning", chipVision: "Vision", chipKeyless: "Keyless", chip1m: "1M+ context", chipExtra: "Include audio/embedding",
     footRule: "A model counts as free only when its catalog pricing field is 0. Missing pricing is never treated as free. Keyless 200 is shown only when a real chat/completions call returned 200.",
     footUpdate: "Updates: GitHub Actions regenerates free-ai/data.json every 6 hours. This page reads that file plus a direct browser fetch fallback.",
+    footPrivacy: "Privacy Policy", footTerms: "Terms of Service",
     logSummary: "Probe log (raw catalog & chat calls)", logTarget: "Target", logMs: "Latency", logResult: "Result",
     logFree: "{free} free / {total} total", logOk: "200 OK · {sample}", logFailed: "failed", logBrowserErr: "browser: {err}",
     loadFail: "Could not load data.json.", retry: "Retry",
@@ -1437,10 +1452,14 @@ const I18N = {
     authErrInvalid: "Incorrect email or password.",
     authErrTaken: "This email is already registered. Try signing in.",
     authErrUseGoogle: "This email was registered with Google. Use “Continue with Google”.",
+    authErrUseGithub: "This email was registered with GitHub. Use “Continue with GitHub”.",
     authErrNet: "Could not reach the server. Check your connection.",
     authErrUnknown: "Request failed. Please try again shortly.",
     authGoogleUnavailable: "Google sign-in is not configured yet.",
     authGoogleDenied: "Google sign-in was cancelled or failed.",
+    authGithub: "Continue with GitHub",
+    authGithubUnavailable: "GitHub sign-in is not configured yet.",
+    authGithubDenied: "GitHub sign-in was cancelled or failed.",
     authExpired: "Your session expired. Please sign in again."
   },
   ja: {
@@ -1530,6 +1549,7 @@ const I18N = {
     chipAll: "すべて", chipCoding: "コーディング", chipReasoning: "推論", chipVision: "ビジョン", chipKeyless: "キー不要", chip1m: "1M+ コンテキスト", chipExtra: "音声・埋め込みを含む",
     footRule: "無料判定は各カタログの価格フィールドが 0 のモデルのみ。価格情報がない場合は無料と断定しません。キーなし 200 は実際の chat/completions 呼び出しが 200 を返した場合のみ表示します。",
     footUpdate: "更新: GitHub Actions が 6 時間ごとに free-ai/data.json を再生成します。このページはそのファイルとブラウザ直接取得の 2 経路で読み込みます。",
+    footPrivacy: "プライバシーポリシー", footTerms: "利用規約",
     logSummary: "実測ログ(カタログ・チャット呼び出し原本)", logTarget: "対象", logMs: "レイテンシ", logResult: "結果",
     logFree: "無料 {free} / 全体 {total}", logOk: "200 OK · {sample}", logFailed: "失敗", logBrowserErr: "ブラウザ: {err}",
     loadFail: "data.json を読み込めませんでした。", retry: "再試行",
@@ -1652,10 +1672,14 @@ const I18N = {
     authErrInvalid: "メールアドレスまたはパスワードが正しくありません。",
     authErrTaken: "このメールは既に登録されています。ログインしてください。",
     authErrUseGoogle: "このメールは Google で登録されています。「Google で続行」を押してください。",
+    authErrUseGithub: "このメールは GitHub で登録されています。「GitHub で続行」を押してください。",
     authErrNet: "サーバーに接続できませんでした。ネットワークを確認してください。",
     authErrUnknown: "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
     authGoogleUnavailable: "Google ログインはまだ設定されていません。",
     authGoogleDenied: "Google ログインがキャンセルされたか失敗しました。",
+    authGithub: "GitHub で続行",
+    authGithubUnavailable: "GitHub ログインはまだ設定されていません。",
+    authGithubDenied: "GitHub ログインがキャンセルされたか失敗しました。",
     authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。"
   }
 };
@@ -3444,6 +3468,7 @@ let authUser = null;
 let authMode = "login";
 let authBusy = false;
 let googleAvailable = null;
+let githubAvailable = null;
 let syncTimer = null;
 let cloudApplying = false;
 
@@ -3549,6 +3574,7 @@ function authErrorKey(code){
     case "email_taken": return "authErrTaken";
     case "invalid_credentials": return "authErrInvalid";
     case "use_google": return "authErrUseGoogle";
+    case "use_github": return "authErrUseGithub";
     default: return "authErrUnknown";
   }
 }
@@ -3602,20 +3628,28 @@ function signOutLocal(){
   updateAuthUI();
 }
 async function checkGoogleAvailable(){
-  if (googleAvailable === null){
+  if (googleAvailable === null || githubAvailable === null){
     try {
       const r = await fetch(NOTIFY_API + "/health", {cache: "no-store"});
       const d = await r.json();
       googleAvailable = !!(d && d.google_configured);
-    } catch (e) { googleAvailable = false; }
+      githubAvailable = !!(d && d.github_configured);
+    } catch (e) { googleAvailable = false; githubAvailable = false; }
   }
   updateGoogleBtn();
+  updateGithubBtn();
 }
 function updateGoogleBtn(){
   const b = $("auth-google");
   if (!b) return;
   b.disabled = googleAvailable === false;
   b.title = googleAvailable === false ? t("authGoogleUnavailable") : "";
+}
+function updateGithubBtn(){
+  const b = $("auth-github");
+  if (!b) return;
+  b.disabled = githubAvailable === false;
+  b.title = githubAvailable === false ? t("authGithubUnavailable") : "";
 }
 async function authAfterToken(token){
   saveAuthToken(token);
@@ -3646,7 +3680,7 @@ async function initAuth(){
       const ok = await authAfterToken(tk);
       if (!ok) toast(t("authErrUnknown"));
     } else if (ae){
-      toast(t("authGoogleDenied"));
+      toast(t(String(ae).indexOf("github") === 0 ? "authGithubDenied" : "authGoogleDenied"));
     }
   }
   updateAuthUI();
@@ -3675,6 +3709,11 @@ document.querySelectorAll("[data-auth-tab]").forEach((b) => {
 $("auth-google").addEventListener("click", () => {
   if (googleAvailable === false){ setAuthMsg("err", "authGoogleUnavailable"); return; }
   const u = NOTIFY_API + "/auth/google/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
+  location.href = u;
+});
+$("auth-github").addEventListener("click", () => {
+  if (githubAvailable === false){ setAuthMsg("err", "authGithubUnavailable"); return; }
+  const u = NOTIFY_API + "/auth/github/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
   location.href = u;
 });
 $("auth-logout").addEventListener("click", () => {
@@ -4062,6 +4101,7 @@ function setLang(lang, persist){
   if (typeof updateAuthUI === "function") updateAuthUI();
   if (typeof renderAuthMode === "function" && $("auth-overlay") && !$("auth-overlay").hidden) renderAuthMode();
   if (typeof updateGoogleBtn === "function") updateGoogleBtn();
+  if (typeof updateGithubBtn === "function") updateGithubBtn();
   if (state.data){
     const keepKey = $("tkey").value;
     renderAll();
