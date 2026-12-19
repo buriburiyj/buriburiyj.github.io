@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko" data-lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>이용약관 · free-ai</title>
+<meta name="description" content="free-ai 이용약관 — 서비스 내용, 정보의 정확성, 계정, 금지 행위, 책임 제한 안내." />
+<meta name="theme-color" content="#f7f7f5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317191e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3Ef%3C/text%3E%3C/svg%3E" />
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("freeai_theme");
+    if (!t) t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+    var l = new URLSearchParams(location.search).get("lang");
+    if (l && ["ko","en","ja"].indexOf(l) >= 0) document.documentElement.setAttribute("data-lang", l);
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f1f1ee;
+    --text:#17191e; --text-2:#4b5261; --muted:#6c7380; --faint:#939aa6;
+    --border:#e4e5e1; --border-2:#cfd2cc; --accent:#1d55d8;
+    --primary:#1b1e24; --primary-ink:#ffffff; --radius:8px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#101113; --surface:#17191c; --surface-2:#1f2226;
+    --text:#ececea; --text-2:#c3c7ce; --muted:#9aa0aa; --faint:#767d88;
+    --border:#2a2d33; --border-2:#3a3f47; --accent:#8fb4ff;
+    --primary:#ececea; --primary-ink:#101113;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+  .topbar{border-bottom:1px solid var(--border);background:var(--bg)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+  .brand{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .langs{display:flex;gap:4px}
+  .langs button{font:inherit;font-size:12px;font-weight:600;color:var(--text-2);background:var(--surface);border:1px solid var(--border-2);border-radius:6px;padding:4px 9px;min-height:30px;cursor:pointer}
+  .langs button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+  main{padding:30px 0 48px}
+  h1{font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+  .updated{font-size:12.5px;color:var(--faint);margin:0 0 22px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 20px 6px;margin:0 0 16px}
+  h2{font-size:15.5px;letter-spacing:-.01em;margin:0 0 8px}
+  p,li{font-size:13.5px;color:var(--text-2);margin:0 0 10px}
+  ul{margin:0 0 10px;padding-left:18px}
+  li{margin:0 0 5px}
+  code{font-family:var(--mono);font-size:12px;background:var(--surface-2);padding:1px 4px;border-radius:4px}
+  .foot{border-top:1px solid var(--border);margin-top:24px;padding:16px 0 40px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between}
+  .foot a{color:var(--muted)}
+  :root[data-lang="ko"] .l-en,:root[data-lang="ko"] .l-ja,
+  :root[data-lang="en"] .l-ko,:root[data-lang="en"] .l-ja,
+  :root[data-lang="ja"] .l-ko,:root[data-lang="ja"] .l-en{display:none}
+  @media (max-width:480px){ h1{font-size:21px} .card{padding:16px 15px 4px} }
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap topbar-in">
+  <a class="brand" href="./">free-ai</a>
+  <div class="langs" role="group" aria-label="Language">
+    <button type="button" data-setlang="ko" aria-pressed="true">한국어</button>
+    <button type="button" data-setlang="en" aria-pressed="false">English</button>
+    <button type="button" data-setlang="ja" aria-pressed="false">日本語</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<!-- ============================== KO ============================== -->
+<div class="l-ko">
+  <h1>이용약관</h1>
+  <p class="updated">최종 업데이트: 2026년 12월 20일</p>
+
+  <div class="card">
+    <h2>1. 약관의 적용</h2>
+    <p>free-ai(이하 “서비스”, <a href="https://buriburiyj.github.io/free-ai/">https://buriburiyj.github.io/free-ai/</a>)를 이용하면 이 약관에 동의한 것으로 봅니다. 동의하지 않으면 서비스를 이용하지 않아도 됩니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. 서비스 내용</h2>
+    <ul>
+      <li>카드 없이 쓸 수 있는 무료 AI API 모델·제공사 목록과 주기적 실측 결과</li>
+      <li>검색·필터, 바로 복사하는 curl·Python 코드, 폴백 체인 조합</li>
+      <li>사용자 브라우저에서만 실행되는 API 키 테스트</li>
+      <li>계정 로그인(이메일 · Google · GitHub)과 설정 클라우드 동기화</li>
+      <li>이메일 알림 구독</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. 정보의 정확성</h2>
+    <p>서비스가 보여 주는 모델·제공사·무료 조건·한도 정보는 참고용이며, 실측 시점 이후 제공사 사정으로 바뀔 수 있습니다. 실제 이용 전 각 제공사의 공식 약관·가격·한도를 확인해야 하며, 서비스는 정보의 완전성이나 최신성을 보증하지 않습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. 계정</h2>
+    <ul>
+      <li>가입 시 본인의 정확한 정보를 사용해야 합니다.</li>
+      <li>계정과 비밀번호는 본인이 관리하며, 타인의 계정을 무단으로 사용할 수 없습니다.</li>
+      <li>부정 이용이 확인되면 계정을 정지하거나 삭제할 수 있습니다.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>5. 금지 행위</h2>
+    <ul>
+      <li>법령이나 공공질서에 반하는 행위</li>
+      <li>서비스의 정상 운영을 방해하는 과도한 자동 요청·공격·부하 유발</li>
+      <li>보안 또는 인증 절차를 우회하려는 시도</li>
+      <li>타인의 정보를 도용하거나 권리를 침해하는 행위</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>6. 사용자의 API 키</h2>
+    <p>사용자가 입력한 AI 제공사 API 키는 사용자의 브라우저에만 저장되며 서버로 전송·저장되지 않습니다. 각 제공사의 약관·요금·한도를 준수하는 책임은 사용자에게 있습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>7. 제3자 서비스</h2>
+    <p>서비스는 GitHub Pages, Cloudflare, Google, GitHub, Resend 및 여러 AI 제공사의 서비스를 이용합니다. 각 제3자 서비스의 장애·변경·약관은 해당 사업자의 책임이며, 서비스는 이들과 제휴 관계가 없습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>8. 서비스의 변경·중단</h2>
+    <p>서비스는 필요한 경우 사전 고지 없이 내용을 변경하거나 제공을 중단할 수 있으며, 이로 인한 손해에 대해 책임지지 않습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>9. 책임의 제한</h2>
+    <p>서비스는 무료로 “있는 그대로” 제공됩니다. 서비스 이용 또는 이용 불가로 발생한 직접·간접·결과적 손해에 대해 서비스 운영자는 책임지지 않습니다. 다만 고의 또는 중대한 과실이 있는 경우는 그러하지 않습니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>10. 준거법 및 분쟁</h2>
+    <p>이 약관은 대한민국 법률에 따르며, 분쟁이 생기면 관련 법령에 따른 관할 법원에서 해결합니다.</p>
+  </div>
+
+  <div class="card">
+    <h2>11. 문의</h2>
+    <p><a href="mailto:yjunclaude@gmail.com">yjunclaude@gmail.com</a> · <a href="https://github.com/buriburiyj" rel="noopener">github.com/buriburiyj</a></p>
+  </div>
+</div>
+
+<!-- ============================== EN ============================== -->
+<div class="l-en">
+  <h1>Terms of Service</h1>
+  <p class="updated">Last updated: December 20, 2026</p>
+
+  <div class="card">
+    <h2>1. Acceptance</h2>
+    <p>By using free-ai (“the Service”, <a href="https://buriburiyj.github.io/free-ai/">https://buriburiyj.github.io/free-ai/</a>), you agree to these Terms. If you do not agree, you may choose not to use the Service.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. What the Service provides</h2>
+    <ul>
+      <li>A list of free AI API models and providers usable without a card, with periodically re-tested results</li>
+      <li>Search and filters, copy-ready curl and Python code, and fallback chain building</li>
+      <li>API key tests that run only in your browser</li>
+      <li>Account sign-in (email, Google, GitHub) and cloud settings sync</li>
+      <li>Email alert subscriptions</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. Accuracy of information</h2>
+    <p>Model, provider, free-tier, and limit information is provided for reference and may change after the last test. Check each provider’s official terms, pricing, and limits before use. The Service does not warrant that information is complete or current.</p>
+  </div>
+
+  <div class="card">
+    <h2>4. Accounts</h2>
+    <ul>
+      <li>Provide accurate information about yourself when signing up.</li>
+      <li>You are responsible for your account and password and may not use someone else’s account.</li>
+      <li>Accounts found to be abused may be suspended or deleted.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>5. Prohibited conduct</h2>
+    <ul>
+      <li>Violating laws or public order</li>
+      <li>Excessive automated requests, attacks, or load that disrupt normal operation</li>
+      <li>Attempting to bypass security or authentication</li>
+      <li>Stealing others’ information or infringing their rights</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>6. Your API keys</h2>
+    <p>AI provider API keys you enter are stored only in your browser and are never sent to or stored on the server. You are responsible for complying with each provider’s terms, pricing, and limits.</p>
+  </div>
+
+  <div class="card">
+    <h2>7. Third-party services</h2>
+    <p>The Service relies on GitHub Pages, Cloudflare, Google, GitHub, Resend, and various AI providers. Outages, changes, and terms of those services are their operators’ responsibility, and the Service is not affiliated with them.</p>
+  </div>
+
+  <div class="card">
+    <h2>8. Changes and discontinuation</h2>
+    <p>The Service may change or discontinue its content or availability without prior notice and is not liable for any resulting loss.</p>
+  </div>
+
+  <div class="card">
+    <h2>9. Limitation of liability</h2>
+    <p>The Service is provided free of charge “as is”. Its operator is not liable for direct, indirect, or consequential damages arising from use of or inability to use the Service, except in cases of willful misconduct or gross negligence.</p>
+  </div>
+
+  <div class="card">
+    <h2>10. Governing law</h2>
+    <p>These Terms are governed by the laws of the Republic of Korea, and disputes are resolved by the competent court under applicable law.</p>
+  </div>
+
+  <div class="card">
+    <h2>11. Contact</h2>
+    <p><a href="mailto:yjunclaude@gmail.com">yjunclaude@gmail.com</a> · <a href="https://github.com/buriburiyj" rel="noopener">github.com/buriburiyj</a></p>
+  </div>
+</div>
+
+<!-- ============================== JA ============================== -->
+<div class="l-ja">
+  <h1>利用規約</h1>
+  <p class="updated">最終更新日: 2026年12月20日</p>
+
+  <div class="card">
+    <h2>1. 規約の適用</h2>
+    <p>free-ai（以下「本サービス」、<a href="https://buriburiyj.github.io/free-ai/">https://buriburiyj.github.io/free-ai/</a>）を利用すると、本規約に同意したものとみなします。同意しない場合は利用しないでください。</p>
+  </div>
+
+  <div class="card">
+    <h2>2. サービスの内容</h2>
+    <ul>
+      <li>カード登録なしで使える無料 AI API のモデル・提供元一覧と定期的な実測結果</li>
+      <li>検索・フィルター、コピーするだけの curl・Python コード、フォールバックチェーンの組み合わせ</li>
+      <li>利用者のブラウザ内だけで実行される API キーのテスト</li>
+      <li>アカウントログイン（メール・Google・GitHub）と設定のクラウド同期</li>
+      <li>メール通知の購読</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>3. 情報の正確性</h2>
+    <p>表示されるモデル・提供元・無料条件・上限の情報は参考であり、実測後に提供元の都合で変わる場合があります。利用前に各提供元の公式規約・料金・上限を確認してください。本サービスは情報の完全性や最新性を保証しません。</p>
+  </div>
+
+  <div class="card">
+    <h2>4. アカウント</h2>
+    <ul>
+      <li>登録時はご自身の正確な情報を使用してください。</li>
+      <li>アカウントとパスワードはご自身で管理し、他人のアカウントを無断で使用できません。</li>
+      <li>不正利用が確認された場合は、アカウントを停止または削除することがあります。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>5. 禁止行為</h2>
+    <ul>
+      <li>法令または公序良俗に反する行為</li>
+      <li>正常な運用を妨げる過度な自動リクエスト・攻撃・負荷の発生</li>
+      <li>セキュリティや認証手続きを回避しようとする行為</li>
+      <li>他人の情報を盗用し、または権利を侵害する行為</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>6. 利用者の API キー</h2>
+    <p>入力された AI 提供元の API キーは利用者のブラウザにのみ保存され、サーバーへ送信・保存されません。各提供元の規約・料金・上限を守る責任は利用者にあります。</p>
+  </div>
+
+  <div class="card">
+    <h2>7. 第三者サービス</h2>
+    <p>本サービスは GitHub Pages、Cloudflare、Google、GitHub、Resend および各種 AI 提供元のサービスを利用しています。各第三者サービスの障害・変更・規約は当該事業者の責任であり、本サービスはこれらと提携関係にありません。</p>
+  </div>
+
+  <div class="card">
+    <h2>8. サービスの変更・中断</h2>
+    <p>本サービスは、必要に応じて事前の告知なく内容を変更し、または提供を中断することがあり、それによる損害について責任を負いません。</p>
+  </div>
+
+  <div class="card">
+    <h2>9. 責任の制限</h2>
+    <p>本サービスは無料で「現状のまま」提供されます。利用または利用不能によって生じた直接・間接・結果的損害について、運営者は責任を負いません。ただし、故意または重大な過失がある場合はこの限りではありません。</p>
+  </div>
+
+  <div class="card">
+    <h2>10. 準拠法および紛争</h2>
+    <p>本規約は大韓民国の法令に従い、紛争が生じた場合は関連法令に定める管轄裁判所で解決します。</p>
+  </div>
+
+  <div class="card">
+    <h2>11. お問い合わせ</h2>
+    <p><a href="mailto:yjunclaude@gmail.com">yjunclaude@gmail.com</a> · <a href="https://github.com/buriburiyj" rel="noopener">github.com/buriburiyj</a></p>
+  </div>
+</div>
+
+<div class="foot">
+  <span>free-ai</span>
+  <span><a href="./">홈으로</a> · <a href="privacy.html">개인정보처리방침 / Privacy / プライバシー</a></span>
+</div>
+</main>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var btns = Array.prototype.slice.call(document.querySelectorAll("[data-setlang]"));
+  function apply(lang){
+    if (["ko","en","ja"].indexOf(lang) < 0) lang = "ko";
+    root.setAttribute("data-lang", lang);
+    root.setAttribute("lang", lang);
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-setlang") === lang)); });
+    var t = {ko:"이용약관", en:"Terms of Service", ja:"利用規約"}[lang];
+    document.title = t + " · free-ai";
+  }
+  btns.forEach(function(b){ b.addEventListener("click", function(){ apply(b.getAttribute("data-setlang")); }); });
+  apply(root.getAttribute("data-lang") || "ko");
+})();
+</script>
+</body>
+</html>
