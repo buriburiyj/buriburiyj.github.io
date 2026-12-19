@@ -67,7 +67,7 @@
   .topbar{border-bottom:1px solid var(--border);background:var(--bg)}
   .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
   .brand-wrap{display:flex;align-items:baseline;gap:8px;min-width:0}
-  .brand{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+  .brand{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--text);white-space:nowrap;flex:none}
   .brand:hover{text-decoration:none}
   .brand-sub{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .top-actions{display:flex;align-items:center;gap:6px;flex:none}
@@ -375,6 +375,30 @@
   .sheet-foot-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .sheet-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
 
+  /* ---------- auth ---------- */
+  .user-chip{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--border-2);background:var(--surface);border-radius:999px;padding:2px 4px 2px 9px;min-height:32px;max-width:200px}
+  .user-chip[hidden],#auth-open[hidden]{display:none}
+  .user-email{font-size:12px;font-weight:600;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px}
+  .user-out{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:2px 6px;border-radius:999px}
+  .user-out:hover{color:var(--text);background:var(--surface-2)}
+  .auth-sheet{max-width:420px}
+  .auth-title{font-size:18px;font-weight:700;margin:3px 0 0;letter-spacing:-.015em}
+  .auth-tabs{display:flex;width:100%;margin:12px 0 14px}
+  .auth-tabs button{flex:1}
+  .auth-label{display:block;font-size:11.5px;font-weight:600;color:var(--faint);margin:10px 0 4px}
+  .auth-msg{margin-top:10px;font-size:12.5px;line-height:1.5;border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--surface-2);color:var(--text-2)}
+  .auth-msg[hidden]{display:none}
+  .auth-msg.err{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+  .auth-msg.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+  .auth-hint{font-size:11.5px;color:var(--faint);margin:6px 0 0}
+  .auth-hint[hidden]{display:none}
+  .auth-divider{display:flex;align-items:center;gap:8px;margin:14px 0 10px;font-size:11.5px;color:var(--faint)}
+  .auth-divider::before,.auth-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+  .btn.auth-google{width:100%;gap:8px;min-height:40px;font-size:13.5px}
+  .btn.auth-google svg{width:16px;height:16px;flex:none}
+  .auth-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin:12px 0 0}
+  @media (max-width:480px){ .user-email{max-width:64px} .top-actions{gap:3px} .user-chip{padding:2px 3px 2px 7px} }
+
   /* ---------- toast ---------- */
   .toast{
     position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
@@ -559,6 +583,11 @@
         <option value="ja">日本語</option>
       </select>
       <button type="button" class="btn sm" id="theme-btn" data-i18n-title="themeTitle" title="Theme">다크</button>
+      <button type="button" class="btn sm" id="auth-open" data-i18n="authLogin">로그인</button>
+      <div class="user-chip" id="user-chip" hidden>
+        <span class="user-email" id="user-email"></span>
+        <button type="button" class="user-out" id="auth-logout" data-i18n-title="authLogout" data-i18n-aria="authLogout" title="로그아웃" aria-label="로그아웃">×</button>
+      </div>
     </div>
   </div>
 </header>
@@ -944,6 +973,41 @@
   </div>
 </div>
 
+<div class="overlay" id="auth-overlay" hidden>
+  <div class="sheet auth-sheet" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="sheet-prov" data-i18n="authAccount">계정</div>
+        <h3 class="auth-title" id="auth-title" data-i18n="authLoginTitle">로그인</h3>
+      </div>
+      <button type="button" class="btn sm ghost" id="auth-close" data-i18n-aria="closeLabel" aria-label="Close">×</button>
+    </div>
+    <div class="seg auth-tabs" role="tablist">
+      <button type="button" data-auth-tab="login" aria-selected="true" data-i18n="authTabLogin">로그인</button>
+      <button type="button" data-auth-tab="signup" aria-selected="false" data-i18n="authTabSignup">회원가입</button>
+    </div>
+    <form id="auth-form" novalidate>
+      <label class="auth-label" for="auth-email" data-i18n="authEmail">이메일</label>
+      <input class="f" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" spellcheck="false" autocapitalize="off" />
+      <label class="auth-label" for="auth-password" data-i18n="authPassword">비밀번호</label>
+      <input class="f" id="auth-password" type="password" autocomplete="current-password" data-i18n-ph="authPasswordPh" placeholder="6자 이상" />
+      <div id="auth-confirm-wrap" hidden>
+        <label class="auth-label" for="auth-password2" data-i18n="authPasswordConfirm">비밀번호 확인</label>
+        <input class="f" id="auth-password2" type="password" autocomplete="new-password" />
+      </div>
+      <p class="auth-hint" id="auth-hint" hidden data-i18n="authPwHint"></p>
+      <div class="auth-msg" id="auth-msg" hidden></div>
+      <button type="submit" class="btn primary wide" id="auth-submit">로그인</button>
+    </form>
+    <div class="auth-divider"><span data-i18n="authOr">또는</span></div>
+    <button type="button" class="btn auth-google" id="auth-google">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.7 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.2 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 2.9-2.3 5.4-4.8 7.1l7.7 6c4.5-4.1 6.9-10.2 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.8 2.3-8.2 2.3-6.3 0-11.6-3.7-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+      <span data-i18n="authGoogle">Google로 계속하기</span>
+    </button>
+    <p class="auth-note" data-i18n="authNote"></p>
+  </div>
+</div>
+
 <div class="toast" id="toast">복사됨</div>
 
 <script>
@@ -1140,7 +1204,29 @@ const I18N = {
     subErrTopic: "받을 알림 유형을 하나 이상 선택하세요.",
     subErr: "구독에 실패했습니다. 잠시 후 다시 시도하세요.",
     subNetErr: "서버에 연결하지 못했습니다. 네트워크를 확인하세요.",
-    subHint: "이메일은 구독 저장과 알림 발송에만 쓰이며 이 브라우저에만 기억됩니다. 언제든 메일 하단 링크로 해지할 수 있습니다."
+    subHint: "이메일은 구독 저장과 알림 발송에만 쓰이며 이 브라우저에만 기억됩니다. 언제든 메일 하단 링크로 해지할 수 있습니다.",
+    authLogin: "로그인", authAccount: "계정", authLoginTitle: "로그인", authSignupTitle: "회원가입",
+    authTabLogin: "로그인", authTabSignup: "회원가입",
+    authEmail: "이메일", authPassword: "비밀번호", authPasswordConfirm: "비밀번호 확인",
+    authPasswordPh: "6자 이상", authPwHint: "비밀번호는 6자 이상이어야 합니다.",
+    authSubmitLogin: "로그인", authSubmitSignup: "계정 만들기", authSigningIn: "처리 중…",
+    authOr: "또는", authGoogle: "Google로 계속하기", authLogout: "로그아웃",
+    authNote: "비밀번호는 서버에 원문이 저장되지 않고 PBKDF2로 해시됩니다. AI API 키는 클라우드에 저장하지 않으며 이 브라우저에만 남습니다.",
+    authNoteSignedIn: "체크한 폴백 모델·언어·테마·Arena·계산기 설정이 이 계정에 자동 동기화됩니다.",
+    authWelcome: "{email} 계정에 로그인했습니다.",
+    authLoggedOut: "로그아웃되었습니다. 이 기기의 설정은 그대로 유지됩니다.",
+    authSynced: "클라우드 설정을 불러왔습니다.",
+    authErrEmail: "이메일 형식이 올바르지 않습니다.",
+    authErrShort: "비밀번호는 6자 이상이어야 합니다.",
+    authErrMismatch: "비밀번호가 일치하지 않습니다.",
+    authErrInvalid: "이메일 또는 비밀번호가 올바르지 않습니다.",
+    authErrTaken: "이미 가입된 이메일입니다. 로그인하세요.",
+    authErrUseGoogle: "이 이메일은 Google로 가입되어 있습니다. ‘Google로 계속하기’를 누르세요.",
+    authErrNet: "서버에 연결하지 못했습니다. 네트워크를 확인하세요.",
+    authErrUnknown: "요청에 실패했습니다. 잠시 후 다시 시도하세요.",
+    authGoogleUnavailable: "Google 로그인이 아직 설정되지 않았습니다.",
+    authGoogleDenied: "Google 로그인이 취소되었거나 실패했습니다.",
+    authExpired: "로그인이 만료되었습니다. 다시 로그인하세요."
   },
   en: {
     siteTitle: "Free AI APIs — free models and providers with no card",
@@ -1333,7 +1419,29 @@ const I18N = {
     subErrTopic: "Select at least one alert type.",
     subErr: "Subscription failed. Please try again shortly.",
     subNetErr: "Could not reach the server. Check your connection.",
-    subHint: "Your email is used only to store the subscription and send alerts, and is remembered in this browser only. Unsubscribe anytime via the link at the bottom of any email."
+    subHint: "Your email is used only to store the subscription and send alerts, and is remembered in this browser only. Unsubscribe anytime via the link at the bottom of any email.",
+    authLogin: "Sign in", authAccount: "Account", authLoginTitle: "Sign in", authSignupTitle: "Create account",
+    authTabLogin: "Sign in", authTabSignup: "Sign up",
+    authEmail: "Email", authPassword: "Password", authPasswordConfirm: "Confirm password",
+    authPasswordPh: "6+ characters", authPwHint: "Password must be at least 6 characters.",
+    authSubmitLogin: "Sign in", authSubmitSignup: "Create account", authSigningIn: "Working…",
+    authOr: "or", authGoogle: "Continue with Google", authLogout: "Sign out",
+    authNote: "Your password is never stored in plain text — it is hashed with PBKDF2. AI API keys are never stored in the cloud and stay in this browser only.",
+    authNoteSignedIn: "Your checked fallback models, language, theme, Arena and calculator settings sync to this account automatically.",
+    authWelcome: "Signed in as {email}.",
+    authLoggedOut: "Signed out. Settings on this device are kept.",
+    authSynced: "Cloud settings loaded.",
+    authErrEmail: "Enter a valid email address.",
+    authErrShort: "Password must be at least 6 characters.",
+    authErrMismatch: "Passwords do not match.",
+    authErrInvalid: "Incorrect email or password.",
+    authErrTaken: "This email is already registered. Try signing in.",
+    authErrUseGoogle: "This email was registered with Google. Use “Continue with Google”.",
+    authErrNet: "Could not reach the server. Check your connection.",
+    authErrUnknown: "Request failed. Please try again shortly.",
+    authGoogleUnavailable: "Google sign-in is not configured yet.",
+    authGoogleDenied: "Google sign-in was cancelled or failed.",
+    authExpired: "Your session expired. Please sign in again."
   },
   ja: {
     siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
@@ -1526,7 +1634,29 @@ const I18N = {
     subErrTopic: "受け取る通知の種類を 1 つ以上選んでください。",
     subErr: "購読に失敗しました。しばらくしてからもう一度お試しください。",
     subNetErr: "サーバーに接続できませんでした。ネットワークを確認してください。",
-    subHint: "メールアドレスは購読の保存と通知送信にのみ使用し、このブラウザにのみ記憶されます。いつでもメール下部のリンクから解除できます。"
+    subHint: "メールアドレスは購読の保存と通知送信にのみ使用し、このブラウザにのみ記憶されます。いつでもメール下部のリンクから解除できます。",
+    authLogin: "ログイン", authAccount: "アカウント", authLoginTitle: "ログイン", authSignupTitle: "新規登録",
+    authTabLogin: "ログイン", authTabSignup: "新規登録",
+    authEmail: "メールアドレス", authPassword: "パスワード", authPasswordConfirm: "パスワード（確認）",
+    authPasswordPh: "6文字以上", authPwHint: "パスワードは6文字以上にしてください。",
+    authSubmitLogin: "ログイン", authSubmitSignup: "アカウント作成", authSigningIn: "処理中…",
+    authOr: "または", authGoogle: "Google で続行", authLogout: "ログアウト",
+    authNote: "パスワードは平文で保存されず、PBKDF2 でハッシュ化されます。AI API キーはクラウドに保存せず、このブラウザにのみ残ります。",
+    authNoteSignedIn: "選択したフォールバックモデル・言語・テーマ・Arena・計算機の設定はこのアカウントに自動同期されます。",
+    authWelcome: "{email} でログインしました。",
+    authLoggedOut: "ログアウトしました。この端末の設定はそのまま残ります。",
+    authSynced: "クラウドから設定を読み込みました。",
+    authErrEmail: "メールアドレスの形式が正しくありません。",
+    authErrShort: "パスワードは6文字以上にしてください。",
+    authErrMismatch: "パスワードが一致しません。",
+    authErrInvalid: "メールアドレスまたはパスワードが正しくありません。",
+    authErrTaken: "このメールは既に登録されています。ログインしてください。",
+    authErrUseGoogle: "このメールは Google で登録されています。「Google で続行」を押してください。",
+    authErrNet: "サーバーに接続できませんでした。ネットワークを確認してください。",
+    authErrUnknown: "リクエストに失敗しました。しばらくしてからもう一度お試しください。",
+    authGoogleUnavailable: "Google ログインはまだ設定されていません。",
+    authGoogleDenied: "Google ログインがキャンセルされたか失敗しました。",
+    authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。"
   }
 };
 let LANG = "ko";
@@ -2126,6 +2256,7 @@ function pickedIndex(p, id){
 function pickKey(x){ return x.p + "::" + x.id; }
 function savePicked(){
   try { localStorage.setItem("freeai_picked", JSON.stringify(ui.picked)); } catch (e) {}
+  scheduleCloudSync();
 }
 function loadPicked(){
   try {
@@ -2904,6 +3035,7 @@ function saveArena(){
       slots: arenaState.slots.map((x) => ({p: x.p, id: x.id}))
     }));
   } catch (e) {}
+  scheduleCloudSync();
 }
 function renderArenaSlots(){
   const box = $("arena-slots");
@@ -3138,7 +3270,7 @@ function loadCalc(){
     }
   } catch (e) {}
 }
-function saveCalc(){ try { localStorage.setItem("freeai_calc_v1", JSON.stringify(calcState)); } catch (e) {} }
+function saveCalc(){ try { localStorage.setItem("freeai_calc_v1", JSON.stringify(calcState)); } catch (e) {} scheduleCloudSync(); }
 function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
 function fmtUsd(n){ return "$" + (n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2})); }
 function fmtTok(n){
@@ -3294,6 +3426,7 @@ $("sub-form").addEventListener("submit", async (e) => {
       return;
     }
     try { localStorage.setItem("freeai_sub_email", email); } catch (err) {}
+    scheduleCloudSync();
     if (data.updated) setSubStatus("ok", "subOkUpdated");
     else if (data.welcome === "sent") setSubStatus("ok", "subOkSent");
     else if (data.welcome === "failed") setSubStatus("warn", "subOkWelcomeFailed");
@@ -3304,6 +3437,291 @@ $("sub-form").addEventListener("submit", async (e) => {
     btn.classList.remove("busy");
   }
 });
+
+/* ========================================================== auth + cloud sync */
+let authToken = "";
+let authUser = null;
+let authMode = "login";
+let authBusy = false;
+let googleAvailable = null;
+let syncTimer = null;
+let cloudApplying = false;
+
+function loadAuthToken(){ try { authToken = localStorage.getItem("freeai_auth_token") || ""; } catch (e) { authToken = ""; } }
+function saveAuthToken(tk){
+  authToken = tk || "";
+  try { if (authToken) localStorage.setItem("freeai_auth_token", authToken); else localStorage.removeItem("freeai_auth_token"); } catch (e) {}
+}
+function buildCloudState(){
+  const st = {
+    picked: ui.picked.map((x) => ({p: x.p, id: x.id})),
+    lang: LANG,
+    theme: currentTheme(),
+    freeOnly: !!ui.freeOnly,
+    arena: {count: arenaState.count, slots: arenaState.slots.map((x) => ({p: x.p, id: x.id}))},
+    calc: {req: calcState.req, inTok: calcState.inTok, outTok: calcState.outTok, plan: calcState.plan}
+  };
+  const se = $("sub-email");
+  if (se && se.value.trim()) st.subEmail = se.value.trim();
+  const topics = Array.from(document.querySelectorAll("[data-sub-topic]:checked")).map((x) => x.dataset.subTopic);
+  if (topics.length) st.subTopics = topics;
+  return st;
+}
+function scheduleCloudSync(){
+  if (!authToken || cloudApplying) return;
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { syncTimer = null; pushCloudState(); }, 600);
+}
+async function pushCloudState(){
+  if (!authToken) return;
+  const tk = authToken;
+  try {
+    const res = await fetch(NOTIFY_API + "/user/state", {
+      method: "PUT",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + tk},
+      body: JSON.stringify({state: buildCloudState()})
+    });
+    if (res.status === 401){ signOutLocal(); toast(t("authExpired")); }
+  } catch (e) {}
+}
+function applyCloudState(state){
+  if (!state || typeof state !== "object") return;
+  cloudApplying = true;
+  try {
+    if (state.lang && I18N[state.lang] && state.lang !== LANG) setLang(state.lang, true);
+    if (state.theme === "light" || state.theme === "dark"){
+      document.documentElement.setAttribute("data-theme", state.theme);
+      try { localStorage.setItem("freeai_theme", state.theme); } catch (e) {}
+      updateThemeBtn();
+    }
+    if (typeof state.freeOnly === "boolean"){
+      ui.freeOnly = state.freeOnly;
+      const fo = $("free-only");
+      if (fo) fo.checked = state.freeOnly;
+      if (typeof syncFreeToggle === "function") syncFreeToggle();
+      renderActiveView();
+      renderTabCounts();
+    }
+    if (Array.isArray(state.picked)){
+      ui.picked = state.picked.filter((x) => x && x.p && x.id && findModel(x.p, x.id) && fallbackEligible(providerById(x.p))).slice(0, 4);
+      savePicked();
+      renderSelbar();
+      renderModels();
+    }
+    if (state.arena && Array.isArray(state.arena.slots)){
+      arenaState.count = state.arena.count === 2 ? 2 : 3;
+      for (let i = 0; i < 3; i++){
+        const s = state.arena.slots[i];
+        if (s && s.p && providerById(s.p) && ARENA_ORDER.indexOf(s.p) >= 0){
+          arenaState.slots[i].p = s.p;
+          arenaState.slots[i].id = s.id || arenaDefaultModel(s.p);
+        }
+      }
+      saveArena();
+      renderArenaSlots();
+    }
+    if (state.calc && typeof state.calc === "object"){
+      if (state.calc.req != null) calcState.req = clampInt(state.calc.req, 1, 20000);
+      if (state.calc.inTok != null) calcState.inTok = clampInt(state.calc.inTok, 10, 32000);
+      if (state.calc.outTok != null) calcState.outTok = clampInt(state.calc.outTok, 10, 32000);
+      if (PAID_PLANS.some((p) => p.id === state.calc.plan)) calcState.plan = state.calc.plan;
+      saveCalc();
+      syncCalcInputs();
+      renderCalcPlanSelect();
+      updateCalc();
+    }
+    if (typeof state.subEmail === "string" && state.subEmail){
+      const se = $("sub-email");
+      if (se) se.value = state.subEmail;
+      try { localStorage.setItem("freeai_sub_email", state.subEmail); } catch (e) {}
+    }
+    if (Array.isArray(state.subTopics)){
+      document.querySelectorAll("[data-sub-topic]").forEach((cb) => { cb.checked = state.subTopics.indexOf(cb.dataset.subTopic) >= 0; });
+    }
+  } finally {
+    cloudApplying = false;
+  }
+}
+function authErrorKey(code){
+  switch (code){
+    case "invalid_email": return "authErrEmail";
+    case "password_too_short": return "authErrShort";
+    case "email_taken": return "authErrTaken";
+    case "invalid_credentials": return "authErrInvalid";
+    case "use_google": return "authErrUseGoogle";
+    default: return "authErrUnknown";
+  }
+}
+function updateAuthUI(){
+  const open = $("auth-open"), chip = $("user-chip"), em = $("user-email");
+  if (!open || !chip) return;
+  if (authUser){
+    open.hidden = true; chip.hidden = false;
+    em.textContent = authUser.email; em.title = authUser.email;
+  } else {
+    open.hidden = false; chip.hidden = true;
+    em.textContent = "";
+  }
+  const note = document.querySelector(".auth-note");
+  if (note){
+    note.dataset.i18n = authUser ? "authNoteSignedIn" : "authNote";
+    note.textContent = t(note.dataset.i18n);
+  }
+}
+function setAuthMsg(kind, key, vars){
+  const el = $("auth-msg");
+  if (!el) return;
+  if (!key){ el.hidden = true; el.textContent = ""; el.className = "auth-msg"; return; }
+  el.hidden = false;
+  el.className = "auth-msg" + (kind ? " " + kind : "");
+  el.textContent = t(key, vars);
+}
+function renderAuthMode(){
+  const signup = authMode === "signup";
+  document.querySelectorAll("[data-auth-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.authTab === authMode)));
+  $("auth-title").textContent = t(signup ? "authSignupTitle" : "authLoginTitle");
+  $("auth-confirm-wrap").hidden = !signup;
+  $("auth-hint").hidden = !signup;
+  $("auth-password").setAttribute("autocomplete", signup ? "new-password" : "current-password");
+  $("auth-submit").textContent = authBusy ? t("authSigningIn") : t(signup ? "authSubmitSignup" : "authSubmitLogin");
+  $("auth-submit").classList.toggle("busy", authBusy);
+}
+function openAuth(mode){
+  authMode = mode === "signup" ? "signup" : "login";
+  setAuthMsg("", "");
+  renderAuthMode();
+  $("auth-overlay").hidden = false;
+  checkGoogleAvailable();
+  setTimeout(() => { try { $("auth-email").focus(); } catch (e) {} }, 30);
+}
+function closeAuth(){ $("auth-overlay").hidden = true; }
+function signOutLocal(){
+  if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  saveAuthToken("");
+  authUser = null;
+  updateAuthUI();
+}
+async function checkGoogleAvailable(){
+  if (googleAvailable === null){
+    try {
+      const r = await fetch(NOTIFY_API + "/health", {cache: "no-store"});
+      const d = await r.json();
+      googleAvailable = !!(d && d.google_configured);
+    } catch (e) { googleAvailable = false; }
+  }
+  updateGoogleBtn();
+}
+function updateGoogleBtn(){
+  const b = $("auth-google");
+  if (!b) return;
+  b.disabled = googleAvailable === false;
+  b.title = googleAvailable === false ? t("authGoogleUnavailable") : "";
+}
+async function authAfterToken(token){
+  saveAuthToken(token);
+  let me = null;
+  try {
+    const r = await fetch(NOTIFY_API + "/auth/me", {headers: {"Authorization": "Bearer " + token}, cache: "no-store"});
+    if (r.ok){ const d = await r.json(); if (d && d.ok) me = d; }
+  } catch (e) {}
+  if (!me){ signOutLocal(); return false; }
+  authUser = me.user;
+  updateAuthUI();
+  const state = me.state || {};
+  if (Object.keys(state).length){ applyCloudState(state); toast(t("authSynced")); }
+  else { pushCloudState(); }
+  return true;
+}
+async function initAuth(){
+  loadAuthToken();
+  const rawHash = (location.hash || "").slice(1);
+  let hashHandled = false;
+  if (rawHash && /(^|&)(auth|auth_error)=/.test(rawHash)){
+    const hp = new URLSearchParams(rawHash);
+    const tk = hp.get("auth");
+    const ae = hp.get("auth_error");
+    hashHandled = true;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (tk){
+      const ok = await authAfterToken(tk);
+      if (!ok) toast(t("authErrUnknown"));
+    } else if (ae){
+      toast(t("authGoogleDenied"));
+    }
+  }
+  updateAuthUI();
+  if (!hashHandled && authToken){
+    try {
+      const r = await fetch(NOTIFY_API + "/auth/me", {headers: {"Authorization": "Bearer " + authToken}, cache: "no-store"});
+      if (r.status === 401){ signOutLocal(); return; }
+      if (r.ok){
+        const d = await r.json();
+        if (d && d.ok && d.user){
+          authUser = d.user;
+          updateAuthUI();
+          if (d.state && Object.keys(d.state).length) applyCloudState(d.state);
+        }
+      }
+    } catch (e) {}
+  }
+  updateAuthUI();
+}
+$("auth-open").addEventListener("click", () => openAuth("login"));
+$("auth-close").addEventListener("click", closeAuth);
+$("auth-overlay").addEventListener("click", (e) => { if (e.target.id === "auth-overlay") closeAuth(); });
+document.querySelectorAll("[data-auth-tab]").forEach((b) => {
+  b.addEventListener("click", () => { authMode = b.dataset.authTab === "signup" ? "signup" : "login"; setAuthMsg("", ""); renderAuthMode(); });
+});
+$("auth-google").addEventListener("click", () => {
+  if (googleAvailable === false){ setAuthMsg("err", "authGoogleUnavailable"); return; }
+  const u = NOTIFY_API + "/auth/google/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
+  location.href = u;
+});
+$("auth-logout").addEventListener("click", () => {
+  signOutLocal();
+  toast(t("authLoggedOut"));
+});
+$("auth-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (authBusy) return;
+  const email = $("auth-email").value.trim().toLowerCase();
+  const pw = $("auth-password").value;
+  const pw2 = $("auth-password2").value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setAuthMsg("err", "authErrEmail"); $("auth-email").focus(); return; }
+  if (pw.length < 6){ setAuthMsg("err", "authErrShort"); $("auth-password").focus(); return; }
+  if (authMode === "signup" && pw !== pw2){ setAuthMsg("err", "authErrMismatch"); $("auth-password2").focus(); return; }
+  authBusy = true;
+  setAuthMsg("", "");
+  renderAuthMode();
+  try {
+    const res = await fetch(NOTIFY_API + (authMode === "signup" ? "/auth/signup" : "/auth/login"), {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: email, password: pw})
+    });
+    let data = null;
+    try { data = await res.json(); } catch (err) {}
+    if (!res.ok || !data || !data.ok){
+      setAuthMsg("err", authErrorKey(data && data.error));
+      return;
+    }
+    saveAuthToken(data.token);
+    authUser = {email: data.email, provider: data.provider};
+    updateAuthUI();
+    const st = data.state || {};
+    if (Object.keys(st).length) applyCloudState(st);
+    else pushCloudState();
+    closeAuth();
+    toast(t("authWelcome", {email: data.email}));
+  } catch (err) {
+    setAuthMsg("err", "authErrNet");
+  } finally {
+    authBusy = false;
+    renderAuthMode();
+  }
+});
+["sub-email"].forEach((id) => { const el = $(id); if (el) el.addEventListener("input", scheduleCloudSync); });
+document.querySelectorAll("[data-sub-topic]").forEach((cb) => cb.addEventListener("change", scheduleCloudSync));
 
 /* ========================================================== events */
 document.addEventListener("click", (e) => {
@@ -3464,6 +3882,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("overlay").hidden) closeSheet();
   if (e.key === "Escape" && fbOpen) closeFallbackSheet();
+  if (e.key === "Escape" && $("auth-overlay") && !$("auth-overlay").hidden) closeAuth();
   if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("mrow") && !e.target.closest(".pickchk")){
     e.preventDefault();
     openSheet(e.target.dataset.p, e.target.dataset.id);
@@ -3498,6 +3917,7 @@ $("free-only").addEventListener("change", (e) => {
   syncChips();
   renderActiveView();
   renderTabCounts();
+  scheduleCloudSync();
 });
 $("tmodel").addEventListener("input", () => {
   const p = providerById($("tp").value);
@@ -3627,17 +4047,21 @@ $("theme-btn").addEventListener("click", () => {
   document.documentElement.setAttribute("data-theme", next);
   try { localStorage.setItem("freeai_theme", next); } catch (e) {}
   updateThemeBtn();
+  scheduleCloudSync();
 });
 
 /* language */
 function setLang(lang, persist){
   if (!I18N[lang]) lang = "en";
   LANG = lang;
-  if (persist){ try { localStorage.setItem("freeai_lang", lang); } catch (e) {} }
+  if (persist){ try { localStorage.setItem("freeai_lang", lang); } catch (e) {} scheduleCloudSync(); }
   document.documentElement.lang = lang;
   $("lang-select").value = lang;
   applyStaticI18n();
   updateThemeBtn();
+  if (typeof updateAuthUI === "function") updateAuthUI();
+  if (typeof renderAuthMode === "function" && $("auth-overlay") && !$("auth-overlay").hidden) renderAuthMode();
+  if (typeof updateGoogleBtn === "function") updateGoogleBtn();
   if (state.data){
     const keepKey = $("tkey").value;
     renderAll();
@@ -3687,6 +4111,7 @@ window.addEventListener("error", (e) => {
   renderModels();
   renderTestSelect();
   initPlus();
+  initAuth();
 })();
 </script>
 </body>

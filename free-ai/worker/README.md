@@ -15,6 +15,12 @@
 | GET/POST | `/unsubscribe?email=&t=` | 토큰 | 수신 해지 (메일 하단 링크·원클릭 POST) |
 | POST | `/notify` | 관리자 토큰 | `{subject, title, text\|html, topics[]?, dryRun?}` → 선택 유형 구독자에게 Resend 일괄 발송 |
 | GET | `/stats` | 관리자 토큰 | 구독자 수, 유형별 인원, 환영 메일 상태 |
+| POST | `/auth/signup` | — | `{email, password}` → PBKDF2-SHA256 해시로 `user:<email>` 저장, 세션 토큰 발급 |
+| POST | `/auth/login` | — | `{email, password}` 검증 후 세션 토큰 발급 |
+| GET | `/auth/me` | Bearer | 내 계정 정보와 동기화 상태 |
+| PUT | `/user/state` | Bearer | `{state}` 저장 (폴백 선택·언어·테마·Arena·계산기·구독 이메일. AI API 키는 저장 안 함) |
+| GET | `/auth/google/start` | — | Google OAuth 시작 (`?origin=&path=`로 복귀 대상 지정) |
+| GET | `/auth/google/callback` | — | Google 콜백 → `#auth=<token>`으로 사이트 복귀 |
 
 `topics`: `changes`(무료 모델 추가·중단) · `daily`(일일 요약) · `deals`(신규 0원 혜택)
 
@@ -26,6 +32,10 @@ CORS 허용: `https://buriburiyj.github.io`, `https://buriburiyejun.github.io`, 
 | --- | --- | --- |
 | `RESEND_API_KEY` | Secret (선택) | 없어도 구독 저장은 정상 동작(`welcome: "pending_no_key"`). 설정하면 환영 메일과 `/notify` 발송이 켜진다. |
 | `NOTIFY_ADMIN_TOKEN` | Secret (필수) | `/notify`·`/stats` 보호. `Authorization: Bearer <토큰>` 또는 `x-admin-token`. |
+| `AUTH_SECRET` | Secret (인증에 필수) | 세션 토큰 HMAC-SHA256 서명 키. 없으면 `/auth/*`·`/user/state`가 503. |
+| `GOOGLE_CLIENT_ID` | Secret (선택) | Google OAuth 2.0 웹 클라이언트 ID (`free-ai auth`) |
+| `GOOGLE_CLIENT_SECRET` | Secret (선택) | Google OAuth 2.0 클라이언트 시크릿 (vault `GOOGLE_CLIENT_SECRET`에도 저장) |
+| `GOOGLE_REDIRECT_URI` | Var (선택) | 기본 `<worker origin>/auth/google/callback` |
 | `RESEND_FROM` | Var (선택) | 기본 `free-ai <onboarding@resend.dev>`. 도메인 인증 후 주소로 변경 권장. |
 | `RESEND_REPLY_TO` | Var (선택) | 답장 받을 주소. |
 
