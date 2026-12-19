@@ -173,8 +173,8 @@
   .section-head .sub{font-size:12.5px;color:var(--muted);margin:0}
 
   /* ---------- chips / filters ---------- */
-  .filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+  .filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0;max-width:100%}
   .chip,.tier-btn{
     font:inherit;font-size:12.5px;font-weight:500;color:var(--text-2);
     background:var(--surface);border:1px solid var(--border);border-radius:999px;
@@ -445,10 +445,10 @@
     .btn{min-height:40px;padding:8px 12px;font-size:13.5px}
     .btn.sm{min-height:36px;padding:6px 10px;font-size:12.5px}
     .chip,.tier-btn,.seg-btn{min-height:36px;padding:6px 12px}
-    .filters{flex-direction:column;align-items:stretch}
-    .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .filters{flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:100%}
+    .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%;max-width:100%;flex:none}
     .chips::-webkit-scrollbar{display:none}
-    .filter-select{max-width:none;width:100%;min-width:0}
+    .filter-select{max-width:none;width:100%;min-width:0;max-width:100%}
     .tier-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
     .tier-tabs::-webkit-scrollbar{display:none}
     .mrow{grid-template-columns:22px minmax(0,1fr) auto;gap:5px 9px;padding:12px 13px}
