@@ -1,0 +1,13 @@
+{
+  "name": "free-ai-notify",
+  "main": "src/worker.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "compatibility_date": "2026-07-04",
+  "kv_namespaces": [
+    {
+      "binding": "SUBS",
+      "id": "716f4ab4e2274af785b13a4c229bd934"
+    }
+  ]
+}

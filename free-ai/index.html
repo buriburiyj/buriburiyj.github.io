@@ -137,7 +137,7 @@
     position:sticky;top:0;z-index:40;background:var(--bg);
     border-bottom:1px solid var(--border);padding:9px 0;
   }
-  body[data-tab="chain"] #toolbar,body[data-tab="test"] #toolbar{display:none}
+  body[data-tab="chain"] #toolbar,body[data-tab="test"] #toolbar,body[data-tab="plus"] #toolbar{display:none}
   .toolbar-in{display:flex;align-items:center;gap:10px}
   .toolbar .search{flex:1;min-width:0;font-size:14px;min-height:40px}
   .free-toggle{
@@ -415,6 +415,64 @@
   .fb-note{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
   .fb-empty{font-size:12.5px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--border-2);border-radius:8px}
 
+
+  /* ---------- plus ---------- */
+  .plus-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:16px 0 2px}
+  .plus-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.02em}
+  .plus-head .sub{flex-basis:100%;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .plus-mark{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2)}
+  .arena-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .arena-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .arena-slots[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arena-slot{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:10px;min-width:0}
+  .arena-slot[hidden]{display:none}
+  .arena-slot-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+  .arena-slot-head .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-size:11px;font-weight:700;flex:none}
+  .arena-slot .f{display:block;margin-top:6px;font-size:13px;min-height:36px;background:var(--surface)}
+  .arena-prompt{min-height:86px;resize:vertical;font-family:inherit;line-height:1.55;margin-top:4px}
+  .arena-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+  .arena-results[hidden]{display:none}
+  .arena-card{border:1px solid var(--border);border-radius:8px;background:var(--surface);padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .arena-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .arena-card-title{font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+  .arena-model{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;margin-top:2px}
+  .arena-badges{display:flex;gap:4px;flex-wrap:wrap}
+  .arena-answer{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;border-top:1px solid var(--border);padding-top:9px;color:var(--text);-webkit-overflow-scrolling:touch}
+  .arena-answer.pending{color:var(--muted)}
+  .arena-answer.err{color:var(--bad)}
+  .arena-usage{font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .arena-curl summary{cursor:pointer;font-size:11.5px;color:var(--muted);padding:2px 0}
+  .arena-curl .codebox{margin-top:5px}
+  .arena-curl pre.code{font-size:11px;padding:9px;white-space:pre-wrap;word-break:break-all}
+  .calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+  .calc-row{margin-bottom:13px}
+  .calc-row-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);margin-bottom:5px}
+  .calc-val{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+  .calc-num{width:88px;min-height:30px;padding:3px 7px;font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+  .calc-range{width:100%;accent-color:var(--primary);height:22px;margin:0}
+  .calc-big{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:13px 14px}
+  .calc-big .k{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .calc-big .v{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:3px}
+  .calc-big .sub{font-size:12px;color:var(--muted);margin-top:3px}
+  .calc-out .table-scroll{margin-top:10px}
+  .calc-table td.num,.calc-table th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .calc-table td b{font-weight:700}
+  .calc-row-save td{color:var(--ok);font-weight:700}
+  .quota{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .quota-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+  .quota-bar{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+  .quota-bar>div{height:100%;width:0%;background:var(--ok);border-radius:999px}
+  .quota-bar.warn>div{background:var(--warn)}
+  .quota-bar.bad>div{background:var(--bad)}
+  .quota-text{font-size:12px;color:var(--text-2);margin-top:7px;line-height:1.5}
+  .calc-detail{margin-top:12px}
+  .calc-detail summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-2);padding:4px 0}
+  .calc-detail .table-scroll{margin-top:6px}
+  .calc-detail td{font-size:11.5px}
+  .sub-topics{display:flex;gap:8px 18px;flex-wrap:wrap;margin:11px 0}
+  #sub-form .f{margin-top:0}
+  #sub-status{margin-top:10px}
+
   /* ---------- responsive ---------- */
   @media (min-width:720px){
     .overlay{align-items:center;padding:24px}
@@ -425,6 +483,7 @@
     .pgrid{grid-template-columns:1fr}
     .gen-grid{grid-template-columns:1fr}
     .own-grid{grid-template-columns:1fr}
+    .calc-grid{grid-template-columns:1fr}
   }
   @media (max-width:760px){
     .wrap{padding:0 12px}
@@ -473,6 +532,12 @@
     .sheet-copy-btns{width:100%}
     .sheet-copy-btns .btn{flex:1}
     pre.code{font-size:11.5px;padding:11px}
+    .arena-slots,.arena-slots[data-count="2"]{grid-template-columns:1fr}
+    .arena-results{grid-template-columns:1fr}
+    .arena-slot .f,.calc-num{font-size:16px;min-height:38px}
+    .calc-range{height:34px}
+    .calc-big .v{font-size:26px}
+    .calc-row-top{flex-wrap:wrap}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important;animation:none !important}
@@ -536,6 +601,7 @@
     <button type="button" class="tab" data-tab="providers" role="tab" aria-selected="false"><span data-i18n="tabProviders">제공사</span> <span class="n" id="n-providers"></span></button>
     <button type="button" class="tab" data-tab="chain" role="tab" aria-selected="false"><span data-i18n="tabChain">조합</span></button>
     <button type="button" class="tab" data-tab="test" role="tab" aria-selected="false"><span data-i18n="tabTest">키 테스트</span></button>
+    <button type="button" class="tab" data-tab="plus" role="tab" aria-selected="false"><span data-i18n="tabPlus">Plus</span></button>
   </nav>
 
   <!-- ================= 모델 ================= -->
@@ -681,6 +747,107 @@
           <pre class="code" id="tcurl"></pre>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= Plus ================= -->
+  <section class="view" id="view-plus" hidden>
+    <div class="plus-head">
+      <span class="plus-mark">Plus</span>
+      <h2 data-i18n="plusTitle">Plus — 동시 비교 · 절약 계산 · 알림</h2>
+      <p class="sub" data-i18n="plusSub"></p>
+    </div>
+
+    <div class="section-head"><h2 data-i18n="secArena">다중 모델 동시 비교 (Arena)</h2><p class="sub" data-i18n="secArenaSub"></p></div>
+    <div class="panel">
+      <div class="arena-top">
+        <span class="lbl" data-i18n="arenaCountLabel">비교할 모델 수</span>
+        <div class="seg" role="group" aria-label="Arena models">
+          <button type="button" data-arena-count="2" aria-selected="false">2</button>
+          <button type="button" data-arena-count="3" aria-selected="true">3</button>
+        </div>
+      </div>
+      <div id="arena-slots" class="arena-slots" data-count="3"></div>
+      <label class="lbl" for="arena-prompt" style="display:block;margin-top:12px" data-i18n="arenaPromptLabel">프롬프트</label>
+      <textarea class="f arena-prompt" id="arena-prompt" rows="3" spellcheck="false" placeholder="예: HTTP 429를 한 문장으로 설명하고, 재시도 예시 코드를 보여줘." data-i18n-ph="arenaPromptPh"></textarea>
+      <div class="frow" style="margin-top:8px">
+        <button type="button" class="btn primary" id="arena-run" data-i18n="arenaRun">동시 비교 실행</button>
+        <button type="button" class="btn sm ghost" id="arena-clear" data-i18n="arenaClear">결과 지우기</button>
+        <span class="faint" id="arena-note"></span>
+      </div>
+      <div id="arena-results" class="arena-results" hidden></div>
+      <p class="hint" data-i18n="arenaHint"></p>
+    </div>
+
+    <div class="section-head"><h2 data-i18n="secCalc">월간 비용 절약 · 한도 계산기</h2><p class="sub" data-i18n="secCalcSub"></p></div>
+    <div class="panel">
+      <div class="calc-grid">
+        <div class="calc-inputs">
+          <div class="calc-row">
+            <div class="calc-row-top"><label for="calc-req-n" data-i18n="calcReqLabel">하루 예상 요청 수</label><span class="calc-val"><input class="f calc-num" id="calc-req-n" type="number" min="1" max="20000" step="1" value="200" inputmode="numeric" /> <span class="faint" data-i18n="calcUnitReq">회/일</span></span></div>
+            <input class="calc-range" id="calc-req" type="range" min="1" max="2000" step="1" value="200" aria-label="Requests per day" />
+          </div>
+          <div class="calc-row">
+            <div class="calc-row-top"><label for="calc-in-n" data-i18n="calcInLabel">요청당 입력 토큰</label><span class="calc-val"><input class="f calc-num" id="calc-in-n" type="number" min="10" max="32000" step="10" value="500" inputmode="numeric" /> <span class="faint" data-i18n="calcUnitTok">tokens</span></span></div>
+            <input class="calc-range" id="calc-in" type="range" min="50" max="8000" step="50" value="500" aria-label="Input tokens per request" />
+          </div>
+          <div class="calc-row">
+            <div class="calc-row-top"><label for="calc-out-n" data-i18n="calcOutLabel">요청당 출력 토큰</label><span class="calc-val"><input class="f calc-num" id="calc-out-n" type="number" min="10" max="32000" step="10" value="300" inputmode="numeric" /> <span class="faint" data-i18n="calcUnitTok">tokens</span></span></div>
+            <input class="calc-range" id="calc-out" type="range" min="25" max="4000" step="25" value="300" aria-label="Output tokens per request" />
+          </div>
+          <div class="calc-row" style="margin-bottom:0">
+            <label class="lbl" for="calc-paid" style="display:block;margin-bottom:4px" data-i18n="calcPaidLabel">유료 API 기준</label>
+            <select class="f" id="calc-paid"></select>
+          </div>
+        </div>
+        <div class="calc-out">
+          <div class="calc-big">
+            <div class="k" data-i18n="calcSaveLabel">무료 조합으로 월 절약액</div>
+            <div class="v" id="calc-save">$0</div>
+            <div class="sub" id="calc-save-sub"></div>
+            <div class="faint" style="font-size:11px;margin-top:2px" data-i18n="calcKrwNote">환율 1,400원/$ 가정</div>
+          </div>
+          <div class="table-scroll">
+            <table class="calc-table">
+              <thead><tr><th data-i18n="calcTableItem">항목</th><th class="num" data-i18n="calcTableTokens">월 토큰</th><th class="num" data-i18n="calcTableCost">월 비용</th></tr></thead>
+              <tbody id="calc-tbody"></tbody>
+            </table>
+          </div>
+          <div class="quota">
+            <div class="quota-head"><span class="lbl" data-i18n="calcQuotaTitle">일일 한도 소진 여유</span><span class="tag ok" id="calc-quota-status">여유</span></div>
+            <div class="quota-bar"><div id="calc-quota-fill"></div></div>
+            <div class="quota-text" id="calc-quota-text"></div>
+          </div>
+        </div>
+      </div>
+      <details class="calc-detail">
+        <summary data-i18n="calcDetail">제공사별 일일 한도</summary>
+        <div class="table-scroll">
+          <table class="calc-table">
+            <thead><tr><th data-i18n="calcThProvider">제공사</th><th class="num" data-i18n="calcThLimit">일일 한도</th><th data-i18n="calcThUs">내 사용량 기준</th><th data-i18n="calcThNote">근거</th></tr></thead>
+            <tbody id="calc-quota-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+      <p class="hint" data-i18n="calcHint"></p>
+    </div>
+
+    <div class="section-head"><h2 data-i18n="secSub">무료 모델 변동 · 신규 0원 혜택 알림</h2><p class="sub" data-i18n="secSubSub"></p></div>
+    <div class="panel" id="sub-panel">
+      <form id="sub-form" novalidate>
+        <label class="lbl" for="sub-email" style="display:block;margin-bottom:4px" data-i18n="subEmailLabel">이메일 주소</label>
+        <input class="f" id="sub-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" data-i18n-ph="subEmailPh" />
+        <div class="sub-topics" role="group">
+          <label class="checklabel"><input type="checkbox" data-sub-topic="changes" checked /> <span data-i18n="subTopicChanges">무료 모델 추가·중단</span></label>
+          <label class="checklabel"><input type="checkbox" data-sub-topic="daily" checked /> <span data-i18n="subTopicDaily">일일 요약</span></label>
+          <label class="checklabel"><input type="checkbox" data-sub-topic="deals" /> <span data-i18n="subTopicDeals">신규 0원 혜택</span></label>
+        </div>
+        <div class="frow">
+          <button type="submit" class="btn primary" id="sub-submit" data-i18n="subSubmit">알림 구독</button>
+        </div>
+        <div class="result" id="sub-status" hidden></div>
+      </form>
+      <p class="hint" data-i18n="subHint"></p>
     </div>
   </section>
 </main>
@@ -881,7 +1048,99 @@ const I18N = {
     snipNoteAnthropic: "Anthropic Messages API 형식입니다. OpenAI 호환 엔드포인트가 아닙니다.",
     snipNoteKeyless: "키 없이 호출합니다. 브라우저 CORS가 막힐 수 있으니 서버·터미널에서 실행하세요.",
     snipGreeting: "안녕",
-    greet: "안녕"
+    greet: "안녕",
+    tabPlus: "Plus",
+    plusTitle: "Plus — 동시 비교 · 절약 계산 · 알림",
+    plusSub: "무료 API를 실전에서 쓰기 위한 세 가지 도구입니다. 비교와 계산은 브라우저에서만 동작하며 입력한 키를 서버로 보내지 않습니다.",
+    secArena: "다중 모델 동시 비교 (Arena)",
+    secArenaSub: "같은 프롬프트를 2~3개 모델에 동시에 보내 응답 시간(ms)과 답변을 나란히 비교합니다.",
+    arenaCountLabel: "비교할 모델 수",
+    arenaSlot: "모델 {n}",
+    arenaProviderAria: "Arena 제공사 선택 {n}",
+    arenaModelPh: "모델 ID",
+    arenaKeyPh: "API 키 (키 없는 제공사는 비움)",
+    arenaPromptLabel: "프롬프트",
+    arenaPromptPh: "예: HTTP 429를 한 문장으로 설명하고, 재시도 예시 코드를 보여줘.",
+    arenaRun: "동시 비교 실행",
+    arenaClear: "결과 지우기",
+    arenaNeedPrompt: "프롬프트를 입력하세요.",
+    arenaNeedModel: "모든 슬롯에 모델 ID를 입력하세요.",
+    arenaPending: "요청 중…",
+    arenaFastest: "최속",
+    arenaUsage: "토큰 in {in} · out {out}",
+    arenaCorsTag: "CORS·네트워크 차단",
+    arenaCorsTitle: "브라우저 직접 호출이 막혔습니다",
+    arenaCorsHint: "이 제공사는 CORS를 허용하지 않습니다. 아래 curl을 터미널에서 실행하세요.",
+    arenaHttpFail: "HTTP {status}",
+    arenaErrBody: "응답 본문: {text}",
+    arenaHint: "키 없이 쓰는 Kilo · OVH · Pollinations는 API 키 칸을 비우고 바로 호출됩니다. 키가 필요한 제공사는 해당 칸에 키를 넣으면 이 브라우저 메모리에서만 쓰입니다. CORS로 막힌 제공사는 curl을 복사해 터미널에서 실행하세요.",
+    arenaCurl: "curl 명령",
+    secCalc: "월간 비용 절약 · 한도 계산기",
+    secCalcSub: "하루 요청 수와 토큰 수를 조절해 유료 API 대비 절약액과 무료 일일 한도 여유를 계산합니다.",
+    calcReqLabel: "하루 예상 요청 수",
+    calcInLabel: "요청당 입력 토큰",
+    calcOutLabel: "요청당 출력 토큰",
+    calcUnitReq: "회/일",
+    calcUnitTok: "tokens",
+    calcPaidLabel: "유료 API 기준",
+    calcSaveLabel: "무료 조합으로 월 절약액",
+    calcPerMonth: "월 {n}회 · {plan} 기준",
+    calcKrwNote: "환율 1,400원/$ 가정",
+    calcTableItem: "항목",
+    calcTableTokens: "월 토큰",
+    calcTableCost: "월 비용",
+    calcRowIn: "입력 토큰",
+    calcRowOut: "출력 토큰",
+    calcRowTotal: "합계 · 유료 {plan}",
+    calcRowFree: "무료 조합",
+    calcRowSave: "절약",
+    calcQuotaTitle: "일일 한도 소진 여유",
+    calcQuotaLine: "예상 {req}회/일 ÷ 확인된 무료 한도 합계 {total}회/일 = {pct}%",
+    calcQuotaRemain: "하루 여유 {n}회",
+    calcQuotaOver: "확인된 한도를 {n}회 초과 — Gemini·Kilo·OVH·Pollinations 등 추가 경로가 필요합니다",
+    calcQuotaOk: "여유",
+    calcQuotaWarn: "주의",
+    calcQuotaBad: "초과",
+    calcDetail: "제공사별 일일 한도",
+    calcThProvider: "제공사",
+    calcThLimit: "일일 한도",
+    calcThUs: "내 사용량 기준",
+    calcThNote: "근거",
+    calcFitOk: "여유 {n}회",
+    calcFitBad: "{n}회 부족",
+    calcFitNa: "요청 수 기준 아님",
+    calcHint: "유료 단가는 공개 정가 기준 참고값이라 실제 청구액·할인에 따라 다를 수 있습니다. 무료 한도는 data.json에 기록된 제공사 문서·실측 기준이며 실제 계정 한도는 제공사 콘솔에서 확인하세요. 무료 조합 비용은 $0으로 계산합니다.",
+    paidGpt4o: "GPT-4o",
+    paidClaudeSonnet: "Claude Sonnet 4.5",
+    paidGeminiPro: "Gemini 2.5 Pro",
+    paidGpt4oMini: "GPT-4o mini",
+    quotaNoteNvidia: "최대 40 RPM · 일 10,000 요청 (문서 표기)",
+    quotaNoteGroq: "30 RPM · 1,000 RPD (문서 기준, 무료 계정은 콘솔 확인)",
+    quotaNoteOpenrouter: "누적 $10 미만 50 RPD · 이상 1,000 RPD",
+    quotaNoteCohere: "월 1,000 호출 ≈ 하루 33회",
+    quotaNoteCloudflare: "일 10,000 뉴런 (요청 수 아님)",
+    quotaNoteGemini: "무료 등급 제공 · RPM/RPD 미공개",
+    quotaNoteKilo: "키 없이 · 시간당 200회 (과거 프로브)",
+    quotaNoteOvh: "키 없이 · 익명 2 RPM (과거 프로브)",
+    quotaNotePollinations: "키 없이 · 한도 미공개",
+    secSub: "무료 모델 변동 · 신규 0원 혜택 알림",
+    secSubSub: "프로브에서 무료 모델이 추가·중단되거나 새 0원 혜택이 확인되면 이메일로 알려 드립니다. Resend 발송 · 언제든 해지.",
+    subEmailLabel: "이메일 주소",
+    subEmailPh: "you@example.com",
+    subTopicChanges: "무료 모델 추가·중단",
+    subTopicDaily: "일일 요약",
+    subTopicDeals: "신규 0원 혜택",
+    subSubmit: "알림 구독",
+    subSending: "구독 요청 중…",
+    subOkSent: "구독 완료 — 환영 메일을 보냈습니다. 수신 해지는 메일 하단 링크로 할 수 있습니다.",
+    subOkUpdated: "이미 구독 중입니다 — 알림 설정을 업데이트했습니다.",
+    subOkPending: "구독 접수 완료 — 발송 키 설정 준비 중입니다. 준비되는 대로 첫 알림부터 받게 됩니다.",
+    subOkWelcomeFailed: "구독은 저장됐지만 환영 메일은 보내지 못했습니다. Resend 도메인 인증 전에는 계정 소유자 이메일로만 테스트 발송되며, 인증 후 모든 구독자에게 발송됩니다.",
+    subErrEmail: "이메일 형식이 올바르지 않습니다.",
+    subErrTopic: "받을 알림 유형을 하나 이상 선택하세요.",
+    subErr: "구독에 실패했습니다. 잠시 후 다시 시도하세요.",
+    subNetErr: "서버에 연결하지 못했습니다. 네트워크를 확인하세요.",
+    subHint: "이메일은 구독 저장과 알림 발송에만 쓰이며 이 브라우저에만 기억됩니다. 언제든 메일 하단 링크로 해지할 수 있습니다."
   },
   en: {
     siteTitle: "Free AI APIs — free models and providers with no card",
@@ -982,7 +1241,99 @@ const I18N = {
     snipNoteAnthropic: "Anthropic Messages API format, not an OpenAI-compatible endpoint.",
     snipNoteKeyless: "Calls without a key. Browser CORS may block it — run it from a server or terminal.",
     snipGreeting: "hello",
-    greet: "hello"
+    greet: "hello",
+    tabPlus: "Plus",
+    plusTitle: "Plus — Side-by-side Arena · Savings calculator · Alerts",
+    plusSub: "Three practical tools for using free APIs day to day. Arena and the calculator run entirely in your browser; keys are never sent to a server.",
+    secArena: "Multi-model Arena",
+    secArenaSub: "Send one prompt to 2–3 models at once and compare response time (ms) and answers side by side.",
+    arenaCountLabel: "Models to compare",
+    arenaSlot: "Model {n}",
+    arenaProviderAria: "Arena provider {n}",
+    arenaModelPh: "Model ID",
+    arenaKeyPh: "API key (leave empty for keyless providers)",
+    arenaPromptLabel: "Prompt",
+    arenaPromptPh: "e.g. Explain HTTP 429 in one sentence and show retry sample code.",
+    arenaRun: "Compare now",
+    arenaClear: "Clear results",
+    arenaNeedPrompt: "Enter a prompt.",
+    arenaNeedModel: "Enter a model ID for every slot.",
+    arenaPending: "Requesting…",
+    arenaFastest: "Fastest",
+    arenaUsage: "tokens in {in} · out {out}",
+    arenaCorsTag: "CORS / network blocked",
+    arenaCorsTitle: "Direct browser call was blocked",
+    arenaCorsHint: "This provider does not allow CORS. Run the curl command below in a terminal.",
+    arenaHttpFail: "HTTP {status}",
+    arenaErrBody: "Response body: {text}",
+    arenaHint: "Kilo, OVH and Pollinations work keyless — just leave the key empty. Keys you enter for other providers stay in browser memory only. If CORS blocks a provider, copy the curl command and run it in a terminal.",
+    arenaCurl: "curl command",
+    secCalc: "Monthly savings & quota calculator",
+    secCalcSub: "Adjust daily requests and tokens to estimate monthly savings versus paid APIs and your free daily quota headroom.",
+    calcReqLabel: "Estimated requests per day",
+    calcInLabel: "Input tokens per request",
+    calcOutLabel: "Output tokens per request",
+    calcUnitReq: "req/day",
+    calcUnitTok: "tokens",
+    calcPaidLabel: "Paid API baseline",
+    calcSaveLabel: "Monthly savings with free combo",
+    calcPerMonth: "{n} req/mo · vs {plan}",
+    calcKrwNote: "Assumes 1,400 KRW/$",
+    calcTableItem: "Item",
+    calcTableTokens: "Monthly tokens",
+    calcTableCost: "Monthly cost",
+    calcRowIn: "Input tokens",
+    calcRowOut: "Output tokens",
+    calcRowTotal: "Total · paid {plan}",
+    calcRowFree: "Free combo",
+    calcRowSave: "Savings",
+    calcQuotaTitle: "Daily quota headroom",
+    calcQuotaLine: "Est. {req} req/day ÷ known free quota {total} req/day = {pct}%",
+    calcQuotaRemain: "{n} requests left per day",
+    calcQuotaOver: "{n} requests over the known quota — add more routes such as Gemini, Kilo, OVH or Pollinations",
+    calcQuotaOk: "Headroom",
+    calcQuotaWarn: "Caution",
+    calcQuotaBad: "Over",
+    calcDetail: "Daily limit by provider",
+    calcThProvider: "Provider",
+    calcThLimit: "Daily limit",
+    calcThUs: "At your usage",
+    calcThNote: "Basis",
+    calcFitOk: "{n} left",
+    calcFitBad: "{n} short",
+    calcFitNa: "Not a request-based limit",
+    calcHint: "Paid rates are public list prices for reference; actual invoices and discounts may differ. Free limits come from provider docs and live probes recorded in data.json — check your provider console for actual account limits. The free combo is counted as $0.",
+    paidGpt4o: "GPT-4o",
+    paidClaudeSonnet: "Claude Sonnet 4.5",
+    paidGeminiPro: "Gemini 2.5 Pro",
+    paidGpt4oMini: "GPT-4o mini",
+    quotaNoteNvidia: "Up to 40 RPM · 10,000 requests/day (docs)",
+    quotaNoteGroq: "30 RPM · 1,000 RPD (docs; check console for free tier)",
+    quotaNoteOpenrouter: "Under $10 lifetime: 50 RPD · $10+: 1,000 RPD",
+    quotaNoteCohere: "1,000 calls/month ≈ 33/day",
+    quotaNoteCloudflare: "10,000 neurons/day (not requests)",
+    quotaNoteGemini: "Free tier · RPM/RPD not published",
+    quotaNoteKilo: "Keyless · 200/hour (past probe)",
+    quotaNoteOvh: "Keyless · anonymous 2 RPM (past probe)",
+    quotaNotePollinations: "Keyless · limit not published",
+    secSub: "Free model changes · new $0 offers alerts",
+    secSubSub: "Get an email when free models are added or retired, or when a new $0 offer is confirmed by the probe. Sent via Resend · unsubscribe anytime.",
+    subEmailLabel: "Email address",
+    subEmailPh: "you@example.com",
+    subTopicChanges: "Free models added/retired",
+    subTopicDaily: "Daily digest",
+    subTopicDeals: "New $0 offers",
+    subSubmit: "Subscribe",
+    subSending: "Subscribing…",
+    subOkSent: "Subscribed — welcome email sent. You can unsubscribe via the link at the bottom of any email.",
+    subOkUpdated: "You were already subscribed — your alert settings were updated.",
+    subOkPending: "Subscription saved — sending is being set up. You'll get alerts as soon as it's ready.",
+    subOkWelcomeFailed: "Subscription saved, but the welcome email could not be sent. Until a Resend domain is verified, test emails only go to the account owner's address; verified domains can reach all subscribers.",
+    subErrEmail: "Enter a valid email address.",
+    subErrTopic: "Select at least one alert type.",
+    subErr: "Subscription failed. Please try again shortly.",
+    subNetErr: "Could not reach the server. Check your connection.",
+    subHint: "Your email is used only to store the subscription and send alerts, and is remembered in this browser only. Unsubscribe anytime via the link at the bottom of any email."
   },
   ja: {
     siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
@@ -1083,7 +1434,99 @@ const I18N = {
     snipNoteAnthropic: "Anthropic Messages API 形式です。OpenAI 互換エンドポイントではありません。",
     snipNoteKeyless: "キーなしで呼び出します。ブラウザ CORS で遮断される場合があるためサーバー・ターミナルから実行してください。",
     snipGreeting: "こんにちは",
-    greet: "こんにちは"
+    greet: "こんにちは",
+    tabPlus: "Plus",
+    plusTitle: "Plus — 同時比較・節約計算・通知",
+    plusSub: "無料 API を実戦で使うための 3 つのツールです。比較と計算はブラウザ内だけで動作し、入力したキーをサーバーに送りません。",
+    secArena: "複数モデル同時比較 (Arena)",
+    secArenaSub: "同じプロンプトを 2〜3 モデルに同時に送り、応答時間 (ms) と回答を並べて比較します。",
+    arenaCountLabel: "比較するモデル数",
+    arenaSlot: "モデル {n}",
+    arenaProviderAria: "Arena プロバイダー選択 {n}",
+    arenaModelPh: "モデル ID",
+    arenaKeyPh: "API キー（キー不要のプロバイダーは空欄）",
+    arenaPromptLabel: "プロンプト",
+    arenaPromptPh: "例: HTTP 429 を一文で説明し、リトライのサンプルコードを示して。",
+    arenaRun: "同時比較を実行",
+    arenaClear: "結果をクリア",
+    arenaNeedPrompt: "プロンプトを入力してください。",
+    arenaNeedModel: "すべてのスロットにモデル ID を入力してください。",
+    arenaPending: "リクエスト中…",
+    arenaFastest: "最速",
+    arenaUsage: "トークン in {in} · out {out}",
+    arenaCorsTag: "CORS・ネットワーク遮断",
+    arenaCorsTitle: "ブラウザからの直接呼び出しが遮断されました",
+    arenaCorsHint: "このプロバイダーは CORS を許可していません。下の curl をターミナルで実行してください。",
+    arenaHttpFail: "HTTP {status}",
+    arenaErrBody: "レスポンス本文: {text}",
+    arenaHint: "Kilo・OVH・Pollinations はキー欄を空のまま呼び出せます。キーが必要なプロバイダーはその欄に入力するとこのブラウザのメモリ内だけで使われます。CORS で遮断された場合は curl をコピーしてターミナルで実行してください。",
+    arenaCurl: "curl コマンド",
+    secCalc: "月額コスト節約・上限計算機",
+    secCalcSub: "1 日のリクエスト数とトークン数を調整し、有料 API 比の節約額と無料の日次上限の余裕を計算します。",
+    calcReqLabel: "1 日の想定リクエスト数",
+    calcInLabel: "1 リクエストあたり入力トークン",
+    calcOutLabel: "1 リクエストあたり出力トークン",
+    calcUnitReq: "回/日",
+    calcUnitTok: "tokens",
+    calcPaidLabel: "有料 API の基準",
+    calcSaveLabel: "無料構成での月額節約",
+    calcPerMonth: "月 {n} 回 · {plan} 基準",
+    calcKrwNote: "1,400 ウォン/$ と仮定",
+    calcTableItem: "項目",
+    calcTableTokens: "月間トークン",
+    calcTableCost: "月額コスト",
+    calcRowIn: "入力トークン",
+    calcRowOut: "出力トークン",
+    calcRowTotal: "合計 · 有料 {plan}",
+    calcRowFree: "無料構成",
+    calcRowSave: "節約",
+    calcQuotaTitle: "日次上限の消化余裕",
+    calcQuotaLine: "想定 {req} 回/日 ÷ 確認済み無料上限合計 {total} 回/日 = {pct}%",
+    calcQuotaRemain: "1 日の余裕 {n} 回",
+    calcQuotaOver: "確認済み上限を {n} 回超過 — Gemini・Kilo・OVH・Pollinations などの経路追加が必要です",
+    calcQuotaOk: "余裕",
+    calcQuotaWarn: "注意",
+    calcQuotaBad: "超過",
+    calcDetail: "プロバイダー別の日次上限",
+    calcThProvider: "プロバイダー",
+    calcThLimit: "日次上限",
+    calcThUs: "この使用量で",
+    calcThNote: "根拠",
+    calcFitOk: "余裕 {n} 回",
+    calcFitBad: "{n} 回不足",
+    calcFitNa: "リクエスト数基準ではない",
+    calcHint: "有料単価は公開定価を参考値として示しており、実際の請求額・割引で異なる場合があります。無料上限は data.json に記録されたプロバイダー文書・実測に基づきます。実際のアカウント上限は各コンソールで確認してください。無料構成のコストは $0 として計算します。",
+    paidGpt4o: "GPT-4o",
+    paidClaudeSonnet: "Claude Sonnet 4.5",
+    paidGeminiPro: "Gemini 2.5 Pro",
+    paidGpt4oMini: "GPT-4o mini",
+    quotaNoteNvidia: "最大 40 RPM · 1 日 10,000 リクエスト（文書表記）",
+    quotaNoteGroq: "30 RPM · 1,000 RPD（文書基準、無料枠はコンソールで確認）",
+    quotaNoteOpenrouter: "累計 $10 未満 50 RPD · 以上 1,000 RPD",
+    quotaNoteCohere: "月 1,000 コール ≈ 1 日 33 回",
+    quotaNoteCloudflare: "1 日 10,000 ニューロン（リクエスト数ではない）",
+    quotaNoteGemini: "無料枠あり · RPM/RPD 非公開",
+    quotaNoteKilo: "キー不要 · 1 時間 200 回（過去プローブ）",
+    quotaNoteOvh: "キー不要 · 匿名 2 RPM（過去プローブ）",
+    quotaNotePollinations: "キー不要 · 上限非公開",
+    secSub: "無料モデル変動・新規 0 円特典の通知",
+    secSubSub: "プローブで無料モデルが追加・終了したり、新しい 0 円特典が確認されたりしたらメールでお知らせします。Resend 配信 · いつでも解除可能。",
+    subEmailLabel: "メールアドレス",
+    subEmailPh: "you@example.com",
+    subTopicChanges: "無料モデルの追加・終了",
+    subTopicDaily: "日次サマリー",
+    subTopicDeals: "新規 0 円特典",
+    subSubmit: "通知を購読",
+    subSending: "購読リクエスト中…",
+    subOkSent: "購読完了 — ウェルカムメールを送信しました。配信停止はメール下部のリンクから行えます。",
+    subOkUpdated: "すでに購読中です — 通知設定を更新しました。",
+    subOkPending: "購読を受け付けました — 送信設定を準備中です。準備でき次第、最初の通知から届きます。",
+    subOkWelcomeFailed: "購読は保存されましたが、ウェルカムメールは送信できませんでした。Resend のドメイン認証前はアカウント所有者のアドレスにのみテスト送信され、認証後に全購読者へ送信されます。",
+    subErrEmail: "メールアドレスの形式が正しくありません。",
+    subErrTopic: "受け取る通知の種類を 1 つ以上選んでください。",
+    subErr: "購読に失敗しました。しばらくしてからもう一度お試しください。",
+    subNetErr: "サーバーに接続できませんでした。ネットワークを確認してください。",
+    subHint: "メールアドレスは購読の保存と通知送信にのみ使用し、このブラウザにのみ記憶されます。いつでもメール下部のリンクから解除できます。"
   }
 };
 let LANG = "ko";
@@ -2278,20 +2721,22 @@ function renderAll(){
   syncChips();
   syncFreeToggle();
   renderSelbar();
+  renderPlus();
   if (fbOpen) renderFallbackSheet();
 }
 function renderActiveView(){
   if (ui.tab === "models") renderModels();
   else if (ui.tab === "providers") renderProviders();
   else if (ui.tab === "chain"){ renderSpotlight(); renderOwn(); renderPresets(); renderGenerator(); }
+  else if (ui.tab === "plus") renderPlus();
   renderTabCounts();
   renderSelbar();
 }
 function setTab(tab, opts){
-  if (["models", "providers", "chain", "test"].indexOf(tab) < 0) tab = "models";
+  if (["models", "providers", "chain", "test", "plus"].indexOf(tab) < 0) tab = "models";
   ui.tab = tab;
   document.body.dataset.tab = tab;
-  ["models", "providers", "chain", "test"].forEach((v) => { $("view-" + v).hidden = v !== tab; });
+  ["models", "providers", "chain", "test", "plus"].forEach((v) => { $("view-" + v).hidden = v !== tab; });
   document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
   try {
     if (history.replaceState) history.replaceState(null, "", tab === "models" ? (location.pathname + location.search) : ("#" + tab));
@@ -2386,6 +2831,479 @@ function syncTestModel(){
   res.textContent = t("tIdle");
   renderTestCurl(p);
 }
+
+
+/* ========================================================== plus: arena / calculator / alerts */
+const NOTIFY_API = "https://free-ai-notify.buriburiyejun.workers.dev";
+const USD_KRW = 1400;
+const ARENA_ORDER = ["pollinations", "kilo", "ovh", "groq", "openrouter", "gemini", "nvidia", "zai", "cohere", "together", "deepseek", "mistral", "novita", "fireworks", "upstage", "baseten", "routeway", "vercel", "alibaba", "xai", "siliconflow", "modelscope", "huggingface", "inception", "sambanova", "anthropic", "chutes"];
+const ARENA_DEFAULTS = [
+  {p: "kilo", id: "kilo-auto/free"},
+  {p: "kilo", id: "liquid/lfm-3-1.7b:free"},
+  {p: "kilo", id: "upstage/solar-mini-4-5-free"}
+];
+const arenaState = {
+  count: 3,
+  slots: ARENA_DEFAULTS.map((x) => ({p: x.p, id: x.id, key: ""})),
+  results: null,
+  running: false,
+  runId: 0
+};
+function arenaProviders(){
+  return state.providers.filter((p) => /^https:\/\//.test(String(p.base || "")) && !/[{}]/.test(String(p.base || "")) && ARENA_ORDER.indexOf(p.id) >= 0)
+    .sort((a, b) => {
+      const ka = a.keyless ? 0 : 1, kb = b.keyless ? 0 : 1;
+      if (ka !== kb) return ka - kb;
+      return ARENA_ORDER.indexOf(a.id) - ARENA_ORDER.indexOf(b.id);
+    });
+}
+function arenaModelIds(pid){
+  const p = providerById(pid);
+  const seen = new Set(), out = [];
+  const add = (id) => {
+    if (!id) return;
+    const s = String(id);
+    if (/^\(/.test(s) || /whisper|embedding|tts|diffusion/i.test(s)) return;
+    if (seen.has(s)) return;
+    seen.add(s); out.push(s);
+  };
+  if (p){
+    (p.models_top || []).forEach((m) => add(m.id));
+    (p.models || []).forEach((m) => add(m.id));
+  }
+  state.models.filter((m) => m.p === pid && (m.out || ["text"]).indexOf("text") >= 0).forEach((m) => add(m.id));
+  return out;
+}
+function arenaDefaultModel(pid){
+  const p = providerById(pid);
+  if (!p) return "";
+  if (pid === "pollinations") return "openai-fast";
+  if (pid === "kilo") return "kilo-auto/free";
+  if (pid === "ovh") return "gpt-oss-120b";
+  return pickModelFor(p, []) || (arenaModelIds(pid)[0] || "");
+}
+function loadArena(){
+  try {
+    const saved = JSON.parse(localStorage.getItem("freeai_arena_v1") || "null");
+    if (saved && Array.isArray(saved.slots)){
+      arenaState.count = saved.count === 2 ? 2 : 3;
+      for (let i = 0; i < 3; i++){
+        const src = saved.slots[i];
+        if (src && src.p && providerById(src.p) && ARENA_ORDER.indexOf(src.p) >= 0){
+          arenaState.slots[i].p = src.p;
+          arenaState.slots[i].id = src.id || arenaDefaultModel(src.p);
+        }
+      }
+    }
+  } catch (e) {}
+}
+function saveArena(){
+  try {
+    localStorage.setItem("freeai_arena_v1", JSON.stringify({
+      count: arenaState.count,
+      slots: arenaState.slots.map((x) => ({p: x.p, id: x.id}))
+    }));
+  } catch (e) {}
+}
+function renderArenaSlots(){
+  const box = $("arena-slots");
+  if (!box) return;
+  const provs = arenaProviders();
+  if (!provs.length) return;
+  box.dataset.count = String(arenaState.count);
+  for (let i = 0; i < 3; i++){
+    const slot = arenaState.slots[i];
+    if (!provs.some((p) => p.id === slot.p)){
+      slot.p = provs[Math.min(i, provs.length - 1)].id;
+      slot.id = arenaDefaultModel(slot.p);
+      slot.key = "";
+    }
+  }
+  box.innerHTML = arenaState.slots.map((slot, i) => {
+    const opts = provs.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === slot.p ? " selected" : "") + '>' + esc(p.name) + (p.keyless ? " · " + esc(t("tagKeyless")) : "") + '</option>').join("");
+    const dl = arenaModelIds(slot.p).map((id) => '<option value="' + esc(id) + '"></option>').join("");
+    const hidden = i >= arenaState.count ? " hidden" : "";
+    return '<div class="arena-slot" data-slot="' + i + '"' + hidden + '>' +
+      '<div class="arena-slot-head"><span class="n">' + (i + 1) + '</span><span class="lbl">' + esc(t("arenaSlot", {n: i + 1})) + '</span></div>' +
+      '<select class="f arena-prov" data-arena-prov="' + i + '" aria-label="' + esc(t("arenaProviderAria", {n: i + 1})) + '">' + opts + '</select>' +
+      '<input class="f arena-model mono" data-arena-model="' + i + '" list="arena-dl-' + i + '" value="' + esc(slot.id || "") + '" placeholder="' + esc(t("arenaModelPh")) + '" autocomplete="off" spellcheck="false" aria-label="' + esc(t("arenaModelPh")) + '" />' +
+      '<datalist id="arena-dl-' + i + '">' + dl + '</datalist>' +
+      '<input class="f arena-key" data-arena-key="' + i + '" type="password" value="' + esc(slot.key || "") + '" placeholder="' + esc(t("arenaKeyPh")) + '" autocomplete="off" aria-label="' + esc(t("arenaKeyPh")) + '" />' +
+    '</div>';
+  }).join("");
+  document.querySelectorAll("[data-arena-count]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.arenaCount) === arenaState.count)));
+}
+function onArenaSlotInput(e){
+  const pi = e.target.dataset.arenaProv;
+  if (pi != null){
+    const i = Number(pi), slot = arenaState.slots[i], p = providerById(e.target.value);
+    if (!p) return;
+    slot.p = p.id;
+    slot.id = arenaDefaultModel(p.id);
+    let saved = "";
+    try { saved = localStorage.getItem("freeai_key_" + p.id) || ""; } catch (err) {}
+    if (saved) slot.key = saved;
+    const modelEl = document.querySelector('[data-arena-model="' + i + '"]');
+    const keyEl = document.querySelector('[data-arena-key="' + i + '"]');
+    const dl = $("arena-dl-" + i);
+    if (modelEl) modelEl.value = slot.id;
+    if (keyEl && saved) keyEl.value = saved;
+    if (dl) dl.innerHTML = arenaModelIds(p.id).map((id) => '<option value="' + esc(id) + '"></option>').join("");
+    saveArena();
+    return;
+  }
+  const mi = e.target.dataset.arenaModel;
+  if (mi != null){ arenaState.slots[Number(mi)].id = e.target.value.trim(); saveArena(); return; }
+  const ki = e.target.dataset.arenaKey;
+  if (ki != null){ arenaState.slots[Number(ki)].key = e.target.value.trim(); return; }
+}
+function parseChatContent(json){
+  if (!json) return "";
+  if (json.choices && json.choices[0]){
+    const c0 = json.choices[0], m = c0.message || {};
+    if (typeof m.content === "string") return m.content;
+    if (Array.isArray(m.content)) return m.content.map((x) => (x && (x.text || x.content)) || "").join("");
+    if (typeof c0.text === "string") return c0.text;
+  }
+  if (json.message && typeof json.message.content === "string") return json.message.content;
+  if (json.message && Array.isArray(json.message.content)) return json.message.content.map((x) => (x && x.text) || "").join("");
+  if (Array.isArray(json.content)) return json.content.map((x) => (x && x.text) || "").join("");
+  if (typeof json.content === "string") return json.content;
+  if (typeof json.output_text === "string") return json.output_text;
+  return "";
+}
+function parseChatUsage(json){
+  const u = json && json.usage;
+  if (!u) return null;
+  const i = u.prompt_tokens != null ? u.prompt_tokens : u.input_tokens;
+  const o = u.completion_tokens != null ? u.completion_tokens : u.output_tokens;
+  if (i == null && o == null) return null;
+  return {in: i, out: o};
+}
+function shellSingleQuote(s){ return "'" + String(s).replace(/'/g, "'\\''") + "'"; }
+function arenaCurl(p, model, prompt, hasKey){
+  const url = endpointSuffix(p);
+  const lines = ["curl " + url + " \\"];
+  let body;
+  if (p.id === "anthropic"){
+    lines.push('  -H "x-api-key: $' + (p.env || "ANTHROPIC_API_KEY") + '" \\');
+    lines.push('  -H "anthropic-version: 2023-06-01" \\');
+    lines.push('  -H "Content-Type: application/json" \\');
+    body = {model: model, max_tokens: 400, messages: [{role: "user", content: prompt}]};
+  } else {
+    if (!(p.keyless && !hasKey)) lines.push('  -H "Authorization: Bearer $' + (p.env || "API_KEY") + '" \\');
+    lines.push('  -H "Content-Type: application/json" \\');
+    body = {model: model, messages: [{role: "user", content: prompt}], max_tokens: 400};
+  }
+  lines.push("  -d " + shellSingleQuote(JSON.stringify(body)));
+  return lines.join("\n");
+}
+async function arenaCall(slot, prompt){
+  const p = providerById(slot.p);
+  if (!p || !slot.id) return {name: p ? p.name : slot.p, model: slot.id, ok: false, status: 0, ms: null, error: "missing", cors: true};
+  const url = endpointSuffix(p);
+  const headers = {"Content-Type": "application/json"};
+  let body;
+  if (p.id === "anthropic"){
+    if (slot.key) headers["x-api-key"] = slot.key;
+    headers["anthropic-version"] = "2023-06-01";
+    body = {model: slot.id, max_tokens: 400, messages: [{role: "user", content: prompt}]};
+  } else {
+    if (slot.key) headers["Authorization"] = "Bearer " + slot.key;
+    body = {model: slot.id, messages: [{role: "user", content: prompt}], max_tokens: 400};
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45000);
+  const t0 = performance.now();
+  try {
+    const res = await fetch(url, {method: "POST", headers: headers, body: JSON.stringify(body), signal: ctrl.signal});
+    const ms = Math.round(performance.now() - t0);
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) {}
+    if (!res.ok){
+      return {name: p.name, model: slot.id, ok: false, status: res.status, ms: ms, error: text.slice(0, 400), cors: false, curl: arenaCurl(p, slot.id, prompt, !!slot.key)};
+    }
+    let content = parseChatContent(json);
+    if (!content) content = text.slice(0, 1200);
+    return {name: p.name, model: slot.id, ok: true, status: res.status, ms: ms, content: content, usage: parseChatUsage(json), curl: arenaCurl(p, slot.id, prompt, !!slot.key)};
+  } catch (err){
+    const ms = Math.round(performance.now() - t0);
+    const aborted = err && err.name === "AbortError";
+    return {name: p.name, model: slot.id, ok: false, status: 0, ms: ms, error: aborted ? "timeout" : String((err && err.message) || err).slice(0, 200), cors: !aborted, timeout: aborted, curl: arenaCurl(p, slot.id, prompt, !!slot.key)};
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function runArena(){
+  if (arenaState.running) return;
+  const prompt = $("arena-prompt").value.trim();
+  const note = $("arena-note");
+  if (!prompt){ note.textContent = t("arenaNeedPrompt"); toast(t("arenaNeedPrompt")); $("arena-prompt").focus(); return; }
+  const slots = [];
+  for (let i = 0; i < arenaState.count; i++){
+    const x = arenaState.slots[i];
+    if (!providerById(x.p) || !String(x.id || "").trim()){ note.textContent = t("arenaNeedModel"); toast(t("arenaNeedModel")); return; }
+    slots.push({p: x.p, id: x.id.trim(), key: x.key || ""});
+  }
+  note.textContent = "";
+  saveArena();
+  arenaState.running = true;
+  arenaState.results = slots.map((x) => {
+    const p = providerById(x.p);
+    return {name: p ? p.name : x.p, model: x.id, loading: true};
+  });
+  renderArenaResults();
+  const runId = (arenaState.runId = (arenaState.runId || 0) + 1);
+  const btn = $("arena-run");
+  btn.classList.add("busy");
+  const out = await Promise.all(slots.map((x) => arenaCall(x, prompt)));
+  if (runId !== arenaState.runId) return;
+  arenaState.results = out;
+  arenaState.running = false;
+  btn.classList.remove("busy");
+  renderArenaResults();
+}
+function renderArenaResults(){
+  const box = $("arena-results");
+  if (!box) return;
+  const results = arenaState.results;
+  if (!results || !results.length){
+    box.hidden = true; box.innerHTML = ""; return;
+  }
+  box.hidden = false;
+  const okMs = results.filter((r) => r.ok && r.ms != null).map((r) => r.ms);
+  const minMs = okMs.length ? Math.min.apply(null, okMs) : null;
+  box.innerHTML = results.map((r, i) => {
+    let badges = "", body = "";
+    if (r.loading){
+      badges = '<span class="tag">' + esc(t("arenaPending")) + '</span>';
+      body = '<div class="arena-answer pending">' + esc(t("arenaPending")) + '</div>';
+    } else if (r.ok){
+      badges = '<span class="tag ok">' + esc(r.status + " OK") + '</span>' +
+        (r.ms != null ? '<span class="tag">' + r.ms + 'ms</span>' : "") +
+        (minMs != null && r.ms === minMs ? '<span class="tag outline">' + esc(t("arenaFastest")) + '</span>' : "");
+      body = '<div class="arena-answer">' + esc(r.content || "") + '</div>';
+    } else if (r.cors || r.timeout){
+      badges = '<span class="tag warn">' + esc(r.timeout ? "Timeout" : t("arenaCorsTag")) + '</span>' + (r.ms != null ? '<span class="tag">' + r.ms + 'ms</span>' : "");
+      body = '<div class="arena-answer err">' + esc(t("arenaCorsTitle")) +
+        (r.timeout ? "" : ' <span class="faint">(' + esc(r.error || "") + ')</span>') + '\n' + esc(t("arenaCorsHint")) + '</div>';
+    } else {
+      badges = '<span class="tag bad">' + esc(t("arenaHttpFail", {status: r.status || "ERR"})) + '</span>' + (r.ms != null ? '<span class="tag">' + r.ms + 'ms</span>' : "");
+      body = '<div class="arena-answer err">' + esc(t("arenaErrBody", {text: String(r.error || "").slice(0, 400)})) + '</div>';
+    }
+    let curl = "";
+    if (r.curl && !r.ok){
+      const cid = "arena-curl-" + i;
+      COPY[cid] = r.curl;
+      curl = '<details class="arena-curl"' + (r.cors ? " open" : "") + '><summary>' + esc(t("arenaCurl")) + '</summary>' +
+        '<div class="codebox"><div class="codebox-head"><span>curl</span><button type="button" class="btn sm ghost" data-copyid="' + cid + '">' + esc(t("copy")) + '</button></div>' +
+        '<pre class="code">' + esc(r.curl) + '</pre></div></details>';
+    }
+    const usage = r.usage ? '<div class="arena-usage">' + esc(t("arenaUsage", {in: r.usage.in == null ? "—" : r.usage.in, out: r.usage.out == null ? "—" : r.usage.out})) + '</div>' : "";
+    return '<div class="arena-card" data-arena-card="' + i + '">' +
+      '<div class="arena-card-head"><div style="min-width:0"><div class="arena-card-title">' + esc(r.name || "") + '</div><div class="arena-model">' + esc(r.model || "") + '</div></div>' +
+      '<div class="arena-badges">' + badges + '</div></div>' + body + usage + curl + '</div>';
+  }).join("");
+}
+
+/* ---------- plus: savings calculator ---------- */
+const PAID_PLANS = [
+  {id: "gpt-4o", key: "paidGpt4o", in: 2.5, out: 10},
+  {id: "claude-sonnet", key: "paidClaudeSonnet", in: 3, out: 15},
+  {id: "gemini-pro", key: "paidGeminiPro", in: 1.25, out: 10},
+  {id: "gpt-4o-mini", key: "paidGpt4oMini", in: 0.15, out: 0.6}
+];
+const QUOTAS = [
+  {id: "nvidia", name: "NVIDIA NIM", rpd: 10000, noteKey: "quotaNoteNvidia"},
+  {id: "groq", name: "Groq", rpd: 1000, noteKey: "quotaNoteGroq"},
+  {id: "openrouter", name: "OpenRouter :free", rpd: 50, noteKey: "quotaNoteOpenrouter"},
+  {id: "cohere", name: "Cohere Trial", rpd: 33, noteKey: "quotaNoteCohere"},
+  {id: "cloudflare", name: "Cloudflare Workers AI", rpd: null, noteKey: "quotaNoteCloudflare"},
+  {id: "gemini", name: "Google AI Studio", rpd: null, noteKey: "quotaNoteGemini"},
+  {id: "kilo", name: "Kilo (keyless)", rpd: null, noteKey: "quotaNoteKilo"},
+  {id: "ovh", name: "OVHcloud (keyless)", rpd: null, noteKey: "quotaNoteOvh"},
+  {id: "pollinations", name: "Pollinations (keyless)", rpd: null, noteKey: "quotaNotePollinations"}
+];
+const calcState = {req: 200, inTok: 500, outTok: 300, plan: "gpt-4o"};
+function clampInt(n, a, b){ n = Math.round(Number(n) || 0); return Math.max(a, Math.min(b, n)); }
+function loadCalc(){
+  try {
+    const s = JSON.parse(localStorage.getItem("freeai_calc_v1") || "null");
+    if (s && typeof s === "object"){
+      if (s.req != null) calcState.req = clampInt(s.req, 1, 20000);
+      if (s.inTok != null) calcState.inTok = clampInt(s.inTok, 10, 32000);
+      if (s.outTok != null) calcState.outTok = clampInt(s.outTok, 10, 32000);
+      if (PAID_PLANS.some((p) => p.id === s.plan)) calcState.plan = s.plan;
+    }
+  } catch (e) {}
+}
+function saveCalc(){ try { localStorage.setItem("freeai_calc_v1", JSON.stringify(calcState)); } catch (e) {} }
+function fmtInt(n){ return Math.round(n).toLocaleString("en-US"); }
+function fmtUsd(n){ return "$" + (n >= 100 ? Math.round(n).toLocaleString("en-US") : n.toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2})); }
+function fmtTok(n){
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  return String(Math.round(n));
+}
+function renderCalcPlanSelect(){
+  const sel = $("calc-paid");
+  if (!sel) return;
+  sel.innerHTML = PAID_PLANS.map((p) => '<option value="' + p.id + '">' + esc(t(p.key)) + ' · $' + p.in + " / $" + p.out + " / 1M</option>").join("");
+  sel.value = calcState.plan;
+}
+function syncCalcInputs(){
+  const pairs = [["calc-req", "calc-req-n", "req"], ["calc-in", "calc-in-n", "inTok"], ["calc-out", "calc-out-n", "outTok"]];
+  pairs.forEach((pair) => {
+    const r = $(pair[0]), n = $(pair[1]), k = pair[2];
+    if (!r || !n) return;
+    n.value = String(calcState[k]);
+    r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), calcState[k])));
+  });
+  const sel = $("calc-paid");
+  if (sel) sel.value = calcState.plan;
+}
+function updateCalc(){
+  const saveEl = $("calc-save");
+  if (!saveEl) return;
+  const req = calcState.req, days = 30;
+  const mReq = req * days;
+  const tIn = mReq * calcState.inTok, tOut = mReq * calcState.outTok;
+  const plan = PAID_PLANS.find((p) => p.id === calcState.plan) || PAID_PLANS[0];
+  const costIn = tIn / 1e6 * plan.in, costOut = tOut / 1e6 * plan.out, total = costIn + costOut;
+  saveEl.textContent = fmtUsd(total);
+  $("calc-save-sub").textContent = t("calcPerMonth", {n: fmtInt(mReq), plan: t(plan.key)}) + " · ₩" + fmtInt(total * USD_KRW);
+  $("calc-tbody").innerHTML =
+    '<tr><td>' + esc(t("calcRowIn")) + '</td><td class="num">' + fmtTok(tIn) + '</td><td class="num">' + fmtUsd(costIn) + '</td></tr>' +
+    '<tr><td>' + esc(t("calcRowOut")) + '</td><td class="num">' + fmtTok(tOut) + '</td><td class="num">' + fmtUsd(costOut) + '</td></tr>' +
+    '<tr><td><b>' + esc(t("calcRowTotal", {plan: t(plan.key)})) + '</b></td><td class="num">' + fmtTok(tIn + tOut) + '</td><td class="num"><b>' + fmtUsd(total) + '</b></td></tr>' +
+    '<tr><td>' + esc(t("calcRowFree")) + '</td><td class="num">' + fmtTok(tIn + tOut) + '</td><td class="num">$0</td></tr>' +
+    '<tr class="calc-row-save"><td>' + esc(t("calcRowSave")) + '</td><td class="num">—</td><td class="num">' + fmtUsd(total) + '</td></tr>';
+  const knownTotal = QUOTAS.reduce((a, q) => a + (q.rpd || 0), 0);
+  const pct = knownTotal ? (req / knownTotal) * 100 : 0;
+  const fill = $("calc-quota-fill");
+  if (fill){
+    fill.style.width = Math.min(100, pct).toFixed(1) + "%";
+    if (fill.parentElement) fill.parentElement.className = "quota-bar" + (pct > 100 ? " bad" : pct > 50 ? " warn" : "");
+  }
+  const st = $("calc-quota-status");
+  if (st){
+    st.className = "tag " + (pct > 100 ? "bad" : pct > 50 ? "warn" : "ok");
+    st.textContent = pct > 100 ? t("calcQuotaBad") : pct > 50 ? t("calcQuotaWarn") : t("calcQuotaOk");
+  }
+  $("calc-quota-text").textContent = t("calcQuotaLine", {req: fmtInt(req), total: fmtInt(knownTotal), pct: (Math.round(pct * 10) / 10).toLocaleString("en-US")}) + " · " +
+    (req > knownTotal ? t("calcQuotaOver", {n: fmtInt(req - knownTotal)}) : t("calcQuotaRemain", {n: fmtInt(knownTotal - req)}));
+  $("calc-quota-tbody").innerHTML = QUOTAS.map((q) => {
+    let fit = '<span class="tag">' + esc(t("calcFitNa")) + '</span>';
+    if (q.rpd){
+      fit = q.rpd >= req ? '<span class="tag ok">' + esc(t("calcFitOk", {n: fmtInt(q.rpd - req)})) + '</span>'
+        : '<span class="tag bad">' + esc(t("calcFitBad", {n: fmtInt(req - q.rpd)})) + '</span>';
+    }
+    return '<tr><td>' + esc(q.name) + '</td><td class="num">' + (q.rpd ? fmtInt(q.rpd) : "—") + '</td><td>' + fit + '</td><td>' + esc(t(q.noteKey)) + '</td></tr>';
+  }).join("");
+}
+
+/* ---------- plus: Resend subscription ---------- */
+let subStatus = null;
+function setSubStatus(cls, key, vars){
+  subStatus = {cls: cls || "", key: key, vars: vars || null};
+  renderSubStatus();
+}
+function renderSubStatus(){
+  const el = $("sub-status");
+  if (!el) return;
+  if (!subStatus){ el.hidden = true; el.textContent = ""; el.className = "result"; return; }
+  el.hidden = false;
+  el.className = "result" + (subStatus.cls ? " " + subStatus.cls : "");
+  el.textContent = t(subStatus.key, subStatus.vars);
+}
+function renderPlus(){
+  if (!state.providers || !state.providers.length) return;
+  renderArenaSlots();
+  renderArenaResults();
+  renderCalcPlanSelect();
+  updateCalc();
+  renderSubStatus();
+}
+function initPlus(){
+  loadArena();
+  loadCalc();
+  renderCalcPlanSelect();
+  syncCalcInputs();
+  updateCalc();
+  try {
+    const em = localStorage.getItem("freeai_sub_email");
+    if (em && $("sub-email")) $("sub-email").value = em;
+  } catch (e) {}
+  renderPlus();
+}
+$("arena-run").addEventListener("click", runArena);
+$("arena-clear").addEventListener("click", () => { arenaState.runId = (arenaState.runId || 0) + 1; arenaState.running = false; arenaState.results = null; $("arena-run").classList.remove("busy"); $("arena-note").textContent = ""; renderArenaResults(); });
+$("arena-slots").addEventListener("change", (e) => { if (e.target.dataset && e.target.dataset.arenaProv != null) onArenaSlotInput(e); });
+$("arena-slots").addEventListener("input", (e) => {
+  if (e.target.dataset && e.target.dataset.arenaProv == null) onArenaSlotInput(e);
+});
+document.querySelectorAll("[data-arena-count]").forEach((b) => {
+  b.addEventListener("click", () => {
+    arenaState.count = Number(b.dataset.arenaCount) === 2 ? 2 : 3;
+    $("arena-slots").dataset.count = String(arenaState.count);
+    document.querySelectorAll(".arena-slot").forEach((el, i) => { el.hidden = i >= arenaState.count; });
+    document.querySelectorAll("[data-arena-count]").forEach((x) => x.setAttribute("aria-selected", String(Number(x.dataset.arenaCount) === arenaState.count)));
+    saveArena();
+  });
+});
+[["calc-req", "calc-req-n", "req", 1, 20000], ["calc-in", "calc-in-n", "inTok", 10, 32000], ["calc-out", "calc-out-n", "outTok", 10, 32000]].forEach((row) => {
+  const r = $(row[0]), n = $(row[1]), k = row[2], lo = row[3], hi = row[4];
+  if (!r || !n) return;
+  r.addEventListener("input", () => {
+    calcState[k] = clampInt(r.value, lo, hi);
+    n.value = String(calcState[k]);
+    updateCalc(); saveCalc();
+  });
+  n.addEventListener("input", () => {
+    if (n.value === "") return;
+    calcState[k] = clampInt(n.value, lo, hi);
+    r.value = String(Math.min(Number(r.max), Math.max(Number(r.min), calcState[k])));
+    updateCalc(); saveCalc();
+  });
+  n.addEventListener("blur", () => { n.value = String(calcState[k]); });
+});
+$("calc-paid").addEventListener("change", (e) => { calcState.plan = e.target.value; updateCalc(); saveCalc(); });
+$("sub-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const emailEl = $("sub-email");
+  const email = emailEl.value.trim();
+  const topics = Array.from(document.querySelectorAll("[data-sub-topic]:checked")).map((x) => x.dataset.subTopic);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setSubStatus("err", "subErrEmail"); emailEl.focus(); return; }
+  if (!topics.length){ setSubStatus("err", "subErrTopic"); return; }
+  const btn = $("sub-submit");
+  btn.classList.add("busy");
+  setSubStatus("", "subSending");
+  try {
+    const res = await fetch(NOTIFY_API + "/subscribe", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({email: email, topics: topics, lang: LANG})
+    });
+    let data = null;
+    try { data = await res.json(); } catch (err) {}
+    if (!res.ok || !data || !data.ok){
+      const code = data && data.error;
+      setSubStatus("err", code === "invalid_email" ? "subErrEmail" : code === "invalid_topics" ? "subErrTopic" : "subErr");
+      return;
+    }
+    try { localStorage.setItem("freeai_sub_email", email); } catch (err) {}
+    if (data.updated) setSubStatus("ok", "subOkUpdated");
+    else if (data.welcome === "sent") setSubStatus("ok", "subOkSent");
+    else if (data.welcome === "failed") setSubStatus("warn", "subOkWelcomeFailed");
+    else setSubStatus("warn", "subOkPending");
+  } catch (err) {
+    setSubStatus("err", "subNetErr");
+  } finally {
+    btn.classList.remove("busy");
+  }
+});
 
 /* ========================================================== events */
 document.addEventListener("click", (e) => {
@@ -2749,9 +3667,9 @@ window.addEventListener("error", (e) => {
   updateThemeBtn();
 
   const hash = (location.hash || "").replace("#", "");
-  if (["models", "providers", "chain", "test"].indexOf(hash) >= 0) ui.tab = hash;
+  if (["models", "providers", "chain", "test", "plus"].indexOf(hash) >= 0) ui.tab = hash;
   document.body.dataset.tab = ui.tab;
-  ["models", "providers", "chain", "test"].forEach((v) => { $("view-" + v).hidden = v !== ui.tab; });
+  ["models", "providers", "chain", "test", "plus"].forEach((v) => { $("view-" + v).hidden = v !== ui.tab; });
   document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)));
 
   loadMyEndpoint();
@@ -2768,6 +3686,7 @@ window.addEventListener("error", (e) => {
   renderSelbar();
   renderModels();
   renderTestSelect();
+  initPlus();
 })();
 </script>
 </body>

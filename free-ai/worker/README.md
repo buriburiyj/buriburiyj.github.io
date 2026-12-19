@@ -1,0 +1,64 @@
+# free-ai-notify
+
+`https://buriburiyj.github.io/free-ai/` Plus 탭의 이메일 알림 구독을 처리하는 Cloudflare Worker입니다.
+
+- Worker URL: `https://free-ai-notify.buriburiyejun.workers.dev`
+- KV: `free-ai-notify-subs` (바인딩 `SUBS`, key `sub:<email>`)
+- 코드: `src/worker.js` · 설정: `wrangler.jsonc`
+
+## 엔드포인트
+
+| Method | Path | 인증 | 설명 |
+| --- | --- | --- | --- |
+| GET | `/health` | — | 상태, `RESEND_API_KEY`·관리자 토큰 설정 여부 |
+| POST | `/subscribe` | — | `{email, topics[], lang}` → KV 저장, 키가 있으면 환영 메일 발송 |
+| GET/POST | `/unsubscribe?email=&t=` | 토큰 | 수신 해지 (메일 하단 링크·원클릭 POST) |
+| POST | `/notify` | 관리자 토큰 | `{subject, title, text\|html, topics[]?, dryRun?}` → 선택 유형 구독자에게 Resend 일괄 발송 |
+| GET | `/stats` | 관리자 토큰 | 구독자 수, 유형별 인원, 환영 메일 상태 |
+
+`topics`: `changes`(무료 모델 추가·중단) · `daily`(일일 요약) · `deals`(신규 0원 혜택)
+
+CORS 허용: `https://buriburiyj.github.io`, `https://buriburiyejun.github.io`, `http://localhost:*`, `http://127.0.0.1:*`
+
+## 시크릿·변수
+
+| 이름 | 종류 | 설명 |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Secret (선택) | 없어도 구독 저장은 정상 동작(`welcome: "pending_no_key"`). 설정하면 환영 메일과 `/notify` 발송이 켜진다. |
+| `NOTIFY_ADMIN_TOKEN` | Secret (필수) | `/notify`·`/stats` 보호. `Authorization: Bearer <토큰>` 또는 `x-admin-token`. |
+| `RESEND_FROM` | Var (선택) | 기본 `free-ai <onboarding@resend.dev>`. 도메인 인증 후 주소로 변경 권장. |
+| `RESEND_REPLY_TO` | Var (선택) | 답장 받을 주소. |
+
+`RESEND_FROM`이 검증된 도메인이 아니고 `onboarding@resend.dev`를 쓰면, Resend 테스트 모드에서는 계정 소유자 이메일 외 수신자에게 발송이 거부될 수 있습니다. 실제 구독자에게 보내려면 Resend에서 도메인을 인증한 뒤 `RESEND_FROM`을 그 도메인 주소로 설정하세요.
+
+## 배포
+
+```bash
+# 저장소: buriburiyj/buriburiyj.github.io  →  free-ai/worker/
+CLOUDFLARE_ACCOUNT_ID=0fec19519f94f0ce7252c655bc80a3dc \
+CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN" \
+/workspace/.wrangler-tools/node_modules/.bin/wrangler deploy
+```
+
+## 사용 예
+
+```bash
+BASE=https://free-ai-notify.buriburiyejun.workers.dev
+
+# 상태
+curl -s "$BASE/health"
+
+# 구독 (프론트엔드가 호출하는 형식)
+curl -s -X POST "$BASE/subscribe" -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","topics":["changes","daily"],"lang":"ko"}'
+
+# 발송 대상 미리보기 (dryRun)
+curl -s -X POST "$BASE/notify" -H "Authorization: Bearer $FREEAI_NOTIFY_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"subject":"무료 모델 변동","text":"…","topics":[],"dryRun":true}'
+
+# 실제 발송
+curl -s -X POST "$BASE/notify" -H "Authorization: Bearer $FREEAI_NOTIFY_ADMIN_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"subject":"무료 모델 변동","title":"무료 모델 변동","text":"이번 프로브에서 …","topics":["changes"]}'
+```
