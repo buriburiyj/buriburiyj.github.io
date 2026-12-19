@@ -18,7 +18,7 @@
 
 - `/coding-exam/` — AI 출제 코딩 시험지
 - `/hack-lab/` — 아이폰·태블릿에서 바로 해 보는 한국어 모의해킹 워게임
-- `/arcade/`, `/swipe-brick-breaker/`, `/card-game/`, `/runner/`, `/neon-core/` — 미니 게임·3D 아레나
+- `/arcade/`, `/swipe-brick-breaker/`, `/runner/`, `/neon-core/` — 미니 게임·3D 아레나
 - `/band10-sim/`, `/band10-apps/` — 샤오미 스마트 밴드 10 워치페이스 시뮬레이터·보안 툴
 - `/copy/`, `/snap/`, `/w03/` — 생활·업무 도우미
 
