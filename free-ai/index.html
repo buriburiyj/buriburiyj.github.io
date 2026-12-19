@@ -2658,10 +2658,10 @@ $("trun").addEventListener("click", async () => {
   if (p.id === "anthropic"){
     if (key) headers["x-api-key"] = key;
     headers["anthropic-version"] = "2023-06-01";
-    body = {model, max_tokens: 1, messages: [{role: "user", content: "ok"}]};
+    body = {model, max_tokens: 8, messages: [{role: "user", content: "hi"}]};
   } else {
     if (key) headers["Authorization"] = "Bearer " + key;
-    body = {model, messages: [{role: "user", content: "Reply with exactly: ok"}], max_tokens: 1};
+    body = {model, messages: [{role: "user", content: "hi"}], max_tokens: 8};
   }
   const t0 = performance.now();
   try {
