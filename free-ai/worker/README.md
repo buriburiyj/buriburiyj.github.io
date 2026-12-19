@@ -19,6 +19,7 @@
 | POST | `/auth/login` | — | `{email, password}` 검증 후 세션 토큰 발급 |
 | GET | `/auth/me` | Bearer | 내 계정 정보와 동기화 상태 |
 | PUT | `/user/state` | Bearer | `{state}` 저장 (폴백 선택·언어·테마·Arena·계산기·구독 이메일. AI API 키는 저장 안 함) |
+| POST | `/user/plan` | Bearer | `{plan: "free"\|"plus"\|"pro"}` — 계정 플랜 전환(결제 연동 전 테스트/체험, 과금 없음). 응답에 `plan`·`limits`·`user` 포함 |
 | GET | `/auth/google/start` | — | Google OAuth 시작 (`?origin=&path=`로 복귀 대상 지정) |
 | GET | `/auth/google/callback` | — | Google 콜백 → `#auth=<token>`으로 사이트 복귀 |
 | GET | `/auth/github/start` | — | GitHub OAuth 시작 (`?origin=&path=`로 복귀 대상 지정, scope `read:user user:email`) |
@@ -30,7 +31,14 @@
 
 `topics`: `changes`(무료 모델 추가·중단) · `daily`(일일 요약) · `deals`(신규 0원 혜택)
 
-CORS 허용: `https://buriburiyj.github.io`, `https://buriburiyejun.github.io`, `http://localhost:*`, `http://127.0.0.1:*`
+CORS 허용: `https://yjun-free-ai.pages.dev`(Cloudflare Pages 단독 주소), `https://buriburiyj.github.io`(/free-ai/), `https://buriburiyejun.github.io`, `http://localhost:*`, `http://127.0.0.1:*`
+
+## 구독 플랜 구조 (결제 연동 전)
+
+- `free`(기본): 폴백 코드 2개 모델(`fallbackMax: 2`), Arena 2개(`arenaMax: 2`), 알림 주제 1개(`alertTopics: 1`), 프리셋·동기화
+- `plus`: 폴백 코드 무제한(`fallbackMax: null`), Arena 3~4개(`arenaMax: 4`), 알림 주제 3개, 월간 절약 리포트 배지
+- `pro`: Plus 전체 + 팀·프록시 API 키 슬롯(`teamSlots`), 우선 알림(`priorityAlerts`) — 향후 확장 슬롯 표시
+- 사용자 레코드에 `plan`, `planUpdatedAt`, `planHistory`(최근 20건, `mode: "test"`)를 저장하고 `/auth/me`·`/auth/login`·`/auth/signup`·`/user/plan`이 `plan`·`limits`를 돌려준다. 실제 결제 연동은 없다.
 
 ## 시크릿·변수
 
@@ -59,6 +67,7 @@ CORS 허용: `https://buriburiyj.github.io`, `https://buriburiyejun.github.io`, 
 ## 배포
 
 ```bash
+# Worker
 # 저장소: buriburiyj/buriburiyj.github.io  →  free-ai/worker/
 CLOUDFLARE_ACCOUNT_ID=0fec19519f94f0ce7252c655bc80a3dc \
 CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN" \

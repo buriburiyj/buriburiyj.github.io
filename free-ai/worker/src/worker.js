@@ -46,6 +46,7 @@
  */
 
 const ALLOWED_ORIGINS = [
+  "https://yjun-free-ai.pages.dev",
   "https://buriburiyj.github.io",
   "https://buriburiyejun.github.io"
 ];
@@ -55,7 +56,7 @@ const MAX_EMAIL_LEN = 254;
 const TOPICS = ["changes", "daily", "deals"];
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const RESEND_BATCH_ENDPOINT = "https://api.resend.com/emails/batch";
-const SITE_URL = "https://buriburiyj.github.io/free-ai/";
+const SITE_URL = "https://yjun-free-ai.pages.dev/";
 const LR = "\r\n";
 
 export default {
@@ -72,7 +73,7 @@ export default {
     try {
       switch (url.pathname) {
         case "/":
-          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
+          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/user/plan", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
         case "/health":
           return handleHealth(env, cors);
         case "/subscribe":
@@ -97,6 +98,9 @@ export default {
         case "/user/state":
           if (request.method !== "PUT" && request.method !== "POST") return methodNotAllowed(cors);
           return await handlePutState(request, env, cors);
+        case "/user/plan":
+          if (request.method !== "POST") return methodNotAllowed(cors);
+          return await handleSetPlan(request, env, cors);
         case "/auth/google/start":
           if (request.method !== "GET") return methodNotAllowed(cors);
           return await handleGoogleStart(request, url, env, cors);
@@ -726,8 +730,42 @@ async function readJsonBody(request, maxBytes) {
   }
 }
 
+/* 구독 플랜 구조 (결제 연동 전 단계 — 실제 청구 없이 구조·테스트 전환만 제공) */
+const PLAN_DEFS = {
+  free: {
+    id: "free",
+    label: "FREE",
+    limits: { fallbackMax: 2, arenaMax: 2, alertTopics: 1, resendAlerts: false, monthlyReport: false, priorityAlerts: false, teamSlots: false }
+  },
+  plus: {
+    id: "plus",
+    label: "PLUS",
+    limits: { fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: false, teamSlots: false }
+  },
+  pro: {
+    id: "pro",
+    label: "PRO",
+    limits: { fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true }
+  }
+};
+const PLAN_IDS = ["free", "plus", "pro"];
+
+function planOf(user) {
+  const id = user && PLAN_IDS.includes(user.plan) ? user.plan : "free";
+  const def = PLAN_DEFS[id];
+  return {
+    id,
+    label: def.label,
+    updatedAt: (user && user.planUpdatedAt) || null,
+    /* 결제 연동 전 플랜 구조: 전환은 테스트/체험용이며 과금 없음 */
+    billing: "none",
+    limits: def.limits
+  };
+}
+
 function publicUser(user) {
   const provider = user.provider || (user.hash ? "password" : (user.googleSub ? "google" : (user.githubSub ? "github" : (user.kakaoSub ? "kakao" : (user.naverSub ? "naver" : "password")))));
+  const plan = planOf(user);
   return {
     email: user.email,
     provider,
@@ -740,7 +778,12 @@ function publicUser(user) {
     kakao_linked: !!user.kakaoSub,
     kakao_nickname: user.kakaoNickname || null,
     naver_linked: !!user.naverSub,
-    naver_nickname: user.naverNickname || null
+    naver_nickname: user.naverNickname || null,
+    plan: plan.id,
+    planLabel: plan.label,
+    planUpdatedAt: plan.updatedAt,
+    planBilling: plan.billing,
+    limits: plan.limits
   };
 }
 
@@ -749,7 +792,8 @@ function sanitizeState(input) {
   if (typeof input !== "object" || Array.isArray(input)) return { ok: false, error: "invalid_state" };
   const out = {};
   if (Array.isArray(input.picked)) {
-    out.picked = input.picked.slice(0, 4).map((x) => ({
+    /* 플랜별 상한은 클라이언트에서 적용, 서버는 저장 크기 보호용 상한만 둔다 */
+    out.picked = input.picked.slice(0, 16).map((x) => ({
       p: String((x && x.p) || "").slice(0, 40),
       id: String((x && x.id) || "").slice(0, 120)
     })).filter((x) => x.p && x.id);
@@ -761,8 +805,8 @@ function sanitizeState(input) {
     const a = input.arena;
     if (Array.isArray(a.slots)) {
       out.arena = {
-        count: a.count === 2 ? 2 : 3,
-        slots: a.slots.slice(0, 3).map((s) => ({
+        count: [2, 3, 4].includes(Number(a.count)) ? Number(a.count) : 3,
+        slots: a.slots.slice(0, 4).map((s) => ({
           p: String((s && s.p) || "").slice(0, 40),
           id: String((s && s.id) || "").slice(0, 120)
         })).filter((s) => s.p || s.id)
@@ -826,6 +870,8 @@ async function handleSignup(request, env, cors) {
     hash,
     iter: AUTH_ITER,
     pv: 1,
+    plan: "free",
+    planUpdatedAt: null,
     createdAt: now,
     updatedAt: now,
     state: {},
@@ -833,7 +879,7 @@ async function handleSignup(request, env, cors) {
   };
   await env.SUBS.put(key, JSON.stringify(record));
   const session = await issueSessionToken(env, email, record.pv);
-  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: record.state }, 200, cors);
+  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: record.state, user: publicUser(record) }, 200, cors);
 }
 
 async function handleLogin(request, env, cors) {
@@ -858,7 +904,7 @@ async function handleLogin(request, env, cors) {
   if (!constantTimeEqual(hash, user.hash)) return json({ ok: false, error: "invalid_credentials" }, 401, cors);
 
   const session = await issueSessionToken(env, email, user.pv || 1);
-  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: user.state || {} }, 200, cors);
+  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: user.state || {}, user: publicUser(user) }, 200, cors);
 }
 
 async function handleAuthMe(request, env, cors) {
@@ -885,6 +931,32 @@ async function handlePutState(request, env, cors) {
   user.updatedAt = now;
   await env.SUBS.put("user:" + user.email, JSON.stringify(user));
   return json({ ok: true, state: clean.state, stateUpdatedAt: now }, 200, cors);
+}
+
+async function handleSetPlan(request, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!env.AUTH_SECRET) return authUnavailable(env, cors);
+  const v = await verifySessionToken(env, bearerToken(request));
+  if (!v) return json({ ok: false, error: "unauthorized" }, 401, cors);
+  const parsed = await readJsonBody(request, 2048);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, cors);
+  const plan = String(parsed.body.plan == null ? "" : parsed.body.plan).trim().toLowerCase();
+  if (!PLAN_DEFS[plan]) return json({ ok: false, error: "invalid_plan" }, 400, cors);
+
+  const user = v.user;
+  const now = new Date().toISOString();
+  const prev = planOf(user).id;
+  if (prev !== plan) {
+    user.plan = plan;
+    user.planUpdatedAt = now;
+    user.updatedAt = now;
+    const hist = Array.isArray(user.planHistory) ? user.planHistory : [];
+    /* 결제 연동 전 테스트/체험 전환 기록 */
+    hist.push({ from: prev, to: plan, at: now, mode: "test" });
+    user.planHistory = hist.slice(-20);
+    await env.SUBS.put("user:" + user.email, JSON.stringify(user));
+  }
+  return json({ ok: true, changed: prev !== plan, previous: prev, plan: planOf(user), user: publicUser(user), billing: "none" }, 200, cors);
 }
 
 function googleConfigured(env) {
@@ -983,6 +1055,8 @@ async function handleGoogleCallback(request, url, env) {
       provider: "google",
       googleSub: String(info.sub || ""),
       pv: 1,
+      plan: "free",
+      planUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
       state: {},
@@ -1114,6 +1188,8 @@ async function handleGithubCallback(request, url, env) {
       githubLogin: ghLogin,
       githubSub: ghId,
       pv: 1,
+      plan: "free",
+      planUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
       state: {},
@@ -1247,6 +1323,8 @@ async function handleKakaoCallback(request, url, env) {
       kakaoNickname: nickname,
       kakaoSub: kId,
       pv: 1,
+      plan: "free",
+      planUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
       state: {},
@@ -1376,6 +1454,8 @@ async function handleNaverCallback(request, url, env) {
       naverNickname: nickname,
       naverSub: nId,
       pv: 1,
+      plan: "free",
+      planUpdatedAt: null,
       createdAt: now,
       updatedAt: now,
       state: {},

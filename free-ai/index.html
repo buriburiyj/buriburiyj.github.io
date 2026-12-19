@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>무료 AI API — 카드 없이 쓰는 무료 모델·제공사</title>
 <meta name="description" content="카드 등록 없이 쓸 수 있는 무료 AI API 모델과 제공사를 6시간마다 실측합니다. 검색·필터, 바로 복사하는 curl·Python 코드, 폴백 체인 생성." />
-<meta name="theme-color" content="#f7f7f5" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317191e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3Ef%3C/text%3E%3C/svg%3E" />
+<meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="free-ai" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
 <script>
 (function(){
   try {
@@ -448,9 +456,42 @@
   .plus-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.02em}
   .plus-head .sub{flex-basis:100%;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
   .plus-mark{display:inline-flex;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:4px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2)}
+  /* ---------- plans ---------- */
+  .plan-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:999px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2);white-space:nowrap;line-height:1.4}
+  .plan-badge.plan-plus,.plan-badge.plus{background:#1d55d8;color:#ffffff;border-color:#1d55d8}
+  .plan-badge.plan-pro{background:#17191e;color:#ffffff;border-color:#17191e}
+  :root[data-theme="dark"] .plan-badge.plan-pro{background:#ececea;color:#17191e;border-color:#ececea}
+  .plan-now{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .plan-now-text{font-size:13px;font-weight:600;color:var(--text-2)}
+  .plan-honest{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.5}
+  .plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+  .plan-card{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+  .plan-card.current{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+  .plan-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+  .plan-card-name{font-size:13px;font-weight:800;letter-spacing:.05em}
+  .plan-card-price{font-size:11px;color:var(--muted)}
+  .plan-card ul{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.45;color:var(--text-2);flex:1}
+  .plan-card li{display:flex;gap:6px}
+  .plan-card li::before{content:"✓";color:var(--ok);font-weight:700;flex:none}
+  .plan-card .btn{width:100%;margin-top:4px}
+  .plan-card .btn[disabled]{opacity:.65;cursor:default}
+  .plan-foot{font-size:11px;margin:10px 0 0;line-height:1.5}
+  .seg button[data-locked="true"]{opacity:.45}
+  .arena-plan-hint{font-size:11.5px;color:var(--muted)}
+  .calc-report{margin-top:8px;font-size:11.5px;color:var(--text-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.45}
+  .calc-report .plan-badge{font-size:9.5px}
+  .acct-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+  .acct-email{font-size:13px;font-weight:600;color:var(--text-2);word-break:break-all}
+  .acct-meta{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+  .plan-lock-note{font-size:11.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+  .checklabel.disabled{opacity:.5}
+  .checklabel.disabled span{text-decoration:none}
+  .user-chip{cursor:pointer}
+  .auth-plan-guest{margin-top:6px}
   .arena-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
   .arena-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .arena-slots[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .arena-slots[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
   .arena-slot{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:10px;min-width:0}
   .arena-slot[hidden]{display:none}
   .arena-slot-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
@@ -559,7 +600,8 @@
     .sheet-copy-btns{width:100%}
     .sheet-copy-btns .btn{flex:1}
     pre.code{font-size:11.5px;padding:11px}
-    .arena-slots,.arena-slots[data-count="2"]{grid-template-columns:1fr}
+    .arena-slots,.arena-slots[data-count="2"],.arena-slots[data-count="4"]{grid-template-columns:1fr}
+    .plan-grid{grid-template-columns:1fr}
     .arena-results{grid-template-columns:1fr}
     .arena-slot .f,.calc-num{font-size:16px;min-height:38px}
     .calc-range{height:34px}
@@ -576,7 +618,7 @@
 <header class="topbar">
   <div class="wrap topbar-in">
     <div class="brand-wrap">
-      <a class="brand" href="/free-ai/">free-ai</a>
+      <a class="brand" href="./">free-ai</a>
       <span class="brand-sub" data-i18n="brandSub">무료 AI API 실측</span>
     </div>
     <div class="top-actions">
@@ -587,7 +629,8 @@
       </select>
       <button type="button" class="btn sm" id="theme-btn" data-i18n-title="themeTitle" title="Theme">다크</button>
       <button type="button" class="btn sm" id="auth-open" data-i18n="authLogin">로그인</button>
-      <div class="user-chip" id="user-chip" hidden>
+      <div class="user-chip" id="user-chip" role="button" tabindex="0" data-i18n-title="authAccountTitle" title="내 계정" hidden>
+        <span class="plan-badge plan-free" id="user-plan">FREE</span>
         <span class="user-email" id="user-email"></span>
         <button type="button" class="user-out" id="auth-logout" data-i18n-title="authLogout" data-i18n-aria="authLogout" title="로그아웃" aria-label="로그아웃">×</button>
       </div>
@@ -790,6 +833,17 @@
       <p class="sub" data-i18n="plusSub"></p>
     </div>
 
+    <div class="section-head"><h2 data-i18n="secPlan">내 플랜</h2><p class="sub" data-i18n="secPlanSub"></p></div>
+    <div class="panel" id="plan-panel">
+      <div class="plan-now">
+        <span class="plan-badge plan-free" id="plus-plan-badge">FREE</span>
+        <span class="plan-now-text" id="plus-plan-text"></span>
+      </div>
+      <p class="plan-honest" data-i18n="planHonest"></p>
+      <div class="plan-grid" id="plan-grid"></div>
+      <p class="faint plan-foot" id="plan-foot" data-i18n="planFoot"></p>
+    </div>
+
     <div class="section-head"><h2 data-i18n="secArena">다중 모델 동시 비교 (Arena)</h2><p class="sub" data-i18n="secArenaSub"></p></div>
     <div class="panel">
       <div class="arena-top">
@@ -797,7 +851,9 @@
         <div class="seg" role="group" aria-label="Arena models">
           <button type="button" data-arena-count="2" aria-selected="false">2</button>
           <button type="button" data-arena-count="3" aria-selected="true">3</button>
+          <button type="button" data-arena-count="4" aria-selected="false">4</button>
         </div>
+        <span class="arena-plan-hint" id="arena-plan-hint"></span>
       </div>
       <div id="arena-slots" class="arena-slots" data-count="3"></div>
       <label class="lbl" for="arena-prompt" style="display:block;margin-top:12px" data-i18n="arenaPromptLabel">프롬프트</label>
@@ -838,6 +894,7 @@
             <div class="v" id="calc-save">$0</div>
             <div class="sub" id="calc-save-sub"></div>
             <div class="faint" style="font-size:11px;margin-top:2px" data-i18n="calcKrwNote">환율 1,400원/$ 가정</div>
+            <div class="calc-report" id="calc-report"></div>
           </div>
           <div class="table-scroll">
             <table class="calc-table">
@@ -864,7 +921,7 @@
       <p class="hint" data-i18n="calcHint"></p>
     </div>
 
-    <div class="section-head"><h2 data-i18n="secSub">무료 모델 변동 · 신규 0원 혜택 알림</h2><p class="sub" data-i18n="secSubSub"></p></div>
+    <div class="section-head"><h2><span data-i18n="secSub">무료 모델 변동 · 신규 0원 혜택 알림</span> <span class="plus-mark" data-i18n="planResendMark">Resend 알림</span></h2><p class="sub" data-i18n="secSubSub"></p></div>
     <div class="panel" id="sub-panel">
       <form id="sub-form" novalidate>
         <label class="lbl" for="sub-email" style="display:block;margin-bottom:4px" data-i18n="subEmailLabel">이메일 주소</label>
@@ -874,6 +931,7 @@
           <label class="checklabel"><input type="checkbox" data-sub-topic="daily" checked /> <span data-i18n="subTopicDaily">일일 요약</span></label>
           <label class="checklabel"><input type="checkbox" data-sub-topic="deals" /> <span data-i18n="subTopicDeals">신규 0원 혜택</span></label>
         </div>
+        <p class="plan-lock-note" id="sub-topic-note" hidden></p>
         <div class="frow">
           <button type="submit" class="btn primary" id="sub-submit" data-i18n="subSubmit">알림 구독</button>
         </div>
@@ -986,6 +1044,7 @@
       </div>
       <button type="button" class="btn sm ghost" id="auth-close" data-i18n-aria="closeLabel" aria-label="Close">×</button>
     </div>
+    <div id="auth-guest">
     <div class="seg auth-tabs" role="tablist">
       <button type="button" data-auth-tab="login" aria-selected="true" data-i18n="authTabLogin">로그인</button>
       <button type="button" data-auth-tab="signup" aria-selected="false" data-i18n="authTabSignup">회원가입</button>
@@ -1023,6 +1082,18 @@
       </button>
     </div>
     <p class="auth-note" data-i18n="authNote"></p>
+    <p class="auth-note auth-plan-guest" data-i18n="authPlanGuestNote"></p>
+    </div>
+    <div id="account-panel" hidden>
+      <div class="acct-top">
+        <span class="plan-badge plan-free" id="acct-plan-badge">FREE</span>
+        <span class="acct-email" id="acct-email"></span>
+      </div>
+      <p class="acct-meta" id="acct-plan-meta"></p>
+      <p class="auth-note" data-i18n="planHonest"></p>
+      <div class="plan-grid" id="acct-plan-grid"></div>
+      <div style="margin-top:12px"><button type="button" class="btn wide" id="acct-logout" data-i18n="authLogout">로그아웃</button></div>
+    </div>
   </div>
 </div>
 
@@ -1111,7 +1182,7 @@ const I18N = {
     fbNeedTwo: "폴백 코드를 만들려면 모델을 2개 이상 선택하세요.",
     fbCodeTitle: "{n}개 모델 · 1 → {n} 자동 폴백",
     fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
-    pickAria: "폴백 체인에 선택", pickMax: "폴백 체인은 최대 4개까지 선택할 수 있습니다.",
+    pickAria: "폴백 체인에 선택", pickMax: "폴백 체인은 최대 {n}개까지 선택할 수 있습니다.",
     pickNotEligible: "OpenAI 호환 형식이 아니라 폴백 체인에 넣을 수 없습니다.",
     presetAll: "전체", presetCardfree: "카드 불필요", presetKorean: "한국어 잘됨", presetCoding: "코딩 특화",
     presetReasoning: "추론", presetLong: "긴 컨텍스트", presetKeyless: "키 없이 즉시", presetVision: "비전",
@@ -1259,7 +1330,35 @@ const I18N = {
     authNaverDenied: "네이버 로그인이 취소되었거나 실패했습니다.",
     authKakaoUser: "카카오 사용자",
     authNaverUser: "네이버 사용자",
-    authExpired: "로그인이 만료되었습니다. 다시 로그인하세요."
+    authExpired: "로그인이 만료되었습니다. 다시 로그인하세요.",
+    secPlan: "내 플랜",
+    secPlanSub: "계정별 구독 플랜 구조입니다. 결제 연동 전이라 실제 청구 없이 무료 테스트 전환으로 기능 차이를 확인할 수 있습니다.",
+    planHonest: "결제 연동 전 플랜 구조 — 모든 전환은 무료 테스트이며 실제 결제·청구는 없습니다.",
+    planPriceTest: "결제 연동 전 · 테스트 전환 무료",
+    planCurrent: "현재 플랜",
+    planMine: "사용 중",
+    planSwitchTest: "테스트로 전환",
+    planSwitchLogin: "로그인 후 전환",
+    planNeedLogin: "플랜을 바꾸려면 먼저 로그인하세요.",
+    planChanged: "{plan} 플랜으로 테스트 전환했습니다.",
+    planChangeFail: "플랜 전환에 실패했습니다.",
+    planNowGuest: "로그인 전에는 FREE 플랜으로 동작합니다. 로그인하면 계정별 플랜이 적용됩니다.",
+    planNowSigned: "{email} · {plan} 플랜 · 변경 {at}",
+    planMetaLine: "현재 {plan} 플랜 · 마지막 변경 {at} · 결제 연동 전 테스트 구조",
+    planFreeBenefits: "기본 목록·검색|폴백 코드 2개 모델|Arena 2개 모델 비교|프리셋·계정 동기화|알림 주제 1개",
+    planPlusBenefits: "Arena 3~4개 동시 비교|폴백 코드 무제한|Resend 알림 전체 주제|월간 절약 리포트 배지",
+    planProBenefits: "Plus 혜택 전체|팀·프록시 API 키 슬롯 (준비 중)|우선 알림 (준비 중)|향후 확장 슬롯",
+    planFoot: "FREE는 기본 목록·동기화를 그대로 쓰고, PLUS는 비교·폴백·리포트가 넓어지며, PRO는 팀·프록시 API 키 슬롯과 우선 알림을 위한 향후 확장 자리입니다.",
+    pickMaxFree: "FREE 플랜은 폴백 모델 2개까지 선택할 수 있습니다. PLUS에서 무제한으로 늘릴 수 있어요.",
+    arenaPlanHint: "현재 {plan} 플랜 · Arena 최대 {max}개",
+    arenaPlanLimit: "Arena {max}개까지는 현재 플랜 범위입니다. PLUS에서 3~4개 동시 비교가 열립니다.",
+    calcReportTitle: "월간 절약 리포트",
+    calcReportYear: "연간 예상 절약 {y} (약 {krw})",
+    calcReportLocked: "월간 절약 리포트 배지는 Plus 플랜에서 표시됩니다.",
+    planResendMark: "Resend 알림",
+    subTopicsLocked: "FREE 플랜은 알림 주제 1개(무료 모델 추가·중단)만 고를 수 있습니다. PLUS에서 3개 주제가 모두 열립니다.",
+    authAccountTitle: "내 계정",
+    authPlanGuestNote: "로그인 전에는 FREE 플랜으로 동작합니다."
   },
   en: {
     siteTitle: "Free AI APIs — free models and providers with no card",
@@ -1341,7 +1440,7 @@ const I18N = {
     fbNeedTwo: "Select at least 2 models to build fallback code.",
     fbCodeTitle: "{n} models · automatic 1 → {n} fallback",
     fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
-    pickAria: "Select for fallback chain", pickMax: "You can select up to 4 models for the fallback chain.",
+    pickAria: "Select for fallback chain", pickMax: "You can select up to {n} models for the fallback chain.",
     pickNotEligible: "Not OpenAI-compatible, so it cannot join the fallback chain.",
     presetAll: "All", presetCardfree: "No card needed", presetKorean: "Korean-friendly", presetCoding: "Coding-focused",
     presetReasoning: "Reasoning", presetLong: "Long context", presetKeyless: "Keyless now", presetVision: "Vision",
@@ -1489,7 +1588,35 @@ const I18N = {
     authNaverDenied: "Naver sign-in was cancelled or failed.",
     authKakaoUser: "Kakao user",
     authNaverUser: "Naver user",
-    authExpired: "Your session expired. Please sign in again."
+    authExpired: "Your session expired. Please sign in again.",
+    secPlan: "My plan",
+    secPlanSub: "Per-account subscription structure. Before payments are wired up, you can switch plans for free in test mode to see the feature differences.",
+    planHonest: "Pre-billing plan structure — every switch is a free test. No payment or charge is made.",
+    planPriceTest: "Pre-billing · test switch is free",
+    planCurrent: "Current plan",
+    planMine: "Active",
+    planSwitchTest: "Switch (test)",
+    planSwitchLogin: "Sign in to switch",
+    planNeedLogin: "Sign in first to change your plan.",
+    planChanged: "Switched to the {plan} plan (test).",
+    planChangeFail: "Could not change the plan.",
+    planNowGuest: "You are on the FREE plan until you sign in. Sign in to use per-account plans.",
+    planNowSigned: "{email} · {plan} plan · updated {at}",
+    planMetaLine: "Current {plan} plan · last changed {at} · pre-billing test structure",
+    planFreeBenefits: "Core list & search|Fallback code with 2 models|Arena with 2 models|Presets & account sync|1 alert topic",
+    planPlusBenefits: "Arena with 3–4 models|Unlimited fallback code|All Resend alert topics|Monthly savings report badge",
+    planProBenefits: "Everything in Plus|Team/proxy API key slots (coming soon)|Priority alerts (coming soon)|Future expansion slots",
+    planFoot: "FREE keeps the core list and cloud sync. PLUS widens comparison, fallback and reports. PRO is the future expansion slot for team/proxy API keys and priority alerts.",
+    pickMaxFree: "The FREE plan allows up to 2 fallback models. Switch to PLUS for unlimited.",
+    arenaPlanHint: "Current {plan} plan · Arena up to {max} models",
+    arenaPlanLimit: "Your current plan covers up to {max} Arena models. PLUS unlocks 3–4 side by side.",
+    calcReportTitle: "Monthly savings report",
+    calcReportYear: "Estimated yearly savings {y} (about {krw})",
+    calcReportLocked: "The monthly savings report badge is shown on the Plus plan.",
+    planResendMark: "Resend alerts",
+    subTopicsLocked: "The FREE plan allows 1 alert topic (free model additions/retirements). PLUS unlocks all 3 topics.",
+    authAccountTitle: "My account",
+    authPlanGuestNote: "You are on the FREE plan until you sign in."
   },
   ja: {
     siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
@@ -1571,7 +1698,7 @@ const I18N = {
     fbNeedTwo: "フォールバックコードを作るには、モデルを 2 件以上選択してください。",
     fbCodeTitle: "{n} モデル · 1 → {n} 自動フォールバック",
     fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
-    pickAria: "フォールバックチェーンに選択", pickMax: "フォールバックチェーンは最大 4 件まで選択できます。",
+    pickAria: "フォールバックチェーンに選択", pickMax: "フォールバックチェーンは最大 {n} 件まで選択できます。",
     pickNotEligible: "OpenAI 互換ではないため、フォールバックチェーンに追加できません。",
     presetAll: "すべて", presetCardfree: "カード不要", presetKorean: "韓国語が得意", presetCoding: "コーディング特化",
     presetReasoning: "推論", presetLong: "長いコンテキスト", presetKeyless: "キーなしですぐ", presetVision: "ビジョン",
@@ -1719,7 +1846,35 @@ const I18N = {
     authNaverDenied: "Naver ログインがキャンセルされたか失敗しました。",
     authKakaoUser: "Kakao ユーザー",
     authNaverUser: "Naver ユーザー",
-    authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。"
+    authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。",
+    secPlan: "マイプラン",
+    secPlanSub: "アカウント別のサブスクリプションプラン構造です。決済連携前のため、無料のテスト切替で機能差を確認できます。",
+    planHonest: "決済連携前のプラン構造 — すべての切替は無料テストで、実際の請求はありません。",
+    planPriceTest: "決済連携前 · テスト切替は無料",
+    planCurrent: "現在のプラン",
+    planMine: "利用中",
+    planSwitchTest: "テストで切替",
+    planSwitchLogin: "ログイン後に切替",
+    planNeedLogin: "プランを変更するには先にログインしてください。",
+    planChanged: "{plan} プランにテスト切替しました。",
+    planChangeFail: "プランの切替に失敗しました。",
+    planNowGuest: "ログイン前は FREE プランで動作します。ログインするとアカウント別のプランが適用されます。",
+    planNowSigned: "{email} · {plan} プラン · 変更 {at}",
+    planMetaLine: "現在 {plan} プラン · 最終変更 {at} · 決済連携前テスト構造",
+    planFreeBenefits: "基本リスト·検索|フォールバックコード 2 モデル|Arena 2 モデル比較|プリセット·アカウント同期|通知トピック 1 件",
+    planPlusBenefits: "Arena 3〜4 モデル同時比較|フォールバックコード無制限|Resend 通知の全トピック|月間節約レポートバッジ",
+    planProBenefits: "Plus の全特典|チーム·プロキシ API キースロット (準備中)|優先通知 (準備中)|今後の拡張スロット",
+    planFoot: "FREE は基本リストとクラウド同期をそのまま使え、PLUS は比較·フォールバック·レポートが広がり、PRO はチーム·プロキシ API キーと優先通知のための将来拡張枠です。",
+    pickMaxFree: "FREE プランはフォールバックモデルを 2 件まで選択できます。PLUS で無制限になります。",
+    arenaPlanHint: "現在 {plan} プラン · Arena 最大 {max} モデル",
+    arenaPlanLimit: "Arena {max} モデルまでは現在のプランの範囲です。PLUS で 3〜4 モデル比較が解放されます。",
+    calcReportTitle: "月間節約レポート",
+    calcReportYear: "年間節約見込み {y} (約 {krw})",
+    calcReportLocked: "月間節約レポートバッジは Plus プランで表示されます。",
+    planResendMark: "Resend 通知",
+    subTopicsLocked: "FREE プランは通知トピック 1 件 (無料モデルの追加·終了) のみ選択できます。PLUS で 3 トピックすべてが解放されます。",
+    authAccountTitle: "マイアカウント",
+    authPlanGuestNote: "ログイン前は FREE プランで動作します。"
   }
 };
 let LANG = "ko";
@@ -2328,7 +2483,7 @@ function loadPicked(){
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return;
     const ok = arr.filter((x) => x && x.p && x.id && findModel(x.p, x.id) && fallbackEligible(providerById(x.p)));
-    ui.picked = ok.slice(0, 4);
+    ui.picked = ok.slice(0, PICK_HARD_CAP);
   } catch (e) { ui.picked = []; }
 }
 function modelRowHTML(m){
@@ -3030,11 +3185,24 @@ function syncTestModel(){
 /* ========================================================== plus: arena / calculator / alerts */
 const NOTIFY_API = "https://free-ai-notify.buriburiyejun.workers.dev";
 const USD_KRW = 1400;
+/* 계정별 구독(플랜) 구조 — 결제 연동 전이라 전환은 무료 테스트(과금 없음) */
+const PLANS = {
+  free: {id: "free", label: "FREE", limits: {fallbackMax: 2, arenaMax: 2, alertTopics: 1, resendAlerts: false, monthlyReport: false, priorityAlerts: false, teamSlots: false}},
+  plus: {id: "plus", label: "PLUS", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: false, teamSlots: false}},
+  pro: {id: "pro", label: "PRO", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true}}
+};
+const PLAN_ORDER = ["free", "plus", "pro"];
+const PICK_HARD_CAP = 16;
+function currentPlanId(){ return (authUser && authUser.plan && PLANS[authUser.plan]) ? authUser.plan : "free"; }
+function currentLimits(){ return PLANS[currentPlanId()].limits; }
+function pickLimit(){ const m = currentLimits().fallbackMax; return m == null ? PICK_HARD_CAP : m; }
+function arenaMax(){ return currentLimits().arenaMax; }
 const ARENA_ORDER = ["pollinations", "kilo", "ovh", "groq", "openrouter", "gemini", "nvidia", "zai", "cohere", "together", "deepseek", "mistral", "novita", "fireworks", "upstage", "baseten", "routeway", "vercel", "alibaba", "xai", "siliconflow", "modelscope", "huggingface", "inception", "sambanova", "anthropic", "chutes"];
 const ARENA_DEFAULTS = [
   {p: "kilo", id: "kilo-auto/free"},
   {p: "kilo", id: "liquid/lfm-3-1.7b:free"},
-  {p: "kilo", id: "upstage/solar-mini-4-5-free"}
+  {p: "kilo", id: "upstage/solar-mini-4-5-free"},
+  {p: "pollinations", id: "openai-fast"}
 ];
 const arenaState = {
   count: 3,
@@ -3080,8 +3248,8 @@ function loadArena(){
   try {
     const saved = JSON.parse(localStorage.getItem("freeai_arena_v1") || "null");
     if (saved && Array.isArray(saved.slots)){
-      arenaState.count = saved.count === 2 ? 2 : 3;
-      for (let i = 0; i < 3; i++){
+      arenaState.count = [2, 3, 4].includes(Number(saved.count)) ? Number(saved.count) : 3;
+      for (let i = 0; i < 4; i++){
         const src = saved.slots[i];
         if (src && src.p && providerById(src.p) && ARENA_ORDER.indexOf(src.p) >= 0){
           arenaState.slots[i].p = src.p;
@@ -3106,7 +3274,7 @@ function renderArenaSlots(){
   const provs = arenaProviders();
   if (!provs.length) return;
   box.dataset.count = String(arenaState.count);
-  for (let i = 0; i < 3; i++){
+  for (let i = 0; i < 4; i++){
     const slot = arenaState.slots[i];
     if (!provs.some((p) => p.id === slot.p)){
       slot.p = provs[Math.min(i, provs.length - 1)].id;
@@ -3126,7 +3294,15 @@ function renderArenaSlots(){
       '<input class="f arena-key" data-arena-key="' + i + '" type="password" value="' + esc(slot.key || "") + '" placeholder="' + esc(t("arenaKeyPh")) + '" autocomplete="off" aria-label="' + esc(t("arenaKeyPh")) + '" />' +
     '</div>';
   }).join("");
-  document.querySelectorAll("[data-arena-count]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.arenaCount) === arenaState.count)));
+  const maxA = arenaMax();
+  document.querySelectorAll("[data-arena-count]").forEach((b) => {
+    const n = Number(b.dataset.arenaCount);
+    b.setAttribute("aria-selected", String(n === arenaState.count));
+    b.dataset.locked = String(n > maxA);
+    b.title = n > maxA ? t("arenaPlanLimit", {max: maxA}) : "";
+  });
+  const hint = $("arena-plan-hint");
+  if (hint) hint.textContent = t("arenaPlanHint", {plan: currentPlanId().toUpperCase(), max: maxA});
 }
 function onArenaSlotInput(e){
   const pi = e.target.dataset.arenaProv;
@@ -3397,6 +3573,15 @@ function updateCalc(){
     }
     return '<tr><td>' + esc(q.name) + '</td><td class="num">' + (q.rpd ? fmtInt(q.rpd) : "—") + '</td><td>' + fit + '</td><td>' + esc(t(q.noteKey)) + '</td></tr>';
   }).join("");
+  const rep = $("calc-report");
+  if (rep){
+    if (currentLimits().monthlyReport){
+      rep.innerHTML = '<span class="plan-badge plus">PLUS</span><b>' + esc(t("calcReportTitle")) + '</b> · ' +
+        esc(t("calcReportYear", {y: fmtUsd(total * 12), krw: "₩" + fmtInt(total * 12 * USD_KRW)}));
+    } else {
+      rep.innerHTML = '<span class="plan-badge">PLUS</span>' + esc(t("calcReportLocked"));
+    }
+  }
 }
 
 /* ---------- plus: Resend subscription ---------- */
@@ -3415,11 +3600,119 @@ function renderSubStatus(){
 }
 function renderPlus(){
   if (!state.providers || !state.providers.length) return;
+  renderPlanUI();
   renderArenaSlots();
   renderArenaResults();
   renderCalcPlanSelect();
   updateCalc();
+  applyAlertTopicPlan();
   renderSubStatus();
+}
+/* ---------- plans: badging, comparison, test switch ---------- */
+let planBusy = false;
+function fmtPlanDate(iso){
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "—";
+  const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function planBenefits(id){
+  const key = "plan" + id.charAt(0).toUpperCase() + id.slice(1) + "Benefits";
+  return String(t(key)).split("|").filter(Boolean);
+}
+function planCardHTML(id){
+  const def = PLANS[id], cur = currentPlanId();
+  const isCur = !!authUser && cur === id;
+  const btn = isCur
+    ? '<button type="button" class="btn sm" disabled>' + esc(t("planCurrent")) + '</button>'
+    : '<button type="button" class="btn sm' + (id === cur ? " ghost" : " primary") + '" data-plan-select="' + id + '">' + esc(t(authUser ? "planSwitchTest" : "planSwitchLogin")) + '</button>';
+  return '<div class="plan-card' + (id === cur ? " current" : "") + '" data-plan="' + id + '">' +
+    '<div class="plan-card-head"><span class="plan-card-name">' + esc(def.label) + '</span>' + (isCur ? '<span class="plan-badge plan-' + id + '">' + esc(t("planMine")) + '</span>' : '') + '</div>' +
+    '<div class="plan-card-price">' + esc(t("planPriceTest")) + '</div>' +
+    '<ul>' + planBenefits(id).map((b) => '<li>' + esc(b) + '</li>').join("") + '</ul>' + btn + '</div>';
+}
+function renderPlanUI(){
+  const pid = currentPlanId(), def = PLANS[pid];
+  const cards = PLAN_ORDER.map((id) => planCardHTML(id)).join("");
+  const grid = $("plan-grid"); if (grid) grid.innerHTML = cards;
+  const ag = $("acct-plan-grid"); if (ag) ag.innerHTML = cards;
+  const badge = $("user-plan");
+  if (badge){ badge.textContent = def.label; badge.className = "plan-badge plan-" + pid; }
+  const pb = $("plus-plan-badge");
+  if (pb){ pb.textContent = def.label; pb.className = "plan-badge plan-" + pid; }
+  const pt = $("plus-plan-text");
+  if (pt){
+    pt.textContent = authUser
+      ? t("planNowSigned", {email: authDisplayName(authUser), plan: def.label, at: authUser.planUpdatedAt ? fmtPlanDate(authUser.planUpdatedAt) : "—"})
+      : t("planNowGuest");
+  }
+  const ab = $("acct-plan-badge"); if (ab){ ab.textContent = def.label; ab.className = "plan-badge plan-" + pid; }
+  const ae = $("acct-email"); if (ae) ae.textContent = authUser ? authDisplayName(authUser) : "";
+  const am = $("acct-plan-meta");
+  if (am) am.textContent = authUser ? t("planMetaLine", {plan: def.label, at: authUser.planUpdatedAt ? fmtPlanDate(authUser.planUpdatedAt) : "—"}) : "";
+}
+function applyAlertTopicPlan(){
+  const boxes = Array.from(document.querySelectorAll("[data-sub-topic]"));
+  if (!boxes.length) return;
+  const lim = currentLimits().alertTopics;
+  const lockedMode = lim < boxes.length;
+  boxes.forEach((cb) => {
+    const core = cb.dataset.subTopic === "changes";
+    const locked = lockedMode && !core;
+    cb.disabled = locked;
+    const label = cb.closest("label");
+    if (label) label.classList.toggle("disabled", locked);
+    if (locked && cb.checked) cb.checked = false;
+  });
+  if (lockedMode && !boxes.some((b) => b.checked)){ const first = boxes.find((b) => !b.disabled); if (first) first.checked = true; }
+  const note = $("sub-topic-note");
+  if (note){ note.hidden = !lockedMode; note.textContent = lockedMode ? t("subTopicsLocked") : ""; }
+}
+function refreshPlanUI(){
+  const lim = pickLimit();
+  if (ui.picked.length > lim){
+    ui.picked = ui.picked.slice(0, lim);
+    savePicked();
+    renderSelbar();
+    renderModels();
+  }
+  if (arenaState.count > arenaMax()){
+    arenaState.count = arenaMax();
+    saveArena();
+  }
+  renderPlanUI();
+  renderArenaSlots();
+  updateCalc();
+  applyAlertTopicPlan();
+}
+async function setPlan(planId){
+  if (!PLANS[planId] || planBusy) return;
+  if (!authToken){ openAuth("login"); toast(t("planNeedLogin")); return; }
+  planBusy = true;
+  try {
+    const res = await fetch(NOTIFY_API + "/user/plan", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + authToken},
+      body: JSON.stringify({plan: planId})
+    });
+    let data = null; try { data = await res.json(); } catch (err) {}
+    if (res.status === 401){ signOutLocal(); toast(t("authExpired")); return; }
+    if (!res.ok || !data || !data.ok){ toast(t("planChangeFail")); return; }
+    if (data.user){
+      authUser = data.user;
+    } else if (data.plan && authUser){
+      authUser.plan = data.plan.id;
+      authUser.planUpdatedAt = data.plan.updatedAt;
+      authUser.limits = data.plan.limits;
+    }
+    refreshPlanUI();
+    updateAuthUI();
+    toast(t("planChanged", {plan: data.plan.label}));
+  } catch (err) {
+    toast(t("authErrNet"));
+  } finally {
+    planBusy = false;
+  }
 }
 function initPlus(){
   loadArena();
@@ -3441,7 +3734,10 @@ $("arena-slots").addEventListener("input", (e) => {
 });
 document.querySelectorAll("[data-arena-count]").forEach((b) => {
   b.addEventListener("click", () => {
-    arenaState.count = Number(b.dataset.arenaCount) === 2 ? 2 : 3;
+    const want = Number(b.dataset.arenaCount);
+    if (![2, 3, 4].includes(want)) return;
+    if (want > arenaMax()){ toast(t("arenaPlanLimit", {max: arenaMax()})); return; }
+    arenaState.count = want;
     $("arena-slots").dataset.count = String(arenaState.count);
     document.querySelectorAll(".arena-slot").forEach((el, i) => { el.hidden = i >= arenaState.count; });
     document.querySelectorAll("[data-arena-count]").forEach((x) => x.setAttribute("aria-selected", String(Number(x.dataset.arenaCount) === arenaState.count)));
@@ -3505,6 +3801,7 @@ $("sub-form").addEventListener("submit", async (e) => {
 let authToken = "";
 let authUser = null;
 let authMode = "login";
+let authView = "guest";
 let authBusy = false;
 let googleAvailable = null;
 let githubAvailable = null;
@@ -3569,14 +3866,14 @@ function applyCloudState(state){
       renderTabCounts();
     }
     if (Array.isArray(state.picked)){
-      ui.picked = state.picked.filter((x) => x && x.p && x.id && findModel(x.p, x.id) && fallbackEligible(providerById(x.p))).slice(0, 4);
+      ui.picked = state.picked.filter((x) => x && x.p && x.id && findModel(x.p, x.id) && fallbackEligible(providerById(x.p))).slice(0, PICK_HARD_CAP);
       savePicked();
       renderSelbar();
       renderModels();
     }
     if (state.arena && Array.isArray(state.arena.slots)){
-      arenaState.count = state.arena.count === 2 ? 2 : 3;
-      for (let i = 0; i < 3; i++){
+      arenaState.count = [2, 3, 4].includes(Number(state.arena.count)) ? Number(state.arena.count) : 3;
+      for (let i = 0; i < 4; i++){
         const s = state.arena.slots[i];
         if (s && s.p && providerById(s.p) && ARENA_ORDER.indexOf(s.p) >= 0){
           arenaState.slots[i].p = s.p;
@@ -3638,12 +3935,14 @@ function updateAuthUI(){
   } else {
     open.hidden = false; chip.hidden = true;
     em.textContent = "";
+    if (authView === "account"){ authView = "guest"; if ($("auth-overlay") && !$("auth-overlay").hidden) renderAuthMode(); }
   }
-  const note = document.querySelector(".auth-note");
+  const note = document.querySelector("#auth-guest .auth-note[data-i18n]");
   if (note){
     note.dataset.i18n = authUser ? "authNoteSignedIn" : "authNote";
     note.textContent = t(note.dataset.i18n);
   }
+  if (typeof renderPlanUI === "function") renderPlanUI();
 }
 function setAuthMsg(kind, key, vars){
   const el = $("auth-msg");
@@ -3655,8 +3954,12 @@ function setAuthMsg(kind, key, vars){
 }
 function renderAuthMode(){
   const signup = authMode === "signup";
+  const acct = authView === "account" && !!authUser;
+  const guest = $("auth-guest"), panel = $("account-panel");
+  if (guest) guest.hidden = acct;
+  if (panel) panel.hidden = !acct;
   document.querySelectorAll("[data-auth-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.authTab === authMode)));
-  $("auth-title").textContent = t(signup ? "authSignupTitle" : "authLoginTitle");
+  $("auth-title").textContent = acct ? t("authAccountTitle") : t(signup ? "authSignupTitle" : "authLoginTitle");
   $("auth-confirm-wrap").hidden = !signup;
   $("auth-hint").hidden = !signup;
   $("auth-password").setAttribute("autocomplete", signup ? "new-password" : "current-password");
@@ -3665,11 +3968,21 @@ function renderAuthMode(){
 }
 function openAuth(mode){
   authMode = mode === "signup" ? "signup" : "login";
+  authView = "guest";
   setAuthMsg("", "");
   renderAuthMode();
+  renderPlanUI();
   $("auth-overlay").hidden = false;
   checkGoogleAvailable();
   setTimeout(() => { try { $("auth-email").focus(); } catch (e) {} }, 30);
+}
+function openAccount(){
+  if (!authUser){ openAuth("login"); return; }
+  authView = "account";
+  setAuthMsg("", "");
+  renderAuthMode();
+  renderPlanUI();
+  $("auth-overlay").hidden = false;
 }
 function closeAuth(){ $("auth-overlay").hidden = true; }
 function signOutLocal(){
@@ -3732,6 +4045,7 @@ async function authAfterToken(token){
   if (!me){ signOutLocal(); return false; }
   authUser = me.user;
   updateAuthUI();
+  if (typeof refreshPlanUI === "function") refreshPlanUI();
   const state = me.state || {};
   if (Object.keys(state).length){ applyCloudState(state); toast(t("authSynced")); }
   else { pushCloudState(); }
@@ -3765,12 +4079,14 @@ async function initAuth(){
         if (d && d.ok && d.user){
           authUser = d.user;
           updateAuthUI();
+          if (typeof refreshPlanUI === "function") refreshPlanUI();
           if (d.state && Object.keys(d.state).length) applyCloudState(d.state);
         }
       }
     } catch (e) {}
   }
   updateAuthUI();
+  if (typeof refreshPlanUI === "function") refreshPlanUI();
 }
 $("auth-open").addEventListener("click", () => openAuth("login"));
 $("auth-close").addEventListener("click", closeAuth);
@@ -3798,8 +4114,22 @@ $("auth-naver").addEventListener("click", () => {
   const u = NOTIFY_API + "/auth/naver/start?origin=" + encodeURIComponent(location.origin) + "&path=" + encodeURIComponent(location.pathname);
   location.href = u;
 });
-$("auth-logout").addEventListener("click", () => {
+$("auth-logout").addEventListener("click", (e) => {
+  e.stopPropagation();
   signOutLocal();
+  toast(t("authLoggedOut"));
+});
+$("user-chip").addEventListener("click", (e) => {
+  if (e.target.closest("#auth-logout")) return;
+  openAccount();
+});
+$("user-chip").addEventListener("keydown", (e) => {
+  if (e.target.closest("#auth-logout")) return;
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); openAccount(); }
+});
+$("acct-logout").addEventListener("click", () => {
+  signOutLocal();
+  closeAuth();
   toast(t("authLoggedOut"));
 });
 $("auth-form").addEventListener("submit", async (e) => {
@@ -3827,8 +4157,9 @@ $("auth-form").addEventListener("submit", async (e) => {
       return;
     }
     saveAuthToken(data.token);
-    authUser = {email: data.email, provider: data.provider};
+    authUser = data.user || {email: data.email, provider: data.provider, plan: "free"};
     updateAuthUI();
+    if (typeof refreshPlanUI === "function") refreshPlanUI();
     const st = data.state || {};
     if (Object.keys(st).length) applyCloudState(st);
     else pushCloudState();
@@ -3846,6 +4177,9 @@ document.querySelectorAll("[data-sub-topic]").forEach((cb) => cb.addEventListene
 
 /* ========================================================== events */
 document.addEventListener("click", (e) => {
+  /* plan switch (test) */
+  const planBtn = e.target.closest("[data-plan-select]");
+  if (planBtn){ setPlan(planBtn.dataset.planSelect); return; }
   /* copy buttons */
   const copyBtn = e.target.closest("[data-copyid], [data-copy]");
   if (copyBtn){
@@ -4015,7 +4349,12 @@ document.addEventListener("change", (e) => {
   if (!cb) return;
   const p = cb.dataset.pickP, id = cb.dataset.pickId;
   if (cb.checked){
-    if (ui.picked.length >= 4){ cb.checked = false; toast(t("pickMax")); return; }
+    const lim = pickLimit();
+    if (lim && ui.picked.length >= lim){
+      cb.checked = false;
+      toast(currentPlanId() === "free" ? t("pickMaxFree") : t("pickMax", {n: lim}));
+      return;
+    }
     if (pickedIndex(p, id) < 0) ui.picked.push({p, id});
   } else {
     ui.picked = ui.picked.filter((x) => !(x.p === p && x.id === id));
@@ -4181,6 +4520,8 @@ function setLang(lang, persist){
   applyStaticI18n();
   updateThemeBtn();
   if (typeof updateAuthUI === "function") updateAuthUI();
+  if (typeof renderPlanUI === "function") renderPlanUI();
+  if (typeof renderArenaSlots === "function" && state.providers && state.providers.length) renderArenaSlots();
   if (typeof renderAuthMode === "function" && $("auth-overlay") && !$("auth-overlay").hidden) renderAuthMode();
   if (typeof updateGoogleBtn === "function") updateGoogleBtn();
   if (typeof updateGithubBtn === "function") updateGithubBtn();
@@ -4233,7 +4574,18 @@ window.addEventListener("error", (e) => {
   renderModels();
   renderTestSelect();
   initPlus();
+  refreshPlanUI();
   initAuth();
+})();
+</script>
+<script>
+/* PWA: 상대 경로라 GitHub Pages(/free-ai/)와 Cloudflare Pages(/) 모두에서 동작 */
+(function(){
+  if (!("serviceWorker" in navigator)) return;
+  if (!(location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("./sw.js", {scope: "./"}).catch(function(){});
+  });
 })();
 </script>
 </body>
