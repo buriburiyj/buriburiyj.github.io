@@ -1336,17 +1336,19 @@ function endpointSuffix(p){
 }
 function pickModelFor(p, wantTags){
   if (!p) return "";
-  const curatedFirst = ["nvidia", "cloudflare", "gemini", "groq", "mistral", "cohere", "zai"];
+  if (wantTags && wantTags.length){
+    const tagged = state.models.filter((m) => m.p === p.id && (m.out || []).indexOf("text") >= 0 && wantTags.some((tag) => modelTags(m).indexOf(tag) >= 0));
+    if (tagged.length){
+      tagged.sort((a, b) => (b.ctx || 0) - (a.ctx || 0));
+      return tagged[0].id;
+    }
+  }
+  const curatedFirst = ["nvidia", "cloudflare", "gemini", "groq", "mistral", "cohere", "zai", "pollinations", "kilo", "ovh", "routeway", "together"];
   if (curatedFirst.indexOf(p.id) >= 0 && p.models && p.models.length) return p.models[0].id;
   const rows = state.models.filter((m) => m.p === p.id && (m.out || []).indexOf("text") >= 0);
   if (rows.length){
-    let pool = rows;
-    if (wantTags && wantTags.length){
-      const t2 = pool.filter((m) => wantTags.some((tag) => modelTags(m).indexOf(tag) >= 0));
-      if (t2.length) pool = t2;
-    }
-    pool.sort((a, b) => (b.ctx || 0) - (a.ctx || 0));
-    return pool[0].id;
+    rows.sort((a, b) => (b.ctx || 0) - (a.ctx || 0));
+    return rows[0].id;
   }
   const top = (p.models_top && p.models_top[0]) || (p.models && p.models[0]);
   return top ? top.id : "";
