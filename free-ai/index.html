@@ -3,537 +3,1258 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>무료 AI 실시간 레이더 · 카드 없이 쓰는 루트</title>
-<meta name="description" content="카드 없이 쓸 수 있는 무료 AI API·모델을 6시간마다 자동 실측. 내 보유 키 조합, 클로드 우회 루트, 폴백 체인 생성기, 전체 무료 모델 검색." />
-<meta name="theme-color" content="#0a0d12" />
+<title>무료 AI API — 카드 없이 쓰는 무료 모델·제공사</title>
+<meta name="description" content="카드 등록 없이 쓸 수 있는 무료 AI API 모델과 제공사를 6시간마다 실측합니다. 검색·필터, 바로 복사하는 curl·Python 코드, 폴백 체인 생성." />
+<meta name="theme-color" content="#f7f7f5" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2317191e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='700' text-anchor='middle' fill='%23fff'%3Ef%3C/text%3E%3C/svg%3E" />
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem("freeai_theme");
+    if (!t) t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
 <style>
   :root{
-    --bg:#0a0d12; --bg2:#0f141c; --card:#121924; --card2:#16202d;
-    --line:#22303f; --line2:#2c3d50; --txt:#e8eef6; --dim:#93a4b8; --dim2:#6b7d90;
-    --accent:#7cf5c8; --accent2:#6aa9ff; --warn:#ffb86b; --bad:#ff7a85; --own:#c7a6ff;
-    --s:#7cf5c8; --a:#6aa9ff; --b:#c7a6ff; --c:#ffb86b;
-    --radius:14px;
+    color-scheme: light;
+    --bg:#f7f7f5; --surface:#ffffff; --surface-2:#f1f1ee;
+    --text:#17191e; --text-2:#4b5261; --muted:#6c7380; --faint:#939aa6;
+    --border:#e4e5e1; --border-2:#cfd2cc;
+    --accent:#1d55d8;
+    --ok:#0b7a4b; --ok-bg:#eaf5ef;
+    --warn:#946200; --warn-bg:#fbf3e2;
+    --bad:#b3261e; --bad-bg:#fbecea;
+    --chip:#f0f0ed; --code-bg:#f4f4f1;
+    --primary:#1b1e24; --primary-ink:#ffffff;
+    --radius:8px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Hiragino Sans", "Yu Gothic UI", system-ui, sans-serif;
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#101113; --surface:#17191c; --surface-2:#1f2226;
+    --text:#ececea; --text-2:#c3c7ce; --muted:#9aa0aa; --faint:#767d88;
+    --border:#2a2d33; --border-2:#3a3f47;
+    --accent:#8fb4ff;
+    --ok:#6fd3a1; --ok-bg:#132920;
+    --warn:#e0b05c; --warn-bg:#2a2213;
+    --bad:#ff8a80; --bad-bg:#2c1715;
+    --chip:#22252a; --code-bg:#141619;
+    --primary:#ececea; --primary-ink:#101113;
   }
   *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(1200px 600px at 70% -10%, #16303f 0%, transparent 60%),
-               radial-gradient(900px 500px at -10% 10%, #1a2740 0%, transparent 55%), var(--bg);
-    color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
-    -webkit-font-smoothing:antialiased; line-height:1.5; padding-bottom:60px;
+    background:var(--bg); color:var(--text);
+    font-family:var(--sans); font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom);
   }
-  a{color:var(--accent2);text-decoration:none;border-bottom:1px solid rgba(106,169,255,.35)}
-  a:hover{border-bottom-color:var(--accent2)}
-  code,.mono{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 14px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.mono{font-family:var(--mono)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  .faint{color:var(--faint)}
+  .unknown{border-bottom:1px dotted var(--faint);color:var(--faint)}
+  button{font-family:inherit}
 
-  /* ---------- hero ---------- */
-  header.hero{padding:26px 0 6px}
-  .kicker{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.04em;color:var(--accent);
-    border:1px solid rgba(124,245,200,.3);background:rgba(124,245,200,.07);padding:5px 10px;border-radius:999px;font-weight:700}
-  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(124,245,200,.6);animation:pulse 2.2s infinite}
-  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(124,245,200,.5)}70%{box-shadow:0 0 0 8px rgba(124,245,200,0)}100%{box-shadow:0 0 0 0 rgba(124,245,200,0)}}
-  h1{font-size:clamp(23px,5.2vw,36px);line-height:1.2;margin:12px 0 6px;letter-spacing:-.02em}
-  h1 .gr{background:linear-gradient(92deg,var(--accent) 0%,var(--accent2) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .sub{color:var(--dim);font-size:13.5px;margin:0}
-  .sub b{color:var(--txt)}
+  /* ---------- top bar ---------- */
+  .topbar{border-bottom:1px solid var(--border);background:var(--bg)}
+  .topbar-in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+  .brand-wrap{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .brand{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .brand-sub{font-size:11.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .lang-select{
+    font:inherit;font-size:12.5px;font-weight:600;color:var(--text-2);
+    background:var(--surface);border:1px solid var(--border-2);border-radius:6px;
+    padding:5px 6px;min-height:32px;cursor:pointer;
+    -webkit-appearance:none;appearance:none;padding-right:18px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);
+    background-position:calc(100% - 10px) 50%,calc(100% - 6px) 50%;
+    background-size:4px 4px,4px 4px;background-repeat:no-repeat;
+  }
+  .lang-select:focus{outline:2px solid var(--accent);outline-offset:1px}
 
-  .livestrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;font-size:12px;color:var(--dim2)}
-  .livestrip .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:inline-flex;gap:7px;align-items:center}
-  .livestrip b{color:var(--txt);font-weight:700}
-  .btn{font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;border-radius:10px;padding:7px 12px;
-    border:1px solid var(--line2);background:var(--card2);color:var(--txt);transition:.15s}
-  .btn:hover{border-color:var(--accent2);color:#cfe3ff}
-  .btn.primary{background:var(--accent);color:#04160f;border-color:var(--accent)}
-  .btn.primary:hover{filter:brightness(1.05);color:#04160f}
+  /* ---------- buttons / inputs ---------- */
+  .btn{
+    font:inherit;font-size:13px;font-weight:600;line-height:1.2;
+    color:var(--text);background:var(--surface);border:1px solid var(--border-2);
+    border-radius:6px;padding:7px 11px;min-height:34px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    white-space:nowrap;transition:background .12s,border-color .12s,color .12s;
+    -webkit-appearance:none;appearance:none;
+  }
+  .btn:hover{background:var(--surface-2);border-color:var(--faint)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .btn.primary{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+  .btn.primary:hover{opacity:.9}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .btn.ghost:hover{background:var(--surface-2);color:var(--text);border-color:transparent}
+  .btn.sm{font-size:12px;padding:5px 9px;min-height:30px}
+  .btn.done{color:var(--ok);border-color:var(--ok)}
   .btn.busy{opacity:.6;pointer-events:none}
+  .btn.wide{width:100%;margin-top:10px}
 
-  /* ---------- stats ---------- */
-  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:16px 0 4px}
-  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
-  .stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:11px 12px}
-  .stat .v{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-  .stat .k{font-size:11px;color:var(--dim2);margin-top:1px}
-  .stat.a .v{color:var(--accent)} .stat.b .v{color:var(--accent2)} .stat.c .v{color:var(--own)} .stat.d .v{color:var(--warn)}
+  .f{
+    font:inherit;font-size:14px;color:var(--text);background:var(--surface);
+    border:1px solid var(--border-2);border-radius:6px;padding:8px 10px;
+    min-height:38px;outline:none;width:100%;-webkit-appearance:none;appearance:none;
+  }
+  .f:focus{border-color:var(--accent)}
+  .f::placeholder{color:var(--faint)}
+  select.f{cursor:pointer;padding-right:26px;
+    background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);
+    background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+    background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+  }
 
-  /* ---------- nav ---------- */
-  nav.jump{position:sticky;top:0;z-index:40;background:rgba(10,13,18,.92);backdrop-filter:blur(14px);
-    -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin-top:16px;padding:8px 0}
-  nav.jump .in{max-width:1120px;margin:0 auto;padding:0 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-  nav.jump .in::-webkit-scrollbar{display:none}
-  nav.jump a{white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--dim);background:var(--card);
-    border:1px solid var(--line);padding:7px 11px;border-radius:999px;text-decoration:none}
-  nav.jump a:hover{color:var(--txt);border-color:var(--line2)}
+  /* ---------- intro ---------- */
+  .intro{padding:22px 0 14px}
+  h1{font-size:clamp(22px,4.6vw,30px);font-weight:700;letter-spacing:-.025em;margin:0 0 6px;line-height:1.25}
+  .lede{margin:0;color:var(--muted);font-size:14px;max-width:680px}
+  .metaline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+  .metaline b{color:var(--text-2);font-weight:600}
+  .metaline .sep{color:var(--faint)}
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border:1px solid var(--border);border-radius:var(--radius);
+    background:var(--surface);margin-top:16px;overflow:hidden;
+  }
+  .stat{padding:11px 14px;border-right:1px solid var(--border)}
+  .stat:last-child{border-right:none}
+  .stat .v{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .k{font-size:11.5px;color:var(--muted);margin-top:2px}
 
-  /* ---------- sections ---------- */
-  section{margin-top:26px}
-  .sec-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:9px}
-  h2{font-size:17.5px;margin:0;letter-spacing:-.01em}
-  .sec-head .lead{font-size:12.5px;color:var(--dim2);margin:0}
-  .hint{font-size:11.5px;color:var(--dim2);margin:7px 0 0}
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    position:sticky;top:0;z-index:40;background:var(--bg);
+    border-bottom:1px solid var(--border);padding:9px 0;
+  }
+  body[data-tab="chain"] #toolbar,body[data-tab="test"] #toolbar{display:none}
+  .toolbar-in{display:flex;align-items:center;gap:10px}
+  .toolbar .search{flex:1;min-width:0;font-size:14px;min-height:40px}
+  .free-toggle{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;user-select:none;
+    font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;flex:none;
+    border:1px solid var(--border-2);background:var(--surface);
+    padding:6px 11px 6px 8px;border-radius:999px;min-height:38px;
+  }
+  .free-toggle input{position:absolute;opacity:0;width:0;height:0}
+  .free-toggle .switch{width:34px;height:20px;border-radius:999px;background:var(--border-2);position:relative;flex:none;transition:background .15s}
+  .free-toggle .switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+  .free-toggle input:checked + .switch{background:var(--ok)}
+  .free-toggle input:checked + .switch::after{transform:translateX(14px)}
+  .free-toggle input:focus-visible + .switch{outline:2px solid var(--accent);outline-offset:2px}
+  .free-toggle.is-on{border-color:var(--ok)}
+  .t-short{display:none}
 
-  .panel{background:linear-gradient(180deg,var(--card2) 0%,var(--card) 60%);border:1px solid var(--line);
-    border-radius:var(--radius);padding:13px}
-  .panel + .panel{margin-top:10px}
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-top:4px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    appearance:none;-webkit-appearance:none;background:none;border:none;
+    border-bottom:2px solid transparent;padding:11px 10px;margin-bottom:-1px;
+    font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;
+  }
+  .tab:hover{color:var(--text)}
+  .tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--text)}
+  .tab .n{font-weight:500;color:var(--faint);font-size:12px;margin-left:3px;font-variant-numeric:tabular-nums}
 
-  .bdg{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
-  .bdg.own{color:#e0d3ff;border-color:rgba(199,166,255,.5);background:rgba(199,166,255,.12)}
-  .bdg.nokey{color:#04160f;background:var(--accent);border-color:var(--accent)}
-  .bdg.free{color:#cfe0ff;background:rgba(106,169,255,.16);border-color:rgba(106,169,255,.45)}
-  .bdg.trial{color:#ffe0bd;background:rgba(255,184,107,.14);border-color:rgba(255,184,107,.45)}
-  .bdg.warn{color:#ffd0d4;background:rgba(255,122,133,.14);border-color:rgba(255,122,133,.45)}
-  .bdg.g-S{color:#04160f;background:var(--s);border-color:var(--s)}
-  .bdg.g-A{color:#04101f;background:var(--a);border-color:var(--a)}
-  .bdg.g-B{color:#120a1f;background:var(--b);border-color:var(--b)}
-  .bdg.g-C{color:#1a1205;background:var(--c);border-color:var(--c)}
-  .bdg.live{color:var(--accent);border-color:rgba(124,245,200,.5);background:rgba(124,245,200,.08);font-variant-numeric:tabular-nums}
-  .bdg.dead{color:var(--bad);border-color:rgba(255,122,133,.4);background:rgba(255,122,133,.08)}
-  .bdg.sm{font-size:10px;padding:1px 6px}
+  .view{padding-top:14px}
+  .section-head{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin:22px 0 10px}
+  .section-head h2{font-size:15.5px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .section-head .sub{font-size:12.5px;color:var(--muted);margin:0}
 
-  .tg{font-size:10.5px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  /* ---------- chips / filters ---------- */
+  .filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+  .chip,.tier-btn{
+    font:inherit;font-size:12.5px;font-weight:500;color:var(--text-2);
+    background:var(--surface);border:1px solid var(--border);border-radius:999px;
+    padding:5px 11px;cursor:pointer;white-space:nowrap;min-height:30px;
+    display:inline-flex;align-items:center;gap:4px;
+  }
+  .chip:hover,.tier-btn:hover{border-color:var(--faint);color:var(--text)}
+  .chip[aria-pressed="true"],.tier-btn[aria-pressed="true"]{
+    background:var(--primary);color:var(--primary-ink);border-color:var(--primary);
+  }
+  .tier-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .tier-btn .n{font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}
+  .filter-select{flex:0 0 auto;width:auto;min-width:150px;max-width:210px;font-size:13px;min-height:36px}
 
-  .own-grid{display:grid;grid-template-columns:1fr;gap:9px}
-  @media(min-width:760px){.own-grid{grid-template-columns:1fr 1fr}}
-  .own-card{background:rgba(10,13,18,.45);border:1px solid var(--line);border-radius:10px;padding:10px 11px;
-    display:flex;flex-direction:column;gap:6px}
-  .own-card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-  .own-card .role{font-size:13px;font-weight:800}
-  .own-card .pname{font-size:11px;color:var(--dim2);font-weight:600}
-  .own-card .kvrow{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;font-size:11.5px}
-  .own-card .kvrow .k{color:var(--dim2);font-size:10.5px;font-weight:800;letter-spacing:.03em}
-  .own-card .kvrow .v{display:flex;gap:6px;align-items:center;min-width:0}
-  .own-card .kvrow code{word-break:break-all;color:#d6e3f2}
+  .listbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 8px;font-size:12.5px;color:var(--muted)}
+  .listbar b{color:var(--text);font-weight:600}
+  .sortsel{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .sortsel select{width:auto;min-height:30px;padding:3px 24px 3px 8px;font-size:12px}
 
-  /* ---------- tables ---------- */
-  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px}
-  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px}
-  th,td{text-align:left;padding:8px 9px;border-bottom:1px solid rgba(34,48,63,.75);vertical-align:middle}
-  th{font-size:11px;letter-spacing:.03em;color:var(--dim2);font-weight:700;background:rgba(15,20,28,.9);
-    position:sticky;top:0;z-index:2;cursor:pointer;white-space:nowrap}
-  th[data-sort]:hover{color:var(--txt)}
-  th .arr{opacity:.5;font-size:9px}
-  tbody tr:hover{background:rgba(22,32,45,.55)}
-  td.nm{font-weight:600}
-  td .mono{font-size:11.5px;color:#d6e3f2;word-break:break-all}
-  .dim{color:var(--dim2)}
-  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* ---------- tags / badges ---------- */
+  .tag{
+    display:inline-flex;align-items:center;font-size:11px;line-height:1.25;
+    padding:3px 6px;border-radius:4px;background:var(--chip);color:var(--muted);
+    border:1px solid transparent;white-space:nowrap;font-weight:500;
+  }
+  .tag.ok{background:var(--ok-bg);color:var(--ok)}
+  .tag.warn{background:var(--warn-bg);color:var(--warn)}
+  .tag.bad{background:var(--bad-bg);color:var(--bad)}
+  .tag.outline{background:transparent;border-color:var(--border);color:var(--muted)}
+  .grade{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:22px;height:22px;padding:0 5px;border-radius:5px;
+    font-size:11.5px;font-weight:700;border:1px solid var(--border-2);
+    color:var(--text-2);background:var(--surface-2);
+  }
+  .grade.g-S{color:var(--ok);border-color:var(--ok);background:var(--ok-bg)}
+  .grade.g-A{color:var(--accent);border-color:var(--accent);background:transparent}
+  .grade.g-B{color:var(--text-2);border-color:var(--border-2)}
+  .grade.g-C{color:var(--warn);border-color:var(--warn);background:var(--warn-bg)}
 
-  .cp{font-family:inherit;font-size:11px;font-weight:700;color:var(--dim);background:var(--card2);
-    border:1px solid var(--line);border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap}
-  .cp:hover{color:var(--txt);border-color:var(--line2)}
-  .cp.done{color:#04160f;background:var(--accent);border-color:var(--accent)}
+  /* ---------- model list ---------- */
+  .model-list{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  .mrow{
+    display:grid;grid-template-columns:22px minmax(0,1fr) 290px auto;gap:12px;align-items:center;
+    padding:11px 14px;border-top:1px solid var(--border);cursor:pointer;
+  }
+  .pickchk{display:flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;cursor:pointer}
+  .pickbox{width:18px;height:18px;margin:0;accent-color:var(--primary);cursor:pointer}
+  .pickchk-disabled{display:block;width:18px;height:18px;border:1px dashed var(--border-2);border-radius:4px;opacity:.45}
+  .mrow:first-child{border-top:none}
+  .mrow:hover{background:var(--surface-2)}
+  .m-main{min-width:0}
+  .m-name{font-size:14px;font-weight:600;letter-spacing:-.005em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-name.mono{font-family:var(--mono);font-size:12.5px;font-weight:600}
+  .m-id{font-family:var(--mono);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+  .m-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+  .m-prov{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .m-ctx{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .m-tags{display:inline-flex;gap:4px;flex-wrap:wrap}
+  .m-note{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-actions{display:flex;gap:6px;justify-content:flex-end}
 
-  /* ---------- preset / focus cards ---------- */
-  .cards{display:grid;grid-template-columns:1fr;gap:10px}
-  @media(min-width:700px){.cards{grid-template-columns:1fr 1fr}}
-  @media(min-width:1060px){.cards.tri{grid-template-columns:repeat(3,1fr)}}
-  .mini{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:12px;
-    padding:12px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
-  .mini::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--topline,transparent)}
-  .mini.s::before{--topline:var(--s)} .mini.a::before{--topline:var(--a)} .mini.b::before{--topline:var(--b)} .mini.c::before{--topline:var(--c)}
-  .mini h3{font-size:14px;margin:0;letter-spacing:-.01em}
-  .mini .oneline{font-size:12px;color:var(--dim);margin:0}
-  .mini .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .mini .code-row{display:flex;gap:6px;align-items:center;justify-content:space-between;background:rgba(10,13,18,.6);
-    border:1px solid var(--line);border-radius:8px;padding:5px 7px}
-  .mini .code-row code{font-size:11.5px;word-break:break-all}
-  .mini button.go{font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;border-radius:8px;padding:6px 10px;
-    background:rgba(106,169,255,.16);color:#cfe0ff;border:1px solid rgba(106,169,255,.45)}
-  .mini button.go:hover{background:rgba(106,169,255,.26)}
-
-  /* ---------- generator ---------- */
-  .gen-grid{display:grid;grid-template-columns:1fr;gap:12px}
-  @media(min-width:900px){.gen-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
-  .seg{display:flex;gap:6px;flex-wrap:wrap}
-  .seg button{font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:6px 11px;border-radius:999px;
-    background:var(--card);border:1px solid var(--line);color:var(--dim)}
-  .seg button[aria-pressed="true"]{background:var(--accent);color:#04160f;border-color:var(--accent)}
-  .chain{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
-  .chain li{display:grid;grid-template-columns:22px 1fr;gap:8px;align-items:start;
-    background:rgba(10,13,18,.45);border:1px solid var(--line);border-radius:10px;padding:8px 9px}
-  .chain .n{width:20px;height:20px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);
-    display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--dim)}
-  .chain .meta{font-size:11.5px;color:var(--dim2);display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:3px}
-  .chain .ttl{font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  pre.code{background:#070a0f;border:1px solid var(--line);border-radius:10px;padding:11px;overflow-x:auto;
-    font-size:11.5px;line-height:1.55;margin:8px 0 0;color:#d7e4f3;max-height:340px}
-  pre.code code{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
-  .codehead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
-  .codehead .lbl{font-size:12px;color:var(--dim);font-weight:700}
-
-  input.f,textarea.f{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);
-    padding:8px 10px;border-radius:9px;font-size:12.5px;outline:none;font-family:inherit}
-  input.f:focus,textarea.f:focus{border-color:var(--accent2)}
-  .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
-  .frow > *{flex:1 1 150px;min-width:0}
-  .frow .btn{flex:0 0 auto}
-  .checklabel{display:inline-flex;gap:7px;align-items:center;font-size:12px;color:var(--dim);font-weight:600}
-  .checklabel input{accent-color:var(--accent)}
-
-  .result{font-size:12.5px;margin-top:9px;color:var(--dim);white-space:pre-wrap;word-break:break-word}
-  .result.ok{color:var(--accent)} .result.err{color:var(--bad)}
+  .empty{
+    border:1px dashed var(--border-2);border-radius:var(--radius);
+    padding:28px 16px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--surface);
+  }
+  .empty-actions{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap}
 
   /* ---------- provider cards ---------- */
-  .grid{display:grid;grid-template-columns:1fr;gap:11px}
-  @media(min-width:720px){.grid{grid-template-columns:1fr 1fr}}
-  @media(min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
-  .card{background:linear-gradient(180deg,var(--card2) 0%,var(--card) 55%);border:1px solid var(--line);
-    border-radius:var(--radius);padding:13px;display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
-  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--tierline,transparent);opacity:.9}
-  .card[data-tier="nokey"]{--tierline:var(--accent)}
-  .card[data-tier="free"]{--tierline:var(--accent2)}
-  .card[data-tier="trial"]{--tierline:var(--warn)}
-  .card[data-tier="warn"]{--tierline:var(--bad)}
-  .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-  .card .nm{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
-  .card .cat{font-size:11.5px;color:var(--dim2);margin-top:1px}
-  .card .badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-  .card .oneline{font-size:12px;color:var(--dim);margin:0}
-  .kv{display:grid;grid-template-columns:52px 1fr;gap:4px 8px;margin:0;font-size:12px}
-  .kv dt{color:var(--dim2);font-weight:700;font-size:11px}
-  .kv dd{margin:0;color:#cfdae7}
-  .card .lbl{font-size:10.5px;color:var(--dim2);font-weight:800;letter-spacing:.04em;margin:0 0 4px}
-  .code-row{display:flex;gap:6px;align-items:center;justify-content:space-between;background:rgba(10,13,18,.6);
-    border:1px solid var(--line);border-radius:8px;padding:5px 7px}
-  .code-row code{font-size:11px;word-break:break-all;color:#d6e3f2}
-  .src{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11.5px}
-  .src .tags{display:flex;gap:4px;flex-wrap:wrap}
-  .unknown{color:var(--warn);font-size:11px;border:1px dashed rgba(255,184,107,.4);border-radius:6px;padding:0 4px}
+  .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pcard{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:15px;display:flex;flex-direction:column;gap:10px;min-width:0;
+  }
+  .p-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .p-name{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+  .p-cat{font-size:12px;color:var(--muted);margin-top:2px}
+  .p-badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;align-items:center}
+  .p-why{font-size:13px;color:var(--text-2);margin:0}
+  .p-status{display:flex;gap:5px;flex-wrap:wrap}
+  .p-kv{display:grid;grid-template-columns:56px minmax(0,1fr);gap:6px 10px;font-size:12.5px;margin:0;padding-top:10px;border-top:1px solid var(--border)}
+  .p-kv dt{color:var(--faint);font-size:11.5px;padding-top:1px}
+  .p-kv dd{margin:0;min-width:0;color:var(--text-2);overflow-wrap:anywhere}
+  .code-row{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;
+    background:var(--code-bg);border:1px solid var(--border);border-radius:5px;
+    padding:3px 3px 3px 8px;margin-top:4px;
+  }
+  .code-row code{font-family:var(--mono);font-size:11.5px;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .code-row .btn{flex:none}
+  .p-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .p-caveat{font-size:12px;color:var(--warn);line-height:1.5;margin:0}
+  .p-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:12px}
+  .p-tags{display:flex;gap:4px;flex-wrap:wrap}
+  .note-box{background:var(--code-bg);border:1px solid var(--border);border-radius:5px;padding:8px 10px;font-size:11.5px;color:var(--muted)}
+  .note-box pre{margin:0;white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;line-height:1.5}
+  .note-box .btn{margin-top:6px}
 
-  /* ---------- misc ---------- */
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{font-family:inherit;font-size:11.5px;font-weight:700;color:var(--dim);background:var(--card);
-    border:1px solid var(--line);padding:5px 10px;border-radius:999px;cursor:pointer}
-  .chip[aria-pressed="true"]{background:rgba(106,169,255,.16);color:#cfe0ff;border-color:rgba(106,169,255,.5)}
-  .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{white-space:nowrap;font-family:inherit;font-size:12.5px;font-weight:700;color:var(--dim);background:var(--card);
-    border:1px solid var(--line);padding:7px 12px;border-radius:999px;cursor:pointer}
-  .tab[aria-pressed="true"]{background:var(--accent);color:#04160f;border-color:var(--accent)}
-  .tab .n{opacity:.62;font-size:10.5px;margin-left:3px}
-  .meta-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0 8px;color:var(--dim2);font-size:11.5px}
-  .meta-line b{color:var(--dim)}
-  .empty{text-align:center;padding:26px 10px;color:var(--dim2);font-size:13px}
-  details.raw{margin-top:10px}
-  details.raw summary{cursor:pointer;font-size:12.5px;color:var(--dim);font-weight:700;padding:6px 0}
-  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--dim2);font-size:11.5px}
-  footer b{color:var(--dim)}
-  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
-    background:var(--accent);color:#04160f;font-weight:800;font-size:12.5px;padding:9px 16px;border-radius:999px;
-    transition:.2s;z-index:90}
+  /* ---------- picks / own keys ---------- */
+  .pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .pick{
+    border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+    padding:13px;display:flex;flex-direction:column;gap:6px;min-width:0;
+  }
+  .pick-head{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .pick-model{font-size:13.5px;font-weight:700;margin-left:auto;text-align:right}
+  .pick-route{font-size:13px;color:var(--text-2);margin:0}
+  .pick-route b{color:var(--text);font-weight:600}
+  .pick-what{font-size:12px;color:var(--muted);margin:0}
+  .pick-caveat{font-size:11.5px;color:var(--faint);margin:0}
+  .pick-foot{margin-top:auto;padding-top:4px;font-size:12px}
+
+  .own-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .own-card{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px 14px}
+  .own-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+  .own-role{font-weight:700;color:var(--text)}
+  .own-pname{color:var(--muted)}
+  .own-status{margin-left:auto}
+  .own-kv{display:grid;grid-template-columns:44px minmax(0,1fr);gap:5px 8px;margin:9px 0 0;font-size:12px}
+  .own-kv dt{color:var(--faint)}
+  .own-kv dd{margin:0;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .own-kv code{font-family:var(--mono);font-size:11.5px;color:var(--text-2);overflow-wrap:anywhere}
+
+  /* ---------- chain generator ---------- */
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+  .seg-group{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .seg-btn{
+    font:inherit;font-size:12.5px;font-weight:500;color:var(--text-2);
+    background:var(--surface);border:1px solid var(--border);border-radius:999px;
+    padding:5px 11px;cursor:pointer;min-height:30px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+  }
+  .seg-btn:hover{border-color:var(--faint);color:var(--text)}
+  .seg-btn[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+  .gen-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:start}
+  .lbl{font-size:11.5px;font-weight:600;color:var(--faint);margin:0;letter-spacing:.01em}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .chain{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .chain li{display:flex;gap:9px;border:1px solid var(--border);border-radius:6px;padding:8px 10px;background:var(--surface)}
+  .chain li.dashed{border-style:dashed}
+  .chain .n{flex:none;width:21px;height:21px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);margin-top:1px}
+  .chain .ttl{font-size:13px;font-weight:600;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .chain .meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:3px;font-size:11.5px}
+  .chain .meta code{font-family:var(--mono);font-size:11px;color:var(--text-2);word-break:break-all}
+  .chain .body{min-width:0}
+  .frow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .frow .f{flex:1;min-width:140px}
+  .checklabel{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-2);cursor:pointer}
+  .codebox{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--code-bg);margin-top:6px}
+  .codebox-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 6px 5px 11px;border-bottom:1px solid var(--border);font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  pre.code{margin:0;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:1.55;color:var(--text);white-space:pre;tab-size:2;-webkit-overflow-scrolling:touch}
+  .code-head-gap{margin-top:12px}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:8px;margin-top:8px;-webkit-overflow-scrolling:touch;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;font-size:12.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hint{font-size:11.5px;color:var(--faint);margin:8px 0 0;line-height:1.55}
+
+  /* ---------- test ---------- */
+  .result{
+    margin-top:10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);
+    padding:9px 11px;font-size:12.5px;color:var(--text-2);font-family:var(--mono);word-break:break-word;
+  }
+  .result.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+  .result.err{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+
+  /* ---------- footer ---------- */
+  .footer{border-top:1px solid var(--border);margin-top:34px;padding:18px 0 40px;font-size:12px;color:var(--muted);line-height:1.65}
+  .footer p{margin:0 0 6px}
+  .footer code{font-family:var(--mono);font-size:11.5px}
+  .log{margin-top:10px}
+  .log summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--text-2);padding:4px 0}
+  .log .table-scroll{margin-top:8px}
+  .log td{font-size:11.5px}
+
+  /* ---------- sheet ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(10,12,16,.48);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+  .overlay[hidden]{display:none}
+  .sheet{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px 12px 0 0;
+    width:100%;max-width:720px;max-height:88vh;max-height:88dvh;overflow:auto;
+    padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+  .sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+  .sheet-prov{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .sheet-title{font-family:var(--mono);font-size:14px;font-weight:600;margin:4px 0 0;word-break:break-all;line-height:1.4}
+  .sheet-meta{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+  .sheet-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .seg{display:inline-flex;border:1px solid var(--border-2);border-radius:6px;overflow:hidden}
+  .seg button{
+    font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;min-height:32px;
+    background:var(--surface);color:var(--muted);border:none;cursor:pointer;
+  }
+  .seg button[aria-selected="true"]{background:var(--primary);color:var(--primary-ink)}
+  .sheet-copy-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .sheet-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:12px}
+  .sheet-foot-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sheet-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(8px);
+    background:var(--primary);color:var(--primary-ink);
+    font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:200;white-space:nowrap;
+  }
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- selection bar + fallback builder ---------- */
+  .selbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:var(--surface);border-top:1px solid var(--border-2);
+    box-shadow:0 -2px 10px rgba(0,0,0,.06);
+    padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+  }
+  .selbar[hidden]{display:none}
+  .selbar-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sel-items{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .sel-items::-webkit-scrollbar{display:none}
+  .sel-chip{
+    display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);
+    background:var(--surface-2);border-radius:999px;padding:3px 4px 3px 8px;
+    font-size:11.5px;white-space:nowrap;max-width:260px;color:var(--text-2);
+  }
+  .sel-chip code{font-family:var(--mono);font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+  .sel-chip .sel-n{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--primary);color:var(--primary-ink);font-size:10px;font-weight:700;flex:none}
+  .sel-chip button{border:none;background:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0 3px;border-radius:4px}
+  .sel-chip button:hover{color:var(--text)}
+  .sel-actions{display:flex;gap:6px;align-items:center;flex:none;margin-left:auto}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  body.has-selbar{padding-bottom:88px}
+  .result.warn{border-color:var(--warn);color:var(--warn);background:var(--warn-bg)}
+  .result b{font-weight:700}
+  .test-curl{margin-top:10px}
+  .test-curl .codebox{margin-top:0}
+  .fb-note{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .fb-empty{font-size:12.5px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--border-2);border-radius:8px}
+
+  /* ---------- responsive ---------- */
+  @media (min-width:720px){
+    .overlay{align-items:center;padding:24px}
+    .sheet{border-radius:12px;padding:20px}
+  }
+  @media (max-width:900px){
+    .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pgrid{grid-template-columns:1fr}
+    .gen-grid{grid-template-columns:1fr}
+    .own-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:760px){
+    .wrap{padding:0 12px}
+    .t-long{display:none}
+    .t-short{display:inline}
+    .free-toggle{font-size:13px;padding:5px 10px 5px 7px;gap:6px}
+    .brand-sub{display:none}
+    .intro{padding:16px 0 10px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat{padding:9px 12px}
+    .stat:nth-child(2){border-right:none}
+    .stat:nth-child(-n+2){border-bottom:1px solid var(--border)}
+    .stat .v{font-size:18px}
+    .f,.toolbar .search,.lang-select{font-size:16px}
+    .lang-select{min-height:36px;padding:4px 20px 4px 8px}
+    .toolbar .search{min-height:42px}
+    .free-toggle{min-height:40px}
+    .btn{min-height:40px;padding:8px 12px;font-size:13.5px}
+    .btn.sm{min-height:36px;padding:6px 10px;font-size:12.5px}
+    .chip,.tier-btn,.seg-btn{min-height:36px;padding:6px 12px}
+    .filters{flex-direction:column;align-items:stretch}
+    .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .chips::-webkit-scrollbar{display:none}
+    .filter-select{max-width:none;width:100%;min-width:0}
+    .tier-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+    .tier-tabs::-webkit-scrollbar{display:none}
+    .mrow{grid-template-columns:22px minmax(0,1fr) auto;gap:5px 9px;padding:12px 13px}
+    .pickchk{grid-column:1;grid-row:1 / span 2;align-self:center;height:40px}
+    .m-main{grid-column:2;grid-row:1}
+    .m-actions{grid-column:3;grid-row:1 / span 2;align-self:center}
+    .m-meta{grid-column:2;grid-row:2}
+    .selbar-in{flex-direction:column;align-items:stretch;gap:6px}
+    .sel-items{width:100%}
+    .sel-actions{justify-content:space-between;margin-left:0}
+    .sel-actions .btn{flex:1}
+    body.has-selbar{padding-bottom:132px}
+    .m-name{white-space:normal;line-height:1.35}
+    .m-id{white-space:normal;word-break:break-all}
+    .pick-grid{grid-template-columns:1fr}
+    .p-top{flex-wrap:wrap}
+    .p-badges{justify-content:flex-start}
+    .p-kv{grid-template-columns:48px minmax(0,1fr)}
+    .p-actions .btn{flex:1 1 auto}
+    .section-head{margin:20px 0 9px}
+    .sheet{padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+    .sheet-copy-btns{width:100%}
+    .sheet-copy-btns .btn{flex:1}
+    pre.code{font-size:11.5px;padding:11px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important}
+  }
 </style>
 </head>
-<body>
+<body data-tab="models">
 
-<div class="wrap">
-  <header class="hero">
-    <span class="kicker"><span class="live-dot"></span> LIVE PROBE · 6시간마다 자동 실측</span>
-    <h1>무료 AI <span class="gr">실시간 레이더</span></h1>
-    <p class="sub">카드 없이 쓰는 루트만. <b>지금 호출되는 것</b>만 LIVE. 확인 못 한 값은 <span class="unknown">확인 못 함</span>.</p>
-
-    <div class="livestrip">
-      <span class="box">Actions 실측 <b id="gen-at">불러오는 중…</b></span>
-      <span class="box">브라우저 실측 <b id="live-at">—</b></span>
-      <button class="btn primary" id="reprobe">지금 실시간 재측정</button>
-      <span class="box" id="src-box">data.json</span>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand-wrap">
+      <a class="brand" href="/free-ai/">free-ai</a>
+      <span class="brand-sub" data-i18n="brandSub">무료 AI API 실측</span>
     </div>
+    <div class="top-actions">
+      <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="langLabel">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button type="button" class="btn sm" id="theme-btn" data-i18n-title="themeTitle" title="Theme">다크</button>
+    </div>
+  </div>
+</header>
 
+<main class="wrap">
+  <section class="intro">
+    <h1 data-i18n="heroTitle">카드 없이 쓰는 무료 AI API</h1>
+    <p class="lede" data-i18n="heroLede"></p>
+    <div class="metaline">
+      <span><span data-i18n="updated"></span> <b id="gen-at">…</b></span>
+      <span class="sep">·</span>
+      <span data-i18n="autoRefresh"></span>
+      <button type="button" class="btn sm" id="reprobe" data-i18n="reprobe">브라우저 재측정</button>
+      <span class="faint" id="src-box"></span>
+    </div>
     <div class="stats">
-      <div class="stat a"><div class="v" id="s-models">—</div><div class="k">실시간 무료 모델</div></div>
-      <div class="stat b"><div class="v" id="s-providers">—</div><div class="k">제공사</div></div>
-      <div class="stat c"><div class="v" id="s-keyless">—</div><div class="k">키 없이 지금 200</div></div>
-      <div class="stat d"><div class="v" id="s-own">—</div><div class="k">내 보유 키</div></div>
+      <div class="stat"><div class="v" id="s-models">—</div><div class="k" data-i18n="statModels"></div></div>
+      <div class="stat"><div class="v" id="s-providers">—</div><div class="k" data-i18n="statProviders"></div></div>
+      <div class="stat"><div class="v" id="s-keyless">—</div><div class="k" data-i18n="statKeyless"></div></div>
+      <div class="stat"><div class="v" id="s-own">—</div><div class="k" data-i18n="statOwn"></div></div>
     </div>
-  </header>
-
-  <nav class="jump"><div class="in">
-    <a href="#claude">🎯 클로드·플래그십</a>
-    <a href="#own">🔑 내 키 조합</a>
-    <a href="#gen">⚡ 폴백 생성기</a>
-    <a href="#models">🔎 모델 검색</a>
-    <a href="#test">🧪 키 테스트</a>
-    <a href="#providers">📋 제공사 36</a>
-  </div></nav>
-
-  <!-- ================= 클로드 & 플래그십 ================= -->
-  <section id="claude">
-    <div class="sec-head">
-      <h2>🎯 클로드(Claude) &amp; 최상위 모델, 카드 없이</h2>
-      <p class="lead">등급 = 실전 추천도(S 최상) · 결제 없이 오늘 쓸 수 있는 것만</p>
-    </div>
-    <div class="cards tri" id="spotlight"></div>
-    <p class="hint">※ Claude 자체를 무료로 쓰는 API 루트는 확인되지 않음. Kiro Free가 유일하게 확인된 Claude Sonnet 4.5 접근 경로.</p>
   </section>
+</main>
 
-  <!-- ================= 내 키 조합 ================= -->
-  <section id="own">
-    <div class="sec-head">
-      <h2>🔑 내 보유 키만으로 지금 돌리는 최강 조합</h2>
-      <p class="lead">OpenRouter · NVIDIA · Groq · Gemini · Mistral · Cloudflare + Kiro CLI</p>
-    </div>
-    <div class="own-grid" id="own-body"></div>
-    <p class="hint">Mistral은 11-16 기준 신규 API가 결제수단 전제 → <b>주의보</b>. 기존 키는 <code>/v1/models</code>로 생존 확인 후 쓰세요.</p>
-  </section>
+<div class="toolbar" id="toolbar">
+  <div class="wrap toolbar-in">
+    <input class="f search" id="q" type="search" data-i18n-ph="searchPlaceholder" placeholder="모델·제공사 검색 (예: qwen, gemini, 1M)" autocomplete="off" spellcheck="false" aria-label="검색" data-i18n-aria="searchAria" />
+    <label class="free-toggle is-on" id="free-toggle" data-i18n-title="freeOnlyTitle" title="카드 없는 완전 무료만">
+      <input type="checkbox" id="free-only" checked />
+      <span class="switch" aria-hidden="true"></span>
+      <span class="t-long" data-i18n="freeOnlyLong">카드 없는 완전 무료만</span>
+      <span class="t-short" data-i18n="freeOnlyShort">완전 무료만</span>
+    </label>
+  </div>
+</div>
 
-  <!-- ================= 상황별 ================= -->
-  <section id="situ">
-    <div class="sec-head">
-      <h2>🧭 상황별 최적 조합</h2>
-      <p class="lead">고르면 아래 생성기에 그대로 들어갑니다</p>
-    </div>
-    <div class="cards tri" id="situ-cards"></div>
-  </section>
+<main class="wrap">
+  <nav class="tabs" id="tabs" role="tablist">
+    <button type="button" class="tab" data-tab="models" role="tab" aria-selected="true"><span data-i18n="tabModels">모델</span> <span class="n" id="n-models"></span></button>
+    <button type="button" class="tab" data-tab="providers" role="tab" aria-selected="false"><span data-i18n="tabProviders">제공사</span> <span class="n" id="n-providers"></span></button>
+    <button type="button" class="tab" data-tab="chain" role="tab" aria-selected="false"><span data-i18n="tabChain">조합</span></button>
+    <button type="button" class="tab" data-tab="test" role="tab" aria-selected="false"><span data-i18n="tabTest">키 테스트</span></button>
+  </nav>
 
-  <!-- ================= 생성기 ================= -->
-  <section id="gen">
-    <div class="sec-head">
-      <h2>⚡ 폴백 체인 생성기</h2>
-      <p class="lead">용도 → 지금 살아있는 것만 순서대로 → 복붙</p>
-    </div>
-    <div class="loadbar" style="margin-bottom:10px">
-      <div class="seg" id="purposes"></div>
-    </div>
-    <div class="gen-grid">
-      <div class="panel">
-        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between">
-          <p class="lbl" style="font-size:10.5px;color:var(--dim2);font-weight:800;letter-spacing:.04em;margin:0">우선순위 체인 <span id="chain-note" class="dim"></span></p>
-          <button class="cp" id="copy-chain">체인 복사</button>
-        </div>
-        <ol class="chain" id="chain"></ol>
-
-        <p class="lbl" style="font-size:10.5px;color:var(--dim2);font-weight:800;letter-spacing:.04em;margin:14px 0 4px">내 엔드포인트(선택) — ai-runner · haru 등 OpenAI 호환</p>
-        <div class="frow" style="margin-top:2px">
-          <input class="f" id="my-base" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
-          <input class="f" id="my-model" placeholder="모델 ID" autocomplete="off" />
-        </div>
-        <div class="frow" style="margin-top:6px">
-          <label class="checklabel"><input type="checkbox" id="my-first" checked /> 맨 앞에 넣기</label>
-          <label class="checklabel"><input type="checkbox" id="my-remember" /> 이 브라우저에 저장</label>
-        </div>
+  <!-- ================= 모델 ================= -->
+  <section class="view" id="view-models">
+    <div class="filters">
+      <div class="chips" id="preset-chips" role="group">
+        <button type="button" class="chip" data-quick="all" aria-pressed="true" data-i18n="presetAll">전체</button>
+        <button type="button" class="chip" data-quick="cardfree" aria-pressed="false" data-i18n="presetCardfree">카드 불필요</button>
+        <button type="button" class="chip" data-quick="korean" aria-pressed="false" data-i18n="presetKorean">한국어 잘됨</button>
+        <button type="button" class="chip" data-quick="coding" aria-pressed="false" data-i18n="presetCoding">코딩 특화</button>
+        <button type="button" class="chip" data-quick="reasoning" aria-pressed="false" data-i18n="presetReasoning">추론</button>
+        <button type="button" class="chip" data-quick="long" aria-pressed="false" data-i18n="presetLong">긴 컨텍스트</button>
+        <button type="button" class="chip" data-quick="keyless" aria-pressed="false" data-i18n="presetKeyless">키 없이 즉시</button>
+        <button type="button" class="chip" data-quick="vision" aria-pressed="false" data-i18n="presetVision">비전</button>
       </div>
-
-      <div class="panel">
-        <div class="codehead" style="margin-top:0">
-          <span class="lbl">Python (표준 라이브러리 · M4 터미널)</span>
-          <button class="cp" id="copy-py">복사</button>
-        </div>
-        <pre class="code"><code id="code-py"></code></pre>
-
-        <div class="codehead">
-          <span class="lbl">JS (fetch · 의존성 0)</span>
-          <button class="cp" id="copy-js">복사</button>
-        </div>
-        <pre class="code"><code id="code-js"></code></pre>
-
-        <div class="codehead">
-          <span class="lbl">아이폰 단축어 · 단품 복사</span>
-        </div>
-        <div class="tscroll" style="margin-top:6px">
-          <table style="min-width:420px">
-            <thead><tr><th>#</th><th>Base URL</th><th>Model ID</th><th>키 이름</th></tr></thead>
-            <tbody id="shortcut-body"></tbody>
-          </table>
-        </div>
-      </div>
+      <select class="f filter-select" id="provider-filter" aria-label="제공사 필터" data-i18n-aria="providerFilterAria"></select>
     </div>
-    <p class="hint">단축어 → 'URL 내용 가져오기' → POST · 헤더 <code>Authorization: Bearer &lt;키&gt;</code> · 본문 <code>{"model":"…","messages":[{"role":"user","content":"…"}]}</code></p>
-  </section>
-
-  <!-- ================= 모델 검색 ================= -->
-  <section id="models">
-    <div class="sec-head">
-      <h2>🔎 전체 무료 모델 검색기</h2>
-      <p class="lead" id="models-lead">실시간 카탈로그에서 뽑은 무료 모델만</p>
+    <div class="listbar">
+      <span id="model-count">—</span>
+      <label class="sortsel"><span data-i18n="sortLabel">정렬</span>
+        <select class="f" id="sort" aria-label="정렬">
+          <option value="ctx" data-i18n="sortCtx">컨텍스트 큰 순</option>
+          <option value="latency" data-i18n="sortLatency">지연 빠른 순</option>
+          <option value="name" data-i18n="sortName">이름순</option>
+          <option value="provider" data-i18n="sortProvider">제공사순</option>
+        </select>
+      </label>
     </div>
-    <div class="panel">
-      <div class="frow" style="margin-top:0">
-        <input class="f" id="mq" placeholder="모델·제공사 검색 (예: qwen, :free, 1M)" autocomplete="off" />
-        <select class="f" id="msel" style="flex:0 0 auto"></select>
-      </div>
-      <div class="chips" style="margin-top:8px" id="mchips">
-        <button class="chip" data-tag="코딩" aria-pressed="false">코딩</button>
-        <button class="chip" data-tag="추론" aria-pressed="false">추론</button>
-        <button class="chip" data-tag="비전" aria-pressed="false">비전</button>
-        <button class="chip" data-tag="nokey" aria-pressed="false">키 없이</button>
-        <button class="chip" data-tag="live" aria-pressed="false">지연 실측됨</button>
-        <button class="chip" data-tag="extra" aria-pressed="false">오디오·임베딩 포함</button>
-      </div>
-      <div class="meta-line"><span id="mcount">—</span><span>헤더 클릭 = 정렬</span></div>
+    <div class="model-list" id="model-list"></div>
+    <div class="empty" id="model-empty" hidden>
+      <div data-i18n="emptyModels">조건에 맞는 모델이 없습니다.</div>
+      <div class="empty-actions"><button type="button" class="btn sm" data-reset-models data-i18n="resetFilters">필터 초기화</button></div>
     </div>
-    <div class="tscroll">
-      <table id="mtable">
-        <thead><tr>
-          <th data-sort="id">모델 <span class="arr"></span></th>
-          <th data-sort="pn">제공사 <span class="arr"></span></th>
-          <th data-sort="ctx">컨텍스트 <span class="arr"></span></th>
-          <th>입력</th>
-          <th data-sort="latency">지연 <span class="arr"></span></th>
-          <th>태그</th>
-          <th></th>
-        </tr></thead>
-        <tbody id="mbody"></tbody>
-      </table>
-    </div>
-    <p class="hint">태그(코딩·추론·비전)는 모델명·모달리티 기반 <b>추정</b>. 컨텍스트 0/—는 카탈로그가 값을 주지 않은 것.</p>
-  </section>
-
-  <!-- ================= 키 테스트 ================= -->
-  <section id="test">
-    <div class="sec-head">
-      <h2>🧪 내 키로 로컬 테스트</h2>
-      <p class="lead">키는 서버로 가지 않음 · 기본 저장 안 함</p>
-    </div>
-    <div class="panel">
-      <div class="frow" style="margin-top:0">
-        <select class="f" id="tp" style="flex:0 0 auto"></select>
-        <input class="f" id="tkey" placeholder="API 키 (붙여넣기)" autocomplete="off" type="password" />
-        <input class="f" id="tmodel" placeholder="모델 ID" autocomplete="off" />
-        <button class="btn primary" id="trun">핑 + 채팅</button>
-      </div>
-      <div class="frow" style="margin-top:6px">
-        <label class="checklabel"><input type="checkbox" id="tsave" /> 이 브라우저에만 저장(localStorage)</label>
-        <button class="cp" id="tclear">저장 지우기</button>
-      </div>
-      <div class="result" id="tresult">대기 중</div>
-    </div>
+    <button type="button" class="btn wide" id="load-more" hidden></button>
+    <p class="hint" data-i18n="modelsHint"></p>
   </section>
 
   <!-- ================= 제공사 ================= -->
-  <section id="providers">
-    <div class="sec-head">
-      <h2>📋 제공사 36곳</h2>
-      <p class="lead">카드X → 사용량 제한 → 체험 → 카드필요 순</p>
-    </div>
-    <div class="panel">
-      <div class="tabs" id="tabs">
-        <button class="tab" data-tier="all" aria-pressed="true">전체 <span class="n"></span></button>
-        <button class="tab" data-tier="own" aria-pressed="false">내 키 <span class="n"></span></button>
-        <button class="tab" data-tier="nokey" aria-pressed="false">키 없이 <span class="n"></span></button>
-        <button class="tab" data-tier="free" aria-pressed="false">카드X 무료 <span class="n"></span></button>
-        <button class="tab" data-tier="trial" aria-pressed="false">체험 <span class="n"></span></button>
-        <button class="tab" data-tier="warn" aria-pressed="false">주의보 <span class="n"></span></button>
+  <section class="view" id="view-providers" hidden>
+    <div class="tier-tabs" id="tier-tabs" role="group"></div>
+    <div class="filters">
+      <div class="chips" id="grade-chips" role="group">
+        <button type="button" class="chip" data-grade="S" aria-pressed="false">S</button>
+        <button type="button" class="chip" data-grade="A" aria-pressed="false">A</button>
+        <button type="button" class="chip" data-grade="B" aria-pressed="false">B</button>
+        <button type="button" class="chip" data-grade="주의" aria-pressed="false" data-i18n="gradeCaution">주의</button>
       </div>
-      <div class="frow">
-        <input class="f" id="pq" placeholder="제공사·키워드 검색" autocomplete="off" />
-        <div class="chips" id="gchips" style="flex:0 0 auto">
-          <button class="chip" data-grade="S" aria-pressed="false">S</button>
-          <button class="chip" data-grade="A" aria-pressed="false">A</button>
-          <button class="chip" data-grade="B" aria-pressed="false">B</button>
-          <button class="chip" data-grade="주의" aria-pressed="false">주의</button>
-        </div>
-      </div>
-      <div class="meta-line"><span id="pcount">—</span><span>LIVE = 오늘 실측</span></div>
     </div>
-    <div class="grid" id="grid" style="margin-top:11px"></div>
-    <div class="empty" id="pempty" hidden>조건에 맞는 제공사가 없습니다.</div>
+    <div class="listbar">
+      <span id="pcount">—</span>
+      <span class="faint" data-i18n="liveNote">LIVE = 오늘 실측</span>
+    </div>
+    <div class="pgrid" id="grid"></div>
+    <div class="empty" id="pempty" hidden>
+      <div id="pempty-text" data-i18n="emptyProviders">조건에 맞는 제공사가 없습니다.</div>
+      <div class="empty-actions">
+        <button type="button" class="btn sm" id="pempty-free-off" data-i18n="turnOffFreeFilter" hidden>필터 끄기</button>
+        <button type="button" class="btn sm" data-reset-providers data-i18n="resetFilters">필터 초기화</button>
+      </div>
+    </div>
   </section>
 
-  <!-- ================= 프로브 로그 ================= -->
-  <section id="log">
-    <details class="raw">
-      <summary>🛰 실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)</summary>
-      <div class="tscroll" style="margin-top:8px">
-        <table style="min-width:520px">
-          <thead><tr><th>대상</th><th>URL</th><th>HTTP</th><th>응답</th><th>CORS</th><th>결과</th></tr></thead>
+  <!-- ================= 조합 ================= -->
+  <section class="view" id="view-chain" hidden>
+    <div class="section-head"><h2 data-i18n="secPicks">추천 루트</h2><p class="sub" data-i18n="secPicksSub"></p></div>
+    <div class="pick-grid" id="spotlight"></div>
+
+    <div class="section-head"><h2 data-i18n="secOwn">내 보유 키 조합</h2><p class="sub" data-i18n="secOwnSub"></p></div>
+    <div class="own-grid" id="own-body"></div>
+    <p class="hint" data-i18n="ownHint"></p>
+
+    <div class="section-head"><h2 data-i18n="secChain">폴백 체인 생성기</h2><p class="sub" data-i18n="secChainSub"></p></div>
+    <div class="panel">
+      <div class="seg-group" id="purposes"></div>
+      <div class="gen-grid">
+        <div class="panel" style="background:var(--surface-2)">
+          <div class="panel-head">
+            <p class="lbl"><span data-i18n="chainTitle">우선순위 체인</span> <span id="chain-note" class="faint" style="font-weight:400"></span></p>
+            <button type="button" class="btn sm" id="copy-chain" data-i18n="copyChain">체인 복사</button>
+          </div>
+          <ol class="chain" id="chain"></ol>
+
+          <p class="lbl" style="margin:14px 0 5px" data-i18n="myEndpointLabel">내 엔드포인트(선택) — OpenAI 호환</p>
+          <div class="frow">
+            <input class="f" id="my-base" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
+            <input class="f" id="my-model" placeholder="모델 ID" data-i18n-ph="modelIdPh" autocomplete="off" />
+          </div>
+          <div class="frow" style="margin-top:8px">
+            <label class="checklabel"><input type="checkbox" id="my-first" checked /> <span data-i18n="myFirst">맨 앞에 넣기</span></label>
+            <label class="checklabel"><input type="checkbox" id="my-remember" /> <span data-i18n="myRemember">이 브라우저에 저장</span></label>
+          </div>
+        </div>
+
+        <div class="panel" style="background:var(--surface-2)">
+          <div class="codebox">
+            <div class="codebox-head">
+              <span data-i18n="pyLabel">Python</span>
+              <button type="button" class="btn sm ghost" id="copy-py" data-i18n="copy">복사</button>
+            </div>
+            <pre class="code"><code id="code-py"></code></pre>
+          </div>
+          <div class="codebox code-head-gap">
+            <div class="codebox-head">
+              <span data-i18n="jsLabel">JS (fetch · 의존성 0)</span>
+              <button type="button" class="btn sm ghost" id="copy-js" data-i18n="copy">복사</button>
+            </div>
+            <pre class="code"><code id="code-js"></code></pre>
+          </div>
+          <p class="lbl" style="margin:14px 0 0" data-i18n="shortcutLabel">iOS 단축어 · 단품 복사</p>
+          <div class="table-scroll">
+            <table style="min-width:440px">
+              <thead><tr><th>#</th><th>Base URL</th><th>Model ID</th><th data-i18n="envVar">환경변수</th></tr></thead>
+              <tbody id="shortcut-body"></tbody>
+            </table>
+          </div>
+          <p class="hint" data-i18n="shortcutHint"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 키 테스트 ================= -->
+  <section class="view" id="view-test" hidden>
+    <div class="section-head"><h2 data-i18n="secTest">내 키로 로컬 테스트</h2><p class="sub" data-i18n="secTestSub"></p></div>
+    <div class="panel">
+      <div class="frow">
+        <select class="f filter-select" id="tp" style="max-width:none;min-width:160px"></select>
+        <input class="f" id="tkey" placeholder="API 키 (키 없는 제공사는 비워두기)" data-i18n-ph="tKeyPh" autocomplete="off" type="password" />
+        <input class="f" id="tmodel" placeholder="모델 ID" data-i18n-ph="modelIdPh" autocomplete="off" />
+        <button type="button" class="btn primary" id="trun" data-i18n="trun">키 테스트</button>
+      </div>
+      <div class="frow" style="margin-top:8px">
+        <label class="checklabel"><input type="checkbox" id="tsave" /> <span data-i18n="tsave">이 브라우저에만 저장(localStorage)</span></label>
+        <button type="button" class="btn sm ghost" id="tclear" data-i18n="tclear">저장 지우기</button>
+      </div>
+      <div class="result" id="tresult" data-i18n="tIdle">대기 중</div>
+      <div class="test-curl" id="tcurl-wrap" hidden>
+        <div class="codebox">
+          <div class="codebox-head">
+            <span data-i18n="tCurlLabel">curl 명령</span>
+            <button type="button" class="btn sm ghost" data-copyid="tcurl" data-i18n="copy">복사</button>
+          </div>
+          <pre class="code" id="tcurl"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p data-i18n="footRule"></p>
+    <p data-i18n="footUpdate"></p>
+    <details class="log">
+      <summary data-i18n="logSummary">실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)</summary>
+      <div class="table-scroll">
+        <table style="min-width:560px">
+          <thead><tr><th data-i18n="logTarget">대상</th><th>URL</th><th>HTTP</th><th data-i18n="logMs">지연</th><th>CORS</th><th data-i18n="logResult">결과</th></tr></thead>
           <tbody id="logbody"></tbody>
         </table>
       </div>
     </details>
-  </section>
+  </div>
+</footer>
 
-  <footer>
-    무료 판정 = 각 카탈로그 가격 필드가 0인 모델만. 가격 정보가 없으면 무료로 단정하지 않습니다.<br />
-    <b>키 없이 200</b>은 실제 chat/completions 호출로 200을 받은 경우에만 표시. 나머지는 "확인 못 함".<br />
-    갱신: GitHub Actions가 6시간마다 <code>free-ai/data.json</code> 재생성 · 이 페이지는 그 파일 + 브라우저 직접 fetch 두 갈래로 읽습니다.
-  </footer>
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="sheet-prov" id="sheet-prov"></div>
+        <h3 class="sheet-title" id="sheet-title"></h3>
+      </div>
+      <button type="button" class="btn sm ghost" id="sheet-close" aria-label="Close" data-i18n-aria="closeLabel">×</button>
+    </div>
+    <div class="sheet-meta" id="sheet-meta"></div>
+    <div class="sheet-tools">
+      <div class="seg" role="tablist">
+        <button type="button" data-snip-tab="curl" aria-selected="true">curl</button>
+        <button type="button" data-snip-tab="python" aria-selected="false">Python</button>
+      </div>
+      <div class="sheet-copy-btns">
+        <button type="button" class="btn sm" id="sheet-copy-curl" data-i18n="btnCopyCurl">curl 복사</button>
+        <button type="button" class="btn sm" id="sheet-copy-py" data-i18n="btnCopyPython">Python 복사</button>
+      </div>
+    </div>
+    <div class="codebox">
+      <div class="codebox-head">
+        <span id="sheet-code-lang">curl</span>
+        <button type="button" class="btn sm ghost" id="sheet-copy-active" data-i18n="copy">복사</button>
+      </div>
+      <pre class="code" id="sheet-code"></pre>
+    </div>
+    <div class="sheet-note" id="sheet-note" hidden></div>
+    <div class="sheet-foot" id="sheet-foot"></div>
+  </div>
+</div>
+
+<div class="selbar" id="selbar" hidden>
+  <div class="wrap selbar-in">
+    <div class="sel-items" id="sel-items"></div>
+    <div class="sel-actions">
+      <button type="button" class="btn sm" id="sel-open" data-i18n="fbView">폴백 코드</button>
+      <button type="button" class="btn sm" id="sel-copy-py" data-i18n="fbCopyPy">Python 복사</button>
+      <button type="button" class="btn sm" id="sel-copy-js" data-i18n="fbCopyJs">JS 복사</button>
+      <button type="button" class="btn sm ghost" id="sel-clear" data-i18n="selClear">지우기</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="fb-overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="sheet-prov" data-i18n="fbTitleSmall">선택한 모델 폴백 체인</div>
+        <h3 class="sheet-title" id="fb-title"></h3>
+      </div>
+      <button type="button" class="btn sm ghost" id="fb-close" aria-label="Close" data-i18n-aria="closeLabel">×</button>
+    </div>
+    <p class="fb-note" data-i18n="fbNote"></p>
+    <div class="sheet-tools">
+      <div class="seg" role="tablist">
+        <button type="button" data-fb-tab="python" aria-selected="true">Python (openai)</button>
+        <button type="button" data-fb-tab="js" aria-selected="false">JavaScript (fetch)</button>
+      </div>
+      <div class="sheet-copy-btns">
+        <button type="button" class="btn sm" id="fb-copy-py" data-i18n="fbCopyPy">Python 복사</button>
+        <button type="button" class="btn sm" id="fb-copy-js" data-i18n="fbCopyJs">JS 복사</button>
+      </div>
+    </div>
+    <div id="fb-body">
+      <div class="codebox">
+        <div class="codebox-head">
+          <span id="fb-code-lang">Python (openai SDK)</span>
+          <button type="button" class="btn sm ghost" id="fb-copy-active" data-i18n="copy">복사</button>
+        </div>
+        <pre class="code" id="fb-code"></pre>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast">복사됨</div>
 
 <script>
+/* ============================================================ i18n */
+const I18N = {
+  ko: {
+    siteTitle: "무료 AI API — 카드 없이 쓰는 무료 모델·제공사",
+    brandSub: "무료 AI API 실측",
+    langLabel: "언어",
+    themeTitle: "테마 바꾸기",
+    themeToDark: "다크", themeToLight: "라이트",
+    heroTitle: "카드 없이 쓰는 무료 AI API",
+    heroLede: "결제수단을 등록하지 않고 지금 쓸 수 있는 모델과 제공사만 모아 6시간마다 실제로 호출해 확인합니다. 모델을 고르면 curl과 Python 코드를 바로 복사할 수 있습니다.",
+    updated: "Actions 실측", autoRefresh: "6시간마다 자동 갱신",
+    reprobe: "브라우저 재측정", reprobing: "재측정 중…",
+    statModels: "실시간 실측 모델", statProviders: "제공사", statKeyless: "키 없이 지금 응답", statOwn: "내 보유 키",
+    srcFrom: "출처 {src}",
+    searchPlaceholder: "모델·제공사 검색 (예: qwen, gemini, 1M)", searchAria: "모델·제공사 검색",
+    freeOnlyLong: "카드 없는 완전 무료만", freeOnlyShort: "완전 무료만",
+    freeOnlyTitle: "결제수단 등록 없이 쓸 수 있는 무료 등급만 보기",
+    tabModels: "모델", tabProviders: "제공사", tabChain: "조합", tabTest: "키 테스트",
+    chipAll: "전체", chipCoding: "코딩", chipReasoning: "추론", chipVision: "비전", chipKeyless: "키 없이", chip1m: "1M+ 컨텍스트", chipExtra: "오디오·임베딩 포함",
+    providerFilterAria: "제공사 필터", providerAll: "전체 제공사", providerOption: "{name} ({n})",
+    sortLabel: "정렬", sortCtx: "컨텍스트 큰 순", sortLatency: "지연 빠른 순", sortName: "이름순", sortProvider: "제공사순",
+    modelCount: "{n}개 모델", modelCountBreak: "실측 {live} · 목록 {curated}",
+    loadMore: "더 보기 ({shown}/{total})",
+    emptyModels: "조건에 맞는 모델이 없습니다.", resetFilters: "필터 초기화",
+    modelsHint: "태그(코딩·추론·비전)는 모델명·모달리티 기반 추정입니다. 실측 = 실시간 카탈로그 응답에서 무료로 확인된 모델, 목록 = 제공사별 대표 모델 정리. 컨텍스트 —는 카탈로그가 값을 주지 않은 것. ‘한국어 잘됨’ 프리셋은 Gemini·Qwen·Llama·GPT-OSS 등 범용 다국어 계열 모델명 기준 필터이며 한국어 성능을 실측한 값은 아닙니다.",
+    btnCode: "코드", btnId: "ID", copy: "복사", copied: "복사됨", copyFail: "복사 실패 — 길게 선택",
+    srcLive: "실측", srcCurated: "목록", tagKeyless: "키 없이",
+    ctxWord: "컨텍스트",
+    tagCoding: "코딩", tagReasoning: "추론", tagVision: "비전", tagAudio: "오디오", tagEmbedding: "임베딩",
+    tier_nokey: "키 없이", tier_free: "카드X 무료", tier_trial: "체험 크레딧", tier_warn: "주의보",
+    barrier_nokey: "키X 즉시", barrier_email: "이메일만", barrier_identity: "전화·실명", barrier_card: "카드 필요", barrier_retired: "종료",
+    gradeCaution: "주의", gradeLabel_주의: "주의",
+    tierTabAll: "전체", tierTabOwn: "내 키", tierTabNokey: "키 없이", tierTabFree: "카드X 무료", tierTabTrial: "체험", tierTabWarn: "주의보",
+    liveNote: "LIVE = 오늘 실측",
+    providerCount: "{n}곳 표시",
+    kLimit: "한도", kModels: "모델", kNote: "메모", kProbe: "실측", kBase: "Base",
+    btnCodeView: "코드 보기", btnCopyCurl: "curl 복사", btnCopyPython: "Python 복사", btnShowModels: "모델 목록", srcLink: "출처",
+    emptyProviders: "조건에 맞는 제공사가 없습니다.", emptyProvidersFree: "카드 없는 완전 무료만 필터가 켜져 있습니다 — 끄면 체험·주의보 제공사도 표시됩니다.",
+    turnOffFreeFilter: "필터 끄기",
+    liveCorsBlocked: "CORS 차단", liveChatStatus: "채팅 {status}", liveKeyNeeded: "키 필요", liveNotMeasured: "미측정",
+    probeCatalog: "HTTP {status} · {ms}ms · 무료 {free}종 / 전체 {total}개", probeHttp: "HTTP {status} · {ms}ms",
+    secPicks: "추천 루트", secPicksSub: "상황별로 바로 쓰기 좋은 경로입니다. 등급은 실전 추천도 기준입니다.",
+    secOwn: "내 보유 키 조합", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral(주의) + Kiro",
+    ownHint: "Mistral은 11-16 기준 신규 API가 결제수단을 전제로 합니다 — 주의보. 기존 키는 /v1/models로 생존 확인 후 쓰세요.",
+    role_groq: "메인 오케스트레이터", why_groq: "가장 빠름 · 1,000 RPD",
+    role_openrouter: "백업 게이트웨이", why_openrouter: ":free 모델 실시간",
+    role_gemini: "비전 · 긴 문맥", why_gemini: "Flash 계열 무료",
+    role_nvidia: "심층 추론", why_nvidia: "모델 실시간 카탈로그",
+    role_cloudflare: "배포 · 라우팅", why_cloudflare: "일 1만 뉴런",
+    role_mistral: "코딩(주의보)", why_mistral: "신규 API 결제 전환",
+    role_kiro: "클로드 루트", why_kiro: "월 50크레딧 · IDE/CLI",
+    kModel: "모델", kKey: "키", kInstall: "설치", kDocs: "문서", kLogin: "로그인", kNoKey: "키 불필요", kWarnBadge: "주의보",
+    secChain: "폴백 체인 생성기", secChainSub: "용도를 고르면 지금 살아있는 경로를 순서대로 엮어 Python·JS 코드로 만듭니다.",
+    presetMine: "내 키만", presetMineHead: "내 보유 키만 · Groq → OpenRouter → Gemini → NVIDIA → Cloudflare(+Mistral 주의)",
+    presetNokey: "키 없이 즉시", presetNokeyHead: "가입·키 없이 지금 200인 것만 (지연 순)",
+    presetCoding: "오늘 코딩", presetCodingHead: "코딩 특화 순",
+    presetReason: "긴 추론", presetReasonHead: "큰 컨텍스트 · 추론 우선",
+    presetBot: "봇·자동화", presetBotHead: "RPD 넉넉 + 실패 시 무료 폴백",
+    presetClaude: "클로드 필요", presetClaudeHead: "Claude API는 유료 → Kiro(IDE/CLI) + 코드 체인 대체",
+    chainTitle: "우선순위 체인", copyChain: "체인 복사",
+    copyModel: "모델", copyBase: "Base", copyKeyName: "키명",
+    myEndpointLabel: "내 엔드포인트(선택) — ai-runner · haru 등 OpenAI 호환",
+    modelIdPh: "모델 ID", myFirst: "맨 앞에 넣기", myRemember: "이 브라우저에 저장",
+    pyLabel: "Python (표준 라이브러리 · M4 터미널)", jsLabel: "JS (fetch · 의존성 0)",
+    shortcutLabel: "아이폰 단축어 · 단품 복사", envVar: "환경변수",
+    shortcutHint: "단축어 → 'URL 내용 가져오기' → POST · 헤더 Authorization: Bearer <키> · 본문 {\"model\":\"…\",\"messages\":[{\"role\":\"user\",\"content\":\"…\"}]}",
+    kiroNoteTitle: "Kiro Free — Claude Sonnet 4.5", kiroBadge: "API 아님",
+    kiroNoteMeta: "IDE/CLI 전용 · 월 50크레딧 · 카드 없음 — 아래 체인은 API 대체용", kiroPrice: "가격",
+    chainEmpty: "조건에 맞는 엔드포인트가 없습니다. 프리셋을 바꿔 보세요.",
+    secTest: "내 키로 로컬 테스트", secTestSub: "입력한 키는 이 브라우저 탭 메모리 안에서만 쓰이며 서버로 전송되지 않습니다. 아래 저장을 체크한 경우에만 이 브라우저에 남습니다.",
+    tKeyPh: "API 키 (키 없는 제공사는 비워두기)", trun: "키 테스트", tsave: "이 브라우저에만 저장(localStorage)", tclear: "저장 지우기",
+    tIdle: "대기 중", tCleared: "저장된 키 삭제 완료", tNeedModel: "모델 ID를 입력하세요",
+    tRequesting: "요청 중… {url}", tResult: "HTTP {status} · {ms}ms", tResponse: " · 응답: {text}",
+    tFail: "실패: {err} (CORS 차단이면 서버/터미널에서 호출하세요)",
+    tCorsBlocked: "CORS 차단 / 네트워크 오류", tCorsHint: "브라우저에서 직접 호출이 막혔습니다. 서버·터미널에서 아래 curl 명령을 실행하세요.",
+    tCurlLabel: "curl 명령", tBody: "응답 본문: {text}",
+    fbView: "폴백 코드", fbCopyPy: "Python 복사", fbCopyJs: "JS 복사", selClear: "지우기",
+    fbTitleSmall: "선택한 모델 폴백 체인",
+    fbNote: "1번이 실패하거나 429(한도 초과)를 반환하면 자동으로 2번 → 3번 → 4번 모델로 넘어가는 전체 코드입니다. 모델 목록에서 2~4개를 체크하면 바로 만들어집니다.",
+    fbNeedTwo: "폴백 코드를 만들려면 모델을 2개 이상 선택하세요.",
+    fbCodeTitle: "{n}개 모델 · 1 → {n} 자동 폴백",
+    fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
+    pickAria: "폴백 체인에 선택", pickMax: "폴백 체인은 최대 4개까지 선택할 수 있습니다.",
+    pickNotEligible: "OpenAI 호환 형식이 아니라 폴백 체인에 넣을 수 없습니다.",
+    presetAll: "전체", presetCardfree: "카드 불필요", presetKorean: "한국어 잘됨", presetCoding: "코딩 특화",
+    presetReasoning: "추론", presetLong: "긴 컨텍스트", presetKeyless: "키 없이 즉시", presetVision: "비전",
+    chipAll: "전체", chipCoding: "코딩", chipReasoning: "추론", chipVision: "비전", chipKeyless: "키 없이", chip1m: "1M+ 컨텍스트", chipExtra: "오디오·임베딩 포함",
+    footRule: "무료 판정은 각 카탈로그의 가격 필드가 0인 모델만. 가격 정보가 없으면 무료로 단정하지 않습니다. 키 없이 200은 실제 chat/completions 호출이 200을 반환한 경우에만 표시합니다.",
+    footUpdate: "갱신: GitHub Actions가 6시간마다 free-ai/data.json을 다시 만듭니다. 이 페이지는 그 파일과 브라우저 직접 호출 두 경로로 읽습니다.",
+    logSummary: "실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)", logTarget: "대상", logMs: "지연", logResult: "결과",
+    logFree: "무료 {free} / 전체 {total}", logOk: "200 OK · {sample}", logFailed: "실패", logBrowserErr: "브라우저: {err}",
+    loadFail: "data.json을 불러오지 못했습니다.", retry: "다시 시도",
+    closeLabel: "닫기", btnCopyCurl: "curl 복사", btnCopyPython: "Python 복사",
+    sheetFootHint: "OpenAI 호환 엔드포인트 기준 · 모델 ID는 그대로 복사해 쓰세요.",
+    sheetViewProvider: "제공사 정보 보기", sheetCopyId: "ID 복사",
+    pyLabelOpenAI: "Python (openai)", pyLabelStdlib: "Python (표준 라이브러리)", pyLabelAnthropic: "Python (Anthropic SDK)",
+    snipNoteCF: "CF_ACCOUNT_ID · CF_API_TOKEN 환경변수가 필요합니다.",
+    snipNoteCohere: "Cohere v2 형식입니다. OpenAI 호환 엔드포인트가 아닙니다.",
+    snipNoteAnthropic: "Anthropic Messages API 형식입니다. OpenAI 호환 엔드포인트가 아닙니다.",
+    snipNoteKeyless: "키 없이 호출합니다. 브라우저 CORS가 막힐 수 있으니 서버·터미널에서 실행하세요.",
+    snipGreeting: "안녕",
+    greet: "안녕"
+  },
+  en: {
+    siteTitle: "Free AI APIs — free models and providers with no card",
+    brandSub: "Free AI API tracker",
+    langLabel: "Language",
+    themeTitle: "Toggle theme",
+    themeToDark: "Dark", themeToLight: "Light",
+    heroTitle: "Free AI APIs you can use without a card",
+    heroLede: "Free models and providers you can use right now without adding a payment method, verified by a live call every six hours. Pick a model and copy a ready-to-run curl or Python snippet.",
+    updated: "Last probe", autoRefresh: "auto-refreshed every 6h",
+    reprobe: "Re-probe", reprobing: "Probing…",
+    statModels: "Live-probed models", statProviders: "Providers", statKeyless: "Keyless, responding now", statOwn: "My saved keys",
+    srcFrom: "source {src}",
+    searchPlaceholder: "Search models and providers (e.g. qwen, gemini, 1M)", searchAria: "Search models and providers",
+    freeOnlyLong: "Card-free & fully free only", freeOnlyShort: "Free only",
+    freeOnlyTitle: "Show only free tiers that need no payment method",
+    tabModels: "Models", tabProviders: "Providers", tabChain: "Setup", tabTest: "Key test",
+    chipAll: "All", chipCoding: "Coding", chipReasoning: "Reasoning", chipVision: "Vision", chipKeyless: "Keyless", chip1m: "1M+ context", chipExtra: "Include audio/embedding",
+    providerFilterAria: "Provider filter", providerAll: "All providers", providerOption: "{name} ({n})",
+    sortLabel: "Sort", sortCtx: "Largest context", sortLatency: "Lowest latency", sortName: "Name", sortProvider: "Provider",
+    modelCount: "{n} models", modelCountBreak: "live {live} · listed {curated}",
+    loadMore: "Show more ({shown}/{total})",
+    emptyModels: "No models match these filters.", resetFilters: "Reset filters",
+    modelsHint: "Tags (coding, reasoning, vision) are inferred from model name and modality. Live = free models confirmed in a live catalog response; Listed = representative models curated per provider. Context — means the catalog gave no value. The ‘Korean-friendly’ preset filters by general multilingual model family names (Gemini, Qwen, Llama, GPT-OSS, etc.) and is not a measured Korean benchmark.",
+    btnCode: "Code", btnId: "ID", copy: "Copy", copied: "Copied", copyFail: "Copy failed — select manually",
+    srcLive: "live", srcCurated: "listed", tagKeyless: "keyless",
+    ctxWord: "ctx",
+    tagCoding: "Coding", tagReasoning: "Reasoning", tagVision: "Vision", tagAudio: "Audio", tagEmbedding: "Embedding",
+    tier_nokey: "Keyless", tier_free: "Free, no card", tier_trial: "Trial credit", tier_warn: "Caution",
+    barrier_nokey: "No key needed", barrier_email: "Email only", barrier_identity: "Phone / ID", barrier_card: "Card required", barrier_retired: "Retired",
+    gradeCaution: "Caution", gradeLabel_주의: "Caution",
+    tierTabAll: "All", tierTabOwn: "My keys", tierTabNokey: "Keyless", tierTabFree: "Free, no card", tierTabTrial: "Trial", tierTabWarn: "Caution",
+    liveNote: "LIVE = probed today",
+    providerCount: "{n} providers",
+    kLimit: "Limits", kModels: "Models", kNote: "Notes", kProbe: "Probe", kBase: "Base",
+    btnCodeView: "View code", btnCopyCurl: "Copy curl", btnCopyPython: "Copy Python", btnShowModels: "Models", srcLink: "Source",
+    emptyProviders: "No providers match these filters.", emptyProvidersFree: "The card-free & fully free filter is on — turn it off to include trial and caution providers.",
+    turnOffFreeFilter: "Turn filter off",
+    liveCorsBlocked: "CORS blocked", liveChatStatus: "chat {status}", liveKeyNeeded: "key required", liveNotMeasured: "not probed",
+    probeCatalog: "HTTP {status} · {ms}ms · {free} free / {total} total", probeHttp: "HTTP {status} · {ms}ms",
+    secPicks: "Recommended routes", secPicksSub: "Practical starting points for common situations. Grades reflect real-world usefulness.",
+    secOwn: "My saved key setup", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral (caution) + Kiro",
+    ownHint: "As of 11-16, new Mistral API access requires a payment method — caution. Check existing keys with /v1/models before use.",
+    role_groq: "Primary orchestrator", why_groq: "Fastest · 1,000 RPD",
+    role_openrouter: "Backup gateway", why_openrouter: ":free models, live",
+    role_gemini: "Vision · long context", why_gemini: "Flash tiers free",
+    role_nvidia: "Deep reasoning", why_nvidia: "models in live catalog",
+    role_cloudflare: "Deploy · routing", why_cloudflare: "10k neurons/day",
+    role_mistral: "Coding (caution)", why_mistral: "new API requires card",
+    role_kiro: "Claude route", why_kiro: "50 credits/mo · IDE/CLI",
+    kModel: "Model", kKey: "Key", kInstall: "Install", kDocs: "Docs", kLogin: "Sign in", kNoKey: "No key", kWarnBadge: "Caution",
+    secChain: "Fallback chain builder", secChainSub: "Pick a use case to order the live routes and generate Python / JS code.",
+    presetMine: "My keys only", presetMineHead: "My saved keys only · Groq → OpenRouter → Gemini → NVIDIA → Cloudflare (+Mistral caution)",
+    presetNokey: "Keyless now", presetNokeyHead: "Nothing to sign up for — only routes returning 200 now (by latency)",
+    presetCoding: "Coding", presetCodingHead: "Coding-oriented models first",
+    presetReason: "Long reasoning", presetReasonHead: "Large context · reasoning first",
+    presetBot: "Bot & automation", presetBotHead: "Generous RPD + free fallback on failure",
+    presetClaude: "Claude needed", presetClaudeHead: "Claude API is paid → Kiro (IDE/CLI) + code chain fallback",
+    chainTitle: "Priority chain", copyChain: "Copy chain",
+    copyModel: "Model", copyBase: "Base", copyKeyName: "Key name",
+    myEndpointLabel: "Custom endpoint (optional) — OpenAI-compatible",
+    modelIdPh: "Model ID", myFirst: "Put first", myRemember: "Save in this browser",
+    pyLabel: "Python (standard library)", jsLabel: "JS (fetch · no dependencies)",
+    shortcutLabel: "iOS Shortcuts · copy individually", envVar: "Env var",
+    shortcutHint: "Shortcuts → Get Contents of URL → POST · header Authorization: Bearer <key> · body {\"model\":\"…\",\"messages\":[{\"role\":\"user\",\"content\":\"…\"}]}",
+    kiroNoteTitle: "Kiro Free — Claude Sonnet 4.5", kiroBadge: "Not an API",
+    kiroNoteMeta: "IDE/CLI only · 50 credits/mo · no card — the chain below is the API substitute", kiroPrice: "Pricing",
+    chainEmpty: "No endpoints match this preset. Try another one.",
+    secTest: "Test a key locally", secTestSub: "Your key stays in this browser tab's memory and is never sent to our server. It is only kept in this browser if you tick the save box below.",
+    tKeyPh: "API key (leave empty for keyless)", trun: "Test key", tsave: "Save in this browser only (localStorage)", tclear: "Clear saved",
+    tIdle: "Idle", tCleared: "Saved keys cleared", tNeedModel: "Enter a model ID",
+    tRequesting: "Requesting… {url}", tResult: "HTTP {status} · {ms}ms", tResponse: " · response: {text}",
+    tFail: "Failed: {err} (if CORS blocked, call it from a server or terminal)",
+    tCorsBlocked: "CORS blocked / network error", tCorsHint: "The browser call was blocked. Run the curl command below in a server or terminal.",
+    tCurlLabel: "curl command", tBody: "body: {text}",
+    fbView: "Fallback code", fbCopyPy: "Copy Python", fbCopyJs: "Copy JS", selClear: "Clear",
+    fbTitleSmall: "Fallback chain for selected models",
+    fbNote: "Complete code that automatically moves from model 1 to 2 → 3 → 4 when a call fails or returns 429 (rate limit). Check 2–4 models in the list to build it instantly.",
+    fbNeedTwo: "Select at least 2 models to build fallback code.",
+    fbCodeTitle: "{n} models · automatic 1 → {n} fallback",
+    fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
+    pickAria: "Select for fallback chain", pickMax: "You can select up to 4 models for the fallback chain.",
+    pickNotEligible: "Not OpenAI-compatible, so it cannot join the fallback chain.",
+    presetAll: "All", presetCardfree: "No card needed", presetKorean: "Korean-friendly", presetCoding: "Coding-focused",
+    presetReasoning: "Reasoning", presetLong: "Long context", presetKeyless: "Keyless now", presetVision: "Vision",
+    chipAll: "All", chipCoding: "Coding", chipReasoning: "Reasoning", chipVision: "Vision", chipKeyless: "Keyless", chip1m: "1M+ context", chipExtra: "Include audio/embedding",
+    footRule: "A model counts as free only when its catalog pricing field is 0. Missing pricing is never treated as free. Keyless 200 is shown only when a real chat/completions call returned 200.",
+    footUpdate: "Updates: GitHub Actions regenerates free-ai/data.json every 6 hours. This page reads that file plus a direct browser fetch fallback.",
+    logSummary: "Probe log (raw catalog & chat calls)", logTarget: "Target", logMs: "Latency", logResult: "Result",
+    logFree: "{free} free / {total} total", logOk: "200 OK · {sample}", logFailed: "failed", logBrowserErr: "browser: {err}",
+    loadFail: "Could not load data.json.", retry: "Retry",
+    closeLabel: "Close", btnCopyCurl: "Copy curl", btnCopyPython: "Copy Python",
+    sheetFootHint: "Based on the OpenAI-compatible endpoint · copy the model ID as-is.",
+    sheetViewProvider: "View provider", sheetCopyId: "Copy ID",
+    pyLabelOpenAI: "Python (openai)", pyLabelStdlib: "Python (standard library)", pyLabelAnthropic: "Python (Anthropic SDK)",
+    snipNoteCF: "Requires CF_ACCOUNT_ID and CF_API_TOKEN environment variables.",
+    snipNoteCohere: "Cohere v2 format, not an OpenAI-compatible endpoint.",
+    snipNoteAnthropic: "Anthropic Messages API format, not an OpenAI-compatible endpoint.",
+    snipNoteKeyless: "Calls without a key. Browser CORS may block it — run it from a server or terminal.",
+    snipGreeting: "hello",
+    greet: "hello"
+  },
+  ja: {
+    siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
+    brandSub: "無料AI API 実測",
+    langLabel: "言語",
+    themeTitle: "テーマ切替",
+    themeToDark: "ダーク", themeToLight: "ライト",
+    heroTitle: "カードなしで使える無料AI API",
+    heroLede: "支払い方法を登録せずに今使えるモデルとプロバイダーだけを集め、6時間ごとに実際に呼び出して確認します。モデルを選ぶと curl と Python のコードをすぐコピーできます。",
+    updated: "最終実測", autoRefresh: "6時間ごとに自動更新",
+    reprobe: "再測定", reprobing: "再測定中…",
+    statModels: "実測モデル", statProviders: "プロバイダー", statKeyless: "キーなしで応答中", statOwn: "保有キー",
+    srcFrom: "出典 {src}",
+    searchPlaceholder: "モデル・プロバイダーを検索 (例: qwen, gemini, 1M)", searchAria: "モデル・プロバイダーを検索",
+    freeOnlyLong: "カード不要・完全無料のみ", freeOnlyShort: "完全無料のみ",
+    freeOnlyTitle: "支払い方法の登録が不要な無料枠のみ表示",
+    tabModels: "モデル", tabProviders: "プロバイダー", tabChain: "構成", tabTest: "キーテスト",
+    chipAll: "すべて", chipCoding: "コーディング", chipReasoning: "推論", chipVision: "ビジョン", chipKeyless: "キー不要", chip1m: "1M+ コンテキスト", chipExtra: "音声・埋め込みを含む",
+    providerFilterAria: "プロバイダーフィルター", providerAll: "すべてのプロバイダー", providerOption: "{name} ({n})",
+    sortLabel: "並び替え", sortCtx: "コンテキストが大きい順", sortLatency: "レイテンシが低い順", sortName: "名前順", sortProvider: "プロバイダー順",
+    modelCount: "{n} モデル", modelCountBreak: "実測 {live} · 一覧 {curated}",
+    loadMore: "もっと見る ({shown}/{total})",
+    emptyModels: "条件に合うモデルがありません。", resetFilters: "フィルターをリセット",
+    modelsHint: "タグ(コーディング・推論・ビジョン)はモデル名とモダリティからの推定です。実測 = ライブカタログ応答で無料と確認できたモデル、一覧 = プロバイダー別の代表モデル。コンテキスト — はカタログが値を返さなかったものです。「韓国語が得意」プリセットは Gemini・Qwen・Llama・GPT-OSS などの汎用多言語モデル名に基づくフィルターで、韓国語性能を実測した値ではありません。",
+    btnCode: "コード", btnId: "ID", copy: "コピー", copied: "コピーしました", copyFail: "コピー失敗 — 長押しで選択",
+    srcLive: "実測", srcCurated: "一覧", tagKeyless: "キー不要",
+    ctxWord: "コンテキスト",
+    tagCoding: "コーディング", tagReasoning: "推論", tagVision: "ビジョン", tagAudio: "音声", tagEmbedding: "埋め込み",
+    tier_nokey: "キー不要", tier_free: "カード不要・無料", tier_trial: "トライアル", tier_warn: "注意",
+    barrier_nokey: "キー不要", barrier_email: "メールのみ", barrier_identity: "電話・本人確認", barrier_card: "カード必要", barrier_retired: "終了",
+    gradeCaution: "注意", gradeLabel_주의: "注意",
+    tierTabAll: "すべて", tierTabOwn: "保有キー", tierTabNokey: "キー不要", tierTabFree: "カード不要・無料", tierTabTrial: "トライアル", tierTabWarn: "注意",
+    liveNote: "LIVE = 本日実測",
+    providerCount: "{n} 件表示",
+    kLimit: "制限", kModels: "モデル", kNote: "メモ", kProbe: "実測", kBase: "Base",
+    btnCodeView: "コードを見る", btnCopyCurl: "curl をコピー", btnCopyPython: "Python をコピー", btnShowModels: "モデル一覧", srcLink: "出典",
+    emptyProviders: "条件に合うプロバイダーがありません。", emptyProvidersFree: "「カード不要・完全無料のみ」フィルターが有効です — オフにするとトライアル・注意も表示されます。",
+    turnOffFreeFilter: "フィルターをオフ",
+    liveCorsBlocked: "CORS 遮断", liveChatStatus: "チャット {status}", liveKeyNeeded: "キーが必要", liveNotMeasured: "未実測",
+    probeCatalog: "HTTP {status} · {ms}ms · 無料 {free}種 / 全体 {total}件", probeHttp: "HTTP {status} · {ms}ms",
+    secPicks: "おすすめルート", secPicksSub: "状況別にすぐ使えるルートです。グレードは実用上の推奨度です。",
+    secOwn: "保有キーの組み合わせ", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral(注意) + Kiro",
+    ownHint: "Mistral は 11-16 時点で新規 API は支払い方法が前提です — 注意。既存キーは /v1/models で有効性を確認してから使ってください。",
+    role_groq: "メインオーケストレーター", why_groq: "最速 · 1,000 RPD",
+    role_openrouter: "バックアップゲートウェイ", why_openrouter: ":free モデル 実測",
+    role_gemini: "ビジョン・長文脈", why_gemini: "Flash 系が無料",
+    role_nvidia: "深い推論", why_nvidia: "モデル 実測カタログ",
+    role_cloudflare: "デプロイ・ルーティング", why_cloudflare: "1日1万ニューロン",
+    role_mistral: "コーディング(注意)", why_mistral: "新規APIは支払い必須",
+    role_kiro: "Claude ルート", why_kiro: "月50クレジット・IDE/CLI",
+    kModel: "モデル", kKey: "キー", kInstall: "インストール", kDocs: "ドキュメント", kLogin: "ログイン", kNoKey: "キー不要", kWarnBadge: "注意",
+    secChain: "フォールバックチェーン生成", secChainSub: "用途を選ぶと、現在生きている経路を順に並べて Python・JS コードを生成します。",
+    presetMine: "保有キーのみ", presetMineHead: "保有キーのみ · Groq → OpenRouter → Gemini → NVIDIA → Cloudflare(+Mistral 注意)",
+    presetNokey: "キーなしですぐ", presetNokeyHead: "登録・キーなしで今 200 のものだけ (レイテンシ順)",
+    presetCoding: "コーディング", presetCodingHead: "コーディング向けモデル優先",
+    presetReason: "長い推論", presetReasonHead: "大きなコンテキスト · 推論優先",
+    presetBot: "ボット・自動化", presetBotHead: "余裕のある RPD + 失敗時の無料フォールバック",
+    presetClaude: "Claude が必要", presetClaudeHead: "Claude API は有料 → Kiro (IDE/CLI) + コードチェーンで代替",
+    chainTitle: "優先チェーン", copyChain: "チェーンをコピー",
+    copyModel: "モデル", copyBase: "Base", copyKeyName: "キー名",
+    myEndpointLabel: "独自エンドポイント(任意) — OpenAI 互換",
+    modelIdPh: "モデルID", myFirst: "先頭に置く", myRemember: "このブラウザに保存",
+    pyLabel: "Python (標準ライブラリ)", jsLabel: "JS (fetch・依存なし)",
+    shortcutLabel: "iOSショートカット・個別コピー", envVar: "環境変数",
+    shortcutHint: "ショートカット → 「URL の内容を取得」→ POST · ヘッダー Authorization: Bearer <キー> · 本文 {\"model\":\"…\",\"messages\":[{\"role\":\"user\",\"content\":\"…\"}]}",
+    kiroNoteTitle: "Kiro Free — Claude Sonnet 4.5", kiroBadge: "API ではありません",
+    kiroNoteMeta: "IDE/CLI 専用 · 月50クレジット · カード不要 — 下のチェーンは API 代替用", kiroPrice: "料金",
+    chainEmpty: "条件に合うエンドポイントがありません。プリセットを変えてみてください。",
+    secTest: "自分のキーでローカルテスト", secTestSub: "入力したキーはこのブラウザタブのメモリ内だけにあり、サーバーには送信されません。下の保存にチェックした場合のみ、このブラウザに残ります。",
+    tKeyPh: "APIキー(キー不要なら空欄)", trun: "キーをテスト", tsave: "このブラウザにのみ保存(localStorage)", tclear: "保存を削除",
+    tIdle: "待機中", tCleared: "保存したキーを削除しました", tNeedModel: "モデルIDを入力してください",
+    tRequesting: "リクエスト中… {url}", tResult: "HTTP {status} · {ms}ms", tResponse: " · 応答: {text}",
+    tFail: "失敗: {err} (CORS 遮断ならサーバー・ターミナルから呼び出してください)",
+    tCorsBlocked: "CORS 遮断・ネットワークエラー", tCorsHint: "ブラウザからの直接呼び出しが遮断されました。サーバー・ターミナルで下の curl コマンドを実行してください。",
+    tCurlLabel: "curl コマンド", tBody: "本文: {text}",
+    fbView: "フォールバックコード", fbCopyPy: "Python をコピー", fbCopyJs: "JS をコピー", selClear: "クリア",
+    fbTitleSmall: "選択モデルのフォールバックチェーン",
+    fbNote: "1番が失敗または 429(レート制限)を返すと、自動的に 2番 → 3番 → 4番のモデルへ進む完全なコードです。モデル一覧で 2〜4 件チェックするとすぐに生成されます。",
+    fbNeedTwo: "フォールバックコードを作るには、モデルを 2 件以上選択してください。",
+    fbCodeTitle: "{n} モデル · 1 → {n} 自動フォールバック",
+    fbPyLang: "Python (openai SDK)", fbJsLang: "JavaScript (fetch)",
+    pickAria: "フォールバックチェーンに選択", pickMax: "フォールバックチェーンは最大 4 件まで選択できます。",
+    pickNotEligible: "OpenAI 互換ではないため、フォールバックチェーンに追加できません。",
+    presetAll: "すべて", presetCardfree: "カード不要", presetKorean: "韓国語が得意", presetCoding: "コーディング特化",
+    presetReasoning: "推論", presetLong: "長いコンテキスト", presetKeyless: "キーなしですぐ", presetVision: "ビジョン",
+    chipAll: "すべて", chipCoding: "コーディング", chipReasoning: "推論", chipVision: "ビジョン", chipKeyless: "キー不要", chip1m: "1M+ コンテキスト", chipExtra: "音声・埋め込みを含む",
+    footRule: "無料判定は各カタログの価格フィールドが 0 のモデルのみ。価格情報がない場合は無料と断定しません。キーなし 200 は実際の chat/completions 呼び出しが 200 を返した場合のみ表示します。",
+    footUpdate: "更新: GitHub Actions が 6 時間ごとに free-ai/data.json を再生成します。このページはそのファイルとブラウザ直接取得の 2 経路で読み込みます。",
+    logSummary: "実測ログ(カタログ・チャット呼び出し原本)", logTarget: "対象", logMs: "レイテンシ", logResult: "結果",
+    logFree: "無料 {free} / 全体 {total}", logOk: "200 OK · {sample}", logFailed: "失敗", logBrowserErr: "ブラウザ: {err}",
+    loadFail: "data.json を読み込めませんでした。", retry: "再試行",
+    closeLabel: "閉じる", btnCopyCurl: "curl をコピー", btnCopyPython: "Python をコピー",
+    sheetFootHint: "OpenAI 互換エンドポイント基準・モデルIDはそのままコピーして使えます。",
+    sheetViewProvider: "プロバイダーを見る", sheetCopyId: "ID をコピー",
+    pyLabelOpenAI: "Python (openai)", pyLabelStdlib: "Python (標準ライブラリ)", pyLabelAnthropic: "Python (Anthropic SDK)",
+    snipNoteCF: "CF_ACCOUNT_ID と CF_API_TOKEN の環境変数が必要です。",
+    snipNoteCohere: "Cohere v2 形式です。OpenAI 互換エンドポイントではありません。",
+    snipNoteAnthropic: "Anthropic Messages API 形式です。OpenAI 互換エンドポイントではありません。",
+    snipNoteKeyless: "キーなしで呼び出します。ブラウザ CORS で遮断される場合があるためサーバー・ターミナルから実行してください。",
+    snipGreeting: "こんにちは",
+    greet: "こんにちは"
+  }
+};
+let LANG = "ko";
+function t(key, vars){
+  const d = I18N[LANG] || I18N.en;
+  let s = d[key];
+  if (s == null) s = I18N.en[key];
+  if (s == null) s = key;
+  if (vars) {
+    Object.keys(vars).forEach((k) => { s = s.split("{" + k + "}").join(String(vars[k])); });
+  }
+  return s;
+}
+function applyStaticI18n(){
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.setAttribute("placeholder", t(el.dataset.i18nPh)); });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.setAttribute("title", t(el.dataset.i18nTitle)); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.title = t("siteTitle");
+  document.documentElement.lang = LANG;
+}
+function detectLang(){
+  try {
+    const saved = localStorage.getItem("freeai_lang");
+    if (saved && I18N[saved]) return saved;
+  } catch (e) {}
+  const nav = String(navigator.language || (navigator.languages && navigator.languages[0]) || "en").toLowerCase();
+  if (nav.indexOf("ko") === 0) return "ko";
+  if (nav.indexOf("ja") === 0) return "ja";
+  return "en";
+}
+
 /* ========================================================== state */
 const RAW = "https://raw.githubusercontent.com/buriburiyj/buriburiyj.github.io/main/free-ai/data.json";
-const TIER_LABEL = {nokey:"키 없이", free:"카드X 무료", trial:"체험 크레딧", warn:"주의보"};
-const BARRIER_LABEL = {nokey:"키X 즉시", email:"이메일만", identity:"전화·실명", card:"카드 필요", retired:"종료"};
-const OWN_IDS = ["groq","openrouter","gemini","nvidia","cloudflare","mistral","kiro"];
+const OWN_IDS = ["groq", "openrouter", "gemini", "nvidia", "cloudflare", "mistral", "kiro"];
+const GRADE_ORDER = {S: 0, A: 1, B: 2, "주의": 3};
+const TAG_KEYS = {"코딩": "tagCoding", "추론": "tagReasoning", "비전": "tagVision", "오디오": "tagAudio", "임베딩": "tagEmbedding"};
+const PAGE_SIZE = 40;
 
 const state = {
   data: null,
-  models: [],
   providers: [],
+  liveModels: [],
+  models: [],
   cats: {},
   chats: {},
+  providerMap: {},
+  source: null,
   fetchedAt: null,
-  source: null
+  browserLiveAt: null
 };
+const ui = {
+  tab: "models",
+  q: "",
+  freeOnly: true,
+  preset: "all",
+  picked: [],
+  fbTab: "python",
+  mProvider: "all",
+  mSort: "ctx",
+  mPage: 1,
+  tier: "all",
+  grades: new Set()
+};
+let sheetState = null;
+let fbOpen = false;
 const COPY = {};
 
 /* ========================================================== utils */
 const $ = (id) => document.getElementById(id);
 function esc(s){
-  return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  return String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+}
+function localizeHtml(html){
+  let s = String(html == null ? "" : html);
+  if (LANG !== "ko") s = s.replace(/확인 못 함/g, LANG === "ja" ? "未確認" : "not verified");
+  return s;
 }
 function fmtCtx(ctx){
   if (!ctx) return "—";
-  if (ctx >= 1000000) return (ctx/1000000).toFixed(ctx % 1000000 === 0 ? 0 : 1) + "M";
-  if (ctx >= 1000) return Math.round(ctx/1000) + "K";
+  if (ctx >= 1000000) return (ctx / 1000000).toFixed(ctx % 1000000 === 0 ? 0 : 1) + "M";
+  if (ctx >= 1000) return Math.round(ctx / 1000) + "K";
   return String(ctx);
 }
 function fmtMs(ms){ return ms == null ? "—" : ms + "ms"; }
+function tierLabel(tier){ return t("tier_" + tier); }
+function barrierLabel(b){ return t("barrier_" + b); }
+function gradeLabel(g){ return g === "주의" ? t("gradeCaution") : g; }
+function tagLabel(tag){ return TAG_KEYS[tag] ? t(TAG_KEYS[tag]) : tag; }
 function gradeBadge(g){
   if (!g) return "";
   const cls = g === "주의" ? "g-C" : "g-" + g;
-  return '<span class="bdg ' + cls + '">' + esc(g) + '</span>';
+  return '<span class="grade ' + cls + '">' + esc(gradeLabel(g)) + '</span>';
 }
 function barrierBadge(b){
-  const cls = b === "card" ? "warn" : b === "nokey" ? "nokey" : b === "retired" ? "warn" : (b === "identity" ? "trial" : "");
-  return '<span class="bdg ' + cls + ' sm">' + esc(BARRIER_LABEL[b] || b || "?") + '</span>';
+  let cls = "";
+  if (b === "nokey") cls = "ok";
+  else if (b === "card" || b === "retired" || b === "identity") cls = "warn";
+  return '<span class="tag ' + cls + '">' + esc(barrierLabel(b) || b || "?") + '</span>';
 }
 function liveBadge(p){
   const c = p.chat_probe;
-  if (c && c.ok) return '<span class="bdg live">LIVE 200 · ' + c.ms + 'ms</span>';
-  if (c && !c.ok && c.status === 0) return '<span class="bdg dead">브라우저 CORS 차단</span>';
-  if (c && !c.ok) return '<span class="bdg dead">채팅 ' + c.status + '</span>';
+  if (c && c.ok) return '<span class="tag ok">LIVE 200 · ' + c.ms + 'ms</span>';
+  if (c && !c.ok && c.status === 0) return '<span class="tag bad">' + esc(t("liveCorsBlocked")) + '</span>';
+  if (c && !c.ok) return '<span class="tag bad">' + esc(t("liveChatStatus", {status: c.status})) + '</span>';
   const pr = p.probe;
-  if (pr && pr.status === 200) return '<span class="bdg live">HTTP 200 · ' + pr.ms + 'ms</span>';
-  if (pr && (pr.status === 401 || pr.status === 403)) return '<span class="bdg sm">키 필요 · ' + pr.ms + 'ms</span>';
-  if (pr && pr.status) return '<span class="bdg dead">HTTP ' + pr.status + '</span>';
-  return '<span class="bdg sm">미측정</span>';
+  if (pr && pr.status === 200) return '<span class="tag ok">HTTP 200 · ' + pr.ms + 'ms</span>';
+  if (pr && (pr.status === 401 || pr.status === 403)) return '<span class="tag outline">' + esc(t("liveKeyNeeded")) + ' · ' + pr.ms + 'ms</span>';
+  if (pr && pr.status) return '<span class="tag bad">HTTP ' + pr.status + '</span>';
+  return '<span class="tag outline">' + esc(t("liveNotMeasured")) + '</span>';
 }
-function providerById(id){ return state.providers.find((p) => p.id === id); }
+function providerById(id){ return state.providerMap[id]; }
+function isCardFree(p){
+  if (!p) return false;
+  if (p.tier !== "free" && p.tier !== "nokey") return false;
+  if (p.barrier === "card" || p.barrier === "retired") return false;
+  if (p.grade === "주의") return false;
+  return true;
+}
+function guessTags(id, name){
+  const blob = (String(id) + " " + String(name || "")).toLowerCase();
+  const tags = [];
+  if (/cod(e|er|ing|estral)|swe|devstral|codex|gpt-oss|qwen3?\.\d|deepseek-v|sonnet/.test(blob)) tags.push("코딩");
+  if (/reason|thinking|r1|nemotron|glm|kimi|minimax|deepseek-v|ernie|ling|qwen3\.\d/.test(blob)) tags.push("추론");
+  if (/vl|vision|4\.6v|omni|image/.test(blob)) tags.push("비전");
+  return tags;
+}
+function modelTags(m){
+  const out = (m.tags || []).slice();
+  if ((m.in || []).indexOf("image") >= 0 && out.indexOf("비전") < 0) out.push("비전");
+  if (((m.in || []).indexOf("audio") >= 0 || (m.out || []).indexOf("audio") >= 0) && out.indexOf("오디오") < 0) out.push("오디오");
+  if ((m.out || []).indexOf("embedding") >= 0 && out.indexOf("임베딩") < 0) out.push("임베딩");
+  return out;
+}
+function findModel(pId, modelId){
+  return state.models.find((m) => m.p === pId && m.id === modelId) || null;
+}
 
 let toastTimer;
 function toast(msg){
-  const t = $("toast");
-  t.textContent = msg || "복사됨";
-  t.classList.add("on");
+  const el = $("toast");
+  el.textContent = msg || t("copied");
+  el.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove("on"), 1400);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 1400);
 }
 function copyText(text, btn){
   const done = () => {
-    if (btn){ const o = btn.textContent; btn.textContent = "✓"; btn.classList.add("done");
-      setTimeout(() => { btn.textContent = o; btn.classList.remove("done"); }, 1100); }
-    toast("복사됨");
+    if (btn){
+      const o = btn.textContent;
+      btn.textContent = "✓";
+      btn.classList.add("done");
+      setTimeout(() => { btn.textContent = o; btn.classList.remove("done"); }, 1100);
+    }
+    toast(t("copied"));
   };
   const fallback = () => {
     const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.top = "-1000px";
-    document.body.appendChild(ta); ta.focus(); ta.select();
-    try { document.execCommand("copy"); done(); } catch (e) { toast("복사 실패 — 길게 선택"); }
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "-1000px";
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { toast(t("copyFail")); }
     ta.remove();
   };
+  if (!text) return;
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done).catch(fallback);
   else fallback();
 }
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-copy], [data-copyid]");
-  if (!b) return;
-  const text = b.dataset.copyid ? COPY[b.dataset.copyid] : b.dataset.copy;
-  if (text) copyText(text, b);
-});
 
 /* ========================================================== load */
 async function loadData(){
@@ -543,26 +1264,225 @@ async function loadData(){
     {url: RAW + bust, name: "raw.githubusercontent"}
   ];
   let best = null;
-  for (const t of tries){
+  for (const tr of tries){
     try {
-      const res = await fetch(t.url, {cache: "no-store"});
+      const res = await fetch(tr.url, {cache: "no-store"});
       if (!res.ok) continue;
       const json = await res.json();
       if (!json || !json.providers) continue;
-      if (!best || (json.generated_utc || "") > (best.json.generated_utc || "")){
-        best = {json, name: t.name};
-      }
-    } catch (err){ /* 다음 경로 */ }
+      if (!best || (json.generated_utc || "") > (best.json.generated_utc || "")) best = {json, name: tr.name};
+    } catch (err) { /* next route */ }
   }
   if (!best) return false;
   state.data = best.json;
   state.source = best.name;
   state.providers = best.json.providers || [];
-  state.models = (best.json.live_models || []).slice();
+  state.providerMap = {};
+  state.providers.forEach((p) => { state.providerMap[p.id] = p; });
+  state.liveModels = (best.json.live_models || []).slice();
+  state.cats = {};
+  state.chats = {};
   (best.json.catalogs || []).forEach((c) => { state.cats[c.provider] = c; });
   (best.json.chat_probes || []).forEach((c) => { state.chats[c.provider] = c; });
   state.fetchedAt = best.json.generated_kst || "—";
   return true;
+}
+
+/* ========================================================== model index (live + curated) */
+function buildModels(){
+  const seen = new Set();
+  const out = [];
+  state.liveModels.forEach((m) => {
+    const key = m.p + "::" + String(m.id).toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(Object.assign({}, m, {source: "live"}));
+  });
+  state.providers.forEach((p) => {
+    if (!/^https?:\/\//.test(String(p.base || ""))) return;
+    (p.models || []).forEach((m) => {
+      if (!m || !m.id) return;
+      if (/^\(/.test(m.id)) return;
+      const note = String(m.note || "");
+      if (/유료/.test(note)) return;
+      if (/whisper|\bstt\b/i.test(m.id + " " + note)) return;
+      const key = p.id + "::" + String(m.id).toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      let ctx = null;
+      const cm = note.match(/(\d+(?:\.\d+)?)\s*([MK])\b/);
+      if (cm) ctx = Math.round(parseFloat(cm[1]) * (cm[2] === "M" ? 1000000 : 1000));
+      const tags = guessTags(m.id, m.id + " " + note);
+      if (/비전/.test(note) && tags.indexOf("비전") < 0) tags.push("비전");
+      out.push({
+        p: p.id, pn: p.name, id: m.id, name: m.id, ctx,
+        in: /비전/.test(note) ? ["text", "image"] : ["text"], out: ["text"],
+        tier: p.tier, keyless: !!p.keyless, free: true, tags, note,
+        latency_ms: null, source: "curated"
+      });
+    });
+  });
+  state.models = out;
+}
+
+/* ========================================================== snippets */
+function endpointSuffix(p){
+  const base = String(p.base || "").replace(/\/+$/, "");
+  if (p.id === "pollinations") return base;
+  if (base.endsWith("/chat/completions")) return base;
+  if (p.id === "cohere") return base + "/chat";
+  if (p.id === "anthropic") return base + "/messages";
+  return base + "/chat/completions";
+}
+function pickModelFor(p, wantTags){
+  if (!p) return "";
+  const curatedFirst = ["nvidia", "cloudflare", "gemini", "groq", "mistral", "cohere", "zai"];
+  if (curatedFirst.indexOf(p.id) >= 0 && p.models && p.models.length) return p.models[0].id;
+  const rows = state.models.filter((m) => m.p === p.id && (m.out || []).indexOf("text") >= 0);
+  if (rows.length){
+    let pool = rows;
+    if (wantTags && wantTags.length){
+      const t2 = pool.filter((m) => wantTags.some((tag) => modelTags(m).indexOf(tag) >= 0));
+      if (t2.length) pool = t2;
+    }
+    pool.sort((a, b) => (b.ctx || 0) - (a.ctx || 0));
+    return pool[0].id;
+  }
+  const top = (p.models_top && p.models_top[0]) || (p.models && p.models[0]);
+  return top ? top.id : "";
+}
+function pyStr(s){ return JSON.stringify(String(s)); }
+
+function buildSnippet(p, modelId){
+  if (!p) return null;
+  const base = String(p.base || "").replace(/\/+$/, "");
+  if (!/^https?:\/\//.test(base)) return null;
+  const model = modelId || pickModelFor(p, []);
+  if (!model) return null;
+  const env = p.env || "";
+  const keyless = !!p.keyless || !env;
+  const hello = t("snipGreeting");
+  const bodyObj = {model, messages: [{role: "user", content: "hi"}]};
+  const bodyJson = JSON.stringify(bodyObj);
+
+  /* Cloudflare Workers AI — OpenAI-compatible /ai/v1 */
+  if (p.id === "cloudflare"){
+    const urlCurl = "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT_ID/ai/v1/chat/completions";
+    const curl = [
+      "curl " + urlCurl + " \\",
+      '  -H "Authorization: Bearer $CF_API_TOKEN" \\',
+      '  -H "Content-Type: application/json" \\',
+      "  -d '" + bodyJson + "'"
+    ].join("\n");
+    const python = [
+      "import os",
+      "from openai import OpenAI",
+      "",
+      "client = OpenAI(",
+      '    base_url="https://api.cloudflare.com/client/v4/accounts/" + os.environ["CF_ACCOUNT_ID"] + "/ai/v1",',
+      '    api_key=os.environ["CF_API_TOKEN"],',
+      ")",
+      "res = client.chat.completions.create(",
+      "    model=" + pyStr(model) + ",",
+      '    messages=[{"role": "user", "content": ' + pyStr(hello) + "}],",
+      ")",
+      "print(res.choices[0].message.content)"
+    ].join("\n");
+    return {curl, python, pythonLabel: t("pyLabelOpenAI"), kind: "openai", note: t("snipNoteCF")};
+  }
+
+  /* Anthropic Messages API */
+  if (p.id === "anthropic"){
+    const url = endpointSuffix(p);
+    const body = JSON.stringify({model, max_tokens: 64, messages: [{role: "user", content: "hi"}]});
+    const curl = [
+      "curl " + url + " \\",
+      '  -H "x-api-key: $ANTHROPIC_API_KEY" \\',
+      '  -H "anthropic-version: 2023-06-01" \\',
+      '  -H "Content-Type: application/json" \\',
+      "  -d '" + body + "'"
+    ].join("\n");
+    const python = [
+      "import os",
+      "from anthropic import Anthropic",
+      "",
+      'client = Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])',
+      "msg = client.messages.create(",
+      "    model=" + pyStr(model) + ",",
+      "    max_tokens=64,",
+      '    messages=[{"role": "user", "content": ' + pyStr(hello) + "}],",
+      ")",
+      "print(msg.content[0].text)"
+    ].join("\n");
+    return {curl, python, pythonLabel: t("pyLabelAnthropic"), kind: "anthropic", note: t("snipNoteAnthropic")};
+  }
+
+  /* Cohere v2 chat — standard library Python */
+  if (p.id === "cohere"){
+    const url = endpointSuffix(p);
+    const curl = [
+      "curl " + url + " \\",
+      '  -H "Authorization: Bearer $COHERE_API_KEY" \\',
+      '  -H "Content-Type: application/json" \\',
+      "  -d '" + bodyJson + "'"
+    ].join("\n");
+    const python = [
+      "import json, os, urllib.request",
+      "",
+      "req = urllib.request.Request(",
+      "    " + pyStr(url) + ",",
+      "    data=json.dumps(" + JSON.stringify(bodyObj).replace(/true/g, "True").replace(/false/g, "False") + ").encode(),",
+      '    headers={"Authorization": "Bearer " + os.environ["COHERE_API_KEY"], "Content-Type": "application/json"},',
+      ")",
+      "with urllib.request.urlopen(req) as r:",
+      "    print(json.load(r))"
+    ].join("\n");
+    return {curl, python, pythonLabel: t("pyLabelStdlib"), kind: "stdlib", note: t("snipNoteCohere")};
+  }
+
+  /* Pollinations — POST directly to the OpenAI-shaped endpoint */
+  if (p.id === "pollinations"){
+    const url = endpointSuffix(p);
+    const curl = [
+      "curl " + url + " \\",
+      '  -H "Content-Type: application/json" \\',
+      "  -d '" + bodyJson + "'"
+    ].join("\n");
+    const pyBody = JSON.stringify(bodyObj).replace(/true/g, "True").replace(/false/g, "False");
+    const python = [
+      "import json, urllib.request",
+      "",
+      "req = urllib.request.Request(",
+      "    " + pyStr(url) + ",",
+      "    data=json.dumps(" + pyBody + ").encode(),",
+      '    headers={"Content-Type": "application/json"},',
+      ")",
+      "with urllib.request.urlopen(req) as r:",
+      '    print(json.load(r)["choices"][0]["message"]["content"])'
+    ].join("\n");
+    return {curl, python, pythonLabel: t("pyLabelStdlib"), kind: "stdlib", note: t("snipNoteKeyless")};
+  }
+
+  /* Default: OpenAI-compatible Chat Completions */
+  const url = endpointSuffix(p);
+  const curlLines = ["curl " + url + " \\"];
+  if (!keyless) curlLines.push('  -H "Authorization: Bearer $' + env + '" \\');
+  curlLines.push('  -H "Content-Type: application/json" \\');
+  curlLines.push("  -d '" + bodyJson + "'");
+  const curl = curlLines.join("\n");
+  const pyLines = [];
+  if (!keyless) pyLines.push("import os");
+  pyLines.push("from openai import OpenAI", "");
+  pyLines.push("client = OpenAI(");
+  pyLines.push("    base_url=" + pyStr(base) + ",");
+  pyLines.push(keyless ? '    api_key="not-needed",' : '    api_key=os.environ["' + env + '"],');
+  pyLines.push(")");
+  pyLines.push("res = client.chat.completions.create(");
+  pyLines.push("    model=" + pyStr(model) + ",");
+  pyLines.push('    messages=[{"role": "user", "content": ' + pyStr(hello) + "}],");
+  pyLines.push(")");
+  pyLines.push("print(res.choices[0].message.content)");
+  return {curl, python: pyLines.join("\n"), pythonLabel: t("pyLabelOpenAI"), kind: "openai", note: keyless ? t("snipNoteKeyless") : ""};
 }
 
 /* ========================================================== browser live probe */
@@ -576,9 +1496,15 @@ const B_CHATS = [
   {id: "ovh", url: "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", model: "Meta-Llama-3_3-70B-Instruct"},
   {id: "pollinations", url: "https://text.pollinations.ai/openai", model: "openai-fast"}
 ];
-
 function zero(v){ return v === 0 || v === "0" || v === 0.0; }
-
+function ovhOut(id){
+  const low = String(id).toLowerCase();
+  if (low.indexOf("tts") >= 0) return ["audio"];
+  if (low.indexOf("whisper") >= 0) return ["text"];
+  if (low.indexOf("stable-diffusion") >= 0) return ["image"];
+  if (low.indexOf("embed") >= 0 || low.indexOf("bge") >= 0) return ["embedding"];
+  return ["text"];
+}
 function parseCatalog(shape, json, pid){
   const p = providerById(pid) || {id: pid, name: pid};
   const out = [];
@@ -614,30 +1540,13 @@ function parseCatalog(shape, json, pid){
   });
   return out;
 }
-function ovhOut(id){
-  const low = String(id).toLowerCase();
-  if (low.indexOf("tts") >= 0) return ["audio"];
-  if (low.indexOf("whisper") >= 0) return ["text"];
-  if (low.indexOf("stable-diffusion") >= 0) return ["image"];
-  if (low.indexOf("embed") >= 0 || low.indexOf("bge") >= 0) return ["embedding"];
-  return ["text"];
-}
-function guessTags(id, name){
-  const blob = (String(id) + " " + String(name || "")).toLowerCase();
-  const tags = [];
-  if (/cod(e|er|ing|estral)|swe|devstral|codex|gpt-oss|qwen3?\.\d|deepseek-v|sonnet/.test(blob)) tags.push("코딩");
-  if (/reason|thinking|r1|nemotron|glm|kimi|minimax|deepseek-v|ernie|ling|qwen3\.\d/.test(blob)) tags.push("추론");
-  if (/vl|vision|4\.6v|omni|image/.test(blob)) tags.push("비전");
-  return tags;
-}
-
 let probing = false;
 async function runBrowserProbe(){
   if (probing || !state.data) return;
   probing = true;
   const btn = $("reprobe");
-  btn.classList.add("busy"); btn.textContent = "재측정 중…";
-  const touched = new Set();
+  btn.classList.add("busy");
+  btn.textContent = t("reprobing");
   try {
     await Promise.all(B_CATALOGS.map(async (c) => {
       const t0 = performance.now();
@@ -646,13 +1555,12 @@ async function runBrowserProbe(){
         const ms = Math.round(performance.now() - t0);
         const json = await res.json();
         const rows = parseCatalog(c.shape, json, c.id);
-        state.models = state.models.filter((m) => m.p !== c.id).concat(rows);
+        state.liveModels = state.liveModels.filter((m) => m.p !== c.id).concat(rows);
         state.cats[c.id] = Object.assign({}, state.cats[c.id], {
           provider: c.id, status: res.status, ms, free: rows.length,
           total: (Array.isArray(json) ? json.length : (json.data || []).length), browser: true
         });
-        touched.add(c.id);
-      } catch (err){
+      } catch (err) {
         state.cats[c.id] = Object.assign({}, state.cats[c.id], {browserError: String(err).slice(0, 90)});
       }
     }));
@@ -668,152 +1576,503 @@ async function runBrowserProbe(){
         const json = await res.json().catch(() => ({}));
         const text = (((json.choices || [{}])[0].message) || {}).content || "";
         state.chats[c.id] = {provider: c.id, model: c.model, url: c.url, status: res.status, ms, ok: res.ok && !!text, sample: String(text).slice(0, 60), browser: true};
-        touched.add(c.id);
-      } catch (err){
-        state.chats[c.id] = {provider: c.id, model: c.model, url: c.url, status: 0, ms: null, ok: false, error: "CORS/네트워크: " + String(err).slice(0, 60), browser: true};
-        touched.add(c.id);
+      } catch (err) {
+        state.chats[c.id] = {provider: c.id, model: c.model, url: c.url, status: 0, ms: null, ok: false, error: "CORS/network: " + String(err).slice(0, 60), browser: true};
       }
     }));
     const now = new Date();
-    state.fetchedAt = now.toLocaleString("ko-KR", {hour12: false});
-    $("live-at").textContent = now.toTimeString().slice(0, 8) + " 재측정";
+    state.browserLiveAt = now.toTimeString().slice(0, 8);
     renderAll();
   } finally {
     probing = false;
     btn.classList.remove("busy");
-    btn.textContent = "지금 실시간 재측정";
+    btn.textContent = t("reprobe");
   }
 }
 
-/* ========================================================== render: header */
+/* ========================================================== header / stats */
 function renderStats(){
-  const models = state.models;
-  const keylessLive = Object.values(state.chats).filter((c) => c.ok).length;
-  $("s-models").textContent = models.length;
+  $("s-models").textContent = state.liveModels.length;
   $("s-providers").textContent = state.providers.length;
-  $("s-keyless").textContent = keylessLive;
+  $("s-keyless").textContent = Object.values(state.chats).filter((c) => c.ok).length;
   $("s-own").textContent = state.providers.filter((p) => p.own).length;
   $("gen-at").textContent = (state.data && state.data.generated_kst) ? state.data.generated_kst : "—";
-  $("src-box").innerHTML = "출처 <b>" + esc(state.source || "—") + "</b>";
-  if (!state.fetchedAt) $("live-at").textContent = "—";
+  $("src-box").textContent = t("srcFrom", {src: state.source || "—"});
 }
-
-/* ========================================================== render: spotlight */
-function renderSpotlight(){
-  const list = (state.data && state.data.spotlight) || [];
-  $("spotlight").innerHTML = list.map((s) => {
-    const cls = s.grade === "S" ? "s" : s.grade === "A" ? "a" : s.grade === "B" ? "b" : "c";
-    return '<article class="mini ' + cls + '">' +
-      '<div class="row">' + gradeBadge(s.grade) + barrierBadge(s.barrier) +
-        '<h3 style="margin-left:auto;text-align:right">' + esc(s.model) + '</h3></div>' +
-      '<p class="oneline"><b>' + esc(s.route) + '</b> — ' + esc(s.what) + '</p>' +
-      '<p class="oneline dim">' + esc(s.caveat) + '</p>' +
-      '<div class="row" style="margin-top:auto">' +
-        '<a href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.href_label) + '</a>' +
-      '</div></article>';
-  }).join("");
-}
-
-/* ========================================================== render: own keys */
-const OWN_ROLE = {
-  groq: {role: "메인 오케스트레이터", why: "가장 빠름 · 1,000 RPD"},
-  openrouter: {role: "백업 게이트웨이", why: ":free 17종(실시간)"},
-  gemini: {role: "비전 · 긴 문맥", why: "Flash 계열 무료"},
-  nvidia: {role: "심층 추론", why: "모델 83종 프로토타입"},
-  cloudflare: {role: "배포·라우팅", why: "일 1만 뉴런"},
-  mistral: {role: "코딩(주의보)", why: "신규 API 결제 전환"},
-  kiro: {role: "클로드 루트", why: "월 50크레딧 · IDE/CLI"}
-};
-const CURATED_FIRST = ["nvidia", "cloudflare", "gemini", "groq", "mistral", "cohere", "zai"];
-function pickModelFor(p, wantTags){
-  if (!p) return "";
-  if (CURATED_FIRST.indexOf(p.id) >= 0 && p.models && p.models.length) return p.models[0].id;
-  const rows = state.models.filter((m) => m.p === p.id && m.out && m.out.indexOf("text") >= 0);
-  if (rows.length){
-    let pool = rows;
-    if (wantTags && wantTags.length){
-      const t = pool.filter((m) => wantTags.some((tag) => (m.tags || []).indexOf(tag) >= 0));
-      if (t.length) pool = t;
+function mergeLive(){
+  state.providers.forEach((p) => {
+    const c = state.chats[p.id];
+    if (c) p.chat_probe = {status: c.status, ms: c.ms, ok: c.ok, model: c.model, sample: c.sample, cors: c.cors, browser: !!c.browser};
+    const cat = state.cats[p.id];
+    if (cat && cat.browser){
+      const rows = state.models.filter((m) => m.p === p.id);
+      p.probe = {kind: "catalog", status: cat.status, ms: cat.ms, free: rows.length, total: cat.total, cors: cat.cors, browser: true};
+      const curatedFirst = ["nvidia", "cloudflare", "gemini", "groq", "mistral", "cohere", "zai"];
+      if (curatedFirst.indexOf(p.id) < 0){
+        const sel = rows.filter((m) => (m.in || []).indexOf("text") >= 0 && (m.out || []).indexOf("text") >= 0 && !/lyria|tts|whisper|embed|bge|stable-diffusion|nvr-|guard|rerank|clip|parse/i.test(m.id));
+        p.models_top = (sel.length ? sel : rows).slice().sort((a, b) => (b.ctx || 0) - (a.ctx || 0)).slice(0, 3)
+          .map((m) => ({id: m.id, note: m.ctx ? fmtCtx(m.ctx) : ""}));
+      }
     }
-    pool.sort((a, b) => (b.ctx || 0) - (a.ctx || 0));
-    return pool[0].id;
-  }
-  const top = (p.models_top && p.models_top[0]) || (p.models && p.models[0]);
-  return top ? top.id : "";
-}
-function renderOwn(){
-  const rows = OWN_IDS.map((id) => {
-    const p = providerById(id);
-    if (!p) return "";
-    const role = OWN_ROLE[id] || {role: "—", why: ""};
-    const model = pickModelFor(p, id === "gemini" ? ["비전"] : id === "nvidia" ? ["추론"] : ["코딩", "추론"]);
-    const isKiro = id === "kiro";
-    const base = isKiro ? "kiro.dev (CLI)" : p.base;
-    const keyName = p.env ? p.env : (isKiro ? "로그인" : "키 불필요");
-    const status = isKiro ? '<span class="bdg sm">IDE/CLI</span>' : liveBadge(p);
-    const warn = id === "mistral" ? ' <span class="bdg warn sm">주의보</span>' : "";
-    return '<article class="own-card">' +
-      '<div class="top"><span><span class="role">' + esc(role.role) + '</span>' + warn +
-        '<span class="pname"> · ' + esc(p.name) + '</span></span>' + status + '</div>' +
-      '<div class="kvrow"><span class="k">모델</span><span class="v"><code>' + esc(model || "—") + '</code>' +
-        (model ? '<button class="cp" data-copy="' + esc(model) + '">복사</button>' : '') + '</span></div>' +
-      '<div class="kvrow"><span class="k">Base</span><span class="v"><code>' + esc(base) + '</code>' +
-        '<button class="cp" data-copy="' + esc(base) + '">복사</button></span></div>' +
-      '<div class="kvrow"><span class="k">키</span><span class="v"><code class="dim">' + esc(keyName) + '</code>' +
-        '<span class="dim" style="font-size:11px">' + esc(role.why) + '</span>' +
-        (isKiro ? '<a href="https://kiro.dev/downloads" target="_blank" rel="noopener noreferrer" style="font-size:11px">설치</a>'
-          : (p.src ? '<a href="' + esc(p.src.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:11px">문서</a>' : '')) +
-        '</span></div>' +
-    '</article>';
-  }).join("");
-  $("own-body").innerHTML = rows;
+  });
 }
 
-/* ========================================================== presets */
+/* ========================================================== model view */
+const KOREAN_FAMILY_RE = /(gemini|gemma|gpt-oss|gpt-4|gpt-5|qwen|deepseek|glm|mistral|mixtral|llama|nemotron|claude|command|solar|exaone|kanana|aya|kimi|minimax|ernie|ling|phi-)/i;
+function isKoreanFamily(m){
+  return KOREAN_FAMILY_RE.test(String(m.id || "") + " " + String(m.name || "") + " " + String(m.pn || ""));
+}
+function filteredModels(){
+  const terms = ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return state.models.filter((m) => {
+    if (ui.freeOnly && !isCardFree(providerById(m.p))) return false;
+    if (ui.mProvider !== "all" && m.p !== ui.mProvider) return false;
+    const tags = modelTags(m);
+    if (ui.preset === "korean" && !isKoreanFamily(m)) return false;
+    if (ui.preset === "coding" && tags.indexOf("코딩") < 0) return false;
+    if (ui.preset === "reasoning" && tags.indexOf("추론") < 0) return false;
+    if (ui.preset === "vision" && tags.indexOf("비전") < 0) return false;
+    if (ui.preset === "long" && (m.ctx || 0) < 1000000) return false;
+    if (ui.preset === "keyless" && !m.keyless) return false;
+    if (terms.length){
+      const hay = (m.id + " " + (m.name || "") + " " + (m.pn || "") + " " + (m.note || "") + " " + tags.join(" ")).toLowerCase();
+      if (!terms.every((tm) => hay.indexOf(tm) >= 0)) return false;
+    }
+    return true;
+  });
+}
+function sortModels(rows){
+  return rows.slice().sort((a, b) => {
+    if (ui.mSort === "ctx") return (b.ctx || 0) - (a.ctx || 0);
+    if (ui.mSort === "latency") return ((a.latency_ms == null ? 1e9 : a.latency_ms) - (b.latency_ms == null ? 1e9 : b.latency_ms)) || ((b.ctx || 0) - (a.ctx || 0));
+    if (ui.mSort === "provider") return String(a.pn || "").localeCompare(String(b.pn || ""), LANG) || String(a.id).localeCompare(String(b.id));
+    return String(a.name || a.id).localeCompare(String(b.name || b.id), LANG, {numeric: true});
+  });
+}
+function renderProviderSelect(){
+  const sel = $("provider-filter");
+  const prev = ui.mProvider;
+  const counts = {};
+  state.models.forEach((m) => { counts[m.p] = (counts[m.p] || 0) + 1; });
+  const ids = Object.keys(counts).sort((a, b) => (counts[b] - counts[a]) || String((providerById(a) || {}).name || a).localeCompare(String((providerById(b) || {}).name || b)));
+  const opts = ['<option value="all">' + esc(t("providerAll")) + '</option>'].concat(ids.map((id) => {
+    const p = providerById(id);
+    return '<option value="' + esc(id) + '">' + esc(t("providerOption", {name: p ? p.name : id, n: counts[id]})) + '</option>';
+  }));
+  sel.innerHTML = opts.join("");
+  sel.value = (prev !== "all" && counts[prev]) ? prev : "all";
+  if (sel.value !== prev) ui.mProvider = sel.value;
+}
+function syncChips(){
+  document.querySelectorAll("#preset-chips .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(chip.dataset.quick === ui.preset));
+  });
+}
+
+/* ---------- fallback selection helpers ---------- */
+function fallbackEligible(p){
+  if (!p) return false;
+  if (!/^https?:\/\//.test(String(p.base || ""))) return false;
+  return ["cohere", "pollinations", "anthropic"].indexOf(p.id) < 0;
+}
+function pickedIndex(p, id){
+  return ui.picked.findIndex((x) => x.p === p && x.id === id);
+}
+function pickKey(x){ return x.p + "::" + x.id; }
+function savePicked(){
+  try { localStorage.setItem("freeai_picked", JSON.stringify(ui.picked)); } catch (e) {}
+}
+function loadPicked(){
+  try {
+    const raw = localStorage.getItem("freeai_picked");
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return;
+    const ok = arr.filter((x) => x && x.p && x.id && findModel(x.p, x.id) && fallbackEligible(providerById(x.p)));
+    ui.picked = ok.slice(0, 4);
+  } catch (e) { ui.picked = []; }
+}
+function modelRowHTML(m){
+  const tags = modelTags(m);
+  const bits = [];
+  bits.push('<span class="m-prov">' + esc(m.pn || m.p) + '</span>');
+  if (m.ctx) bits.push('<span class="m-ctx">' + esc(fmtCtx(m.ctx)) + ' ' + esc(t("ctxWord")) + '</span>');
+  tags.forEach((tg) => { bits.push('<span class="tag">' + esc(tagLabel(tg)) + '</span>'); });
+  if (m.keyless) bits.push('<span class="tag ok">' + esc(t("tagKeyless")) + '</span>');
+  if (m.latency_ms != null) bits.push('<span class="tag ok">' + m.latency_ms + 'ms</span>');
+  bits.push('<span class="tag outline">' + esc(m.source === "live" ? t("srcLive") : t("srcCurated")) + '</span>');
+  if (m.note && m.note !== "$0" && m.note !== "free" && m.note !== "1M") bits.push('<span class="m-note">' + esc(m.note) + '</span>');
+  const hasName = m.name && m.name !== m.id;
+  const title = hasName ? '<div class="m-name">' + esc(m.name) + '</div><div class="m-id">' + esc(m.id) + '</div>'
+                         : '<div class="m-name mono">' + esc(m.id) + '</div>';
+  const eligible = fallbackEligible(providerById(m.p));
+  const isPicked = pickedIndex(m.p, m.id) >= 0;
+  const pick = eligible
+    ? '<label class="pickchk" title="' + esc(t("pickAria")) + '"><input type="checkbox" class="pickbox" data-pick-p="' + esc(m.p) + '" data-pick-id="' + esc(m.id) + '"' + (isPicked ? ' checked' : '') + ' aria-label="' + esc(t("pickAria")) + '" /></label>'
+    : '<span class="pickchk-disabled" title="' + esc(t("pickNotEligible")) + '"></span>';
+  return '<div class="mrow" role="button" tabindex="0" data-open data-p="' + esc(m.p) + '" data-id="' + esc(m.id) + '">' +
+    pick +
+    '<div class="m-main">' + title + '</div>' +
+    '<div class="m-meta">' + bits.join("") + '</div>' +
+    '<div class="m-actions">' +
+      '<button type="button" class="btn sm" data-open data-p="' + esc(m.p) + '" data-id="' + esc(m.id) + '">' + esc(t("btnCode")) + '</button>' +
+      '<button type="button" class="btn sm ghost" data-copy="' + esc(m.id) + '" aria-label="' + esc(t("btnId")) + '">' + esc(t("btnId")) + '</button>' +
+    '</div></div>';
+}
+function renderModels(){
+  const all = sortModels(filteredModels());
+  const shown = all.slice(0, ui.mPage * PAGE_SIZE);
+  const liveCount = all.filter((m) => m.source === "live").length;
+  const curCount = all.length - liveCount;
+  $("model-count").innerHTML = '<b>' + esc(t("modelCount", {n: all.length})) + '</b> · ' + esc(t("modelCountBreak", {live: liveCount, curated: curCount}));
+  $("model-list").innerHTML = shown.map(modelRowHTML).join("");
+  $("model-empty").hidden = all.length > 0;
+  const lm = $("load-more");
+  lm.hidden = all.length <= shown.length;
+  lm.textContent = t("loadMore", {shown: shown.length, total: all.length});
+}
+
+/* ========================================================== fallback chain builder (selected models) */
+function fallbackEntries(){
+  const out = [];
+  ui.picked.forEach((x) => {
+    const p = providerById(x.p);
+    if (!p || !findModel(x.p, x.id)) return;
+    let base = String(p.base || "").replace(/\/+$/, "");
+    let keyEnv = p.env || null;
+    if (p.id === "cloudflare"){
+      base = "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1";
+      keyEnv = p.env || "CF_API_TOKEN";
+    }
+    out.push({p: p.id, name: p.name, base, keyEnv, model: x.id, keyless: !keyEnv, grade: p.grade});
+  });
+  return out;
+}
+function fallbackPython(entries){
+  const rows = entries.map((e) =>
+    '    {"name": ' + pyStr(e.name) + ', "base_url": ' + pyStr(e.base) + ', "api_key_env": ' + (e.keyEnv ? pyStr(e.keyEnv) : "None") + ', "model": ' + pyStr(e.model) + '},'
+  ).join("\n");
+  return [
+    "import os",
+    "from openai import OpenAI",
+    "",
+    "CHAIN = [",
+    rows,
+    "]",
+    "",
+    "def chat(messages, chain=CHAIN, timeout=30):",
+    '    """Try models in order. On error or 429, automatically move to the next one."""',
+    "    last_error = None",
+    "    for i, c in enumerate(chain, 1):",
+    '        key = os.environ.get(c["api_key_env"]) if c["api_key_env"] else None',
+    '        if c["api_key_env"] and not key:',
+    `            print(f"[skip {i}/{len(chain)}] {c['name']}: {c['api_key_env']} not set")`,
+    "            continue",
+    '        base_url = c["base_url"].replace("{account_id}", os.environ.get("CF_ACCOUNT_ID", ""))',
+    "        try:",
+    '            client = OpenAI(base_url=base_url, api_key=key or "not-needed", timeout=timeout)',
+    '            res = client.chat.completions.create(model=c["model"], messages=messages)',
+    "            return res.choices[0].message.content",
+    "        except Exception as e:",
+    "            last_error = e",
+    '            status = getattr(e, "status_code", None)',
+    `            print(f"[fallback {i}/{len(chain)}] {c['name']} failed" + (f" (HTTP {status})" if status else "") + f": {e}")`,
+    "            # 429 / 5xx / timeout / network error -> try the next model",
+    "            continue",
+    '    raise RuntimeError(f"All endpoints failed: {last_error}")',
+    "",
+    'if __name__ == "__main__":',
+    '    print(chat([{"role": "user", "content": "hello"}]))'
+  ].join("\n");
+}
+function fallbackJs(entries){
+  const rows = entries.map((e) =>
+    "  { name: " + JSON.stringify(e.name) + ", baseUrl: " + JSON.stringify(e.base) + ", keyEnv: " + (e.keyEnv ? JSON.stringify(e.keyEnv) : "null") + ", model: " + JSON.stringify(e.model) + " },"
+  ).join("\n");
+  return [
+    "const CHAIN = [",
+    rows,
+    "];",
+    "",
+    "export async function chat(messages, chain = CHAIN, timeoutMs = 30000) {",
+    "  let lastError;",
+    "  for (let i = 0; i < chain.length; i++) {",
+    "    const c = chain[i];",
+    "    const key = c.keyEnv ? (typeof process !== \"undefined\" ? process.env[c.keyEnv] : globalThis[c.keyEnv]) : null;",
+    "    if (c.keyEnv && !key) {",
+    "      console.warn(`[skip ${i + 1}/${chain.length}] ${c.name}: ${c.keyEnv} not set`);",
+    "      continue;",
+    "    }",
+    "    const accountId = typeof process !== \"undefined\" ? process.env.CF_ACCOUNT_ID : globalThis.CF_ACCOUNT_ID;",
+    "    const baseUrl = c.baseUrl.replace(\"{account_id}\", accountId || \"\");",
+    "    const controller = new AbortController();",
+    "    const timer = setTimeout(() => controller.abort(), timeoutMs);",
+    "    try {",
+    "      const res = await fetch(baseUrl.replace(/\\/$/, \"\") + \"/chat/completions\", {",
+    "        method: \"POST\",",
+    "        headers: { \"Content-Type\": \"application/json\", ...(key ? { Authorization: \"Bearer \" + key } : {}) },",
+    "        body: JSON.stringify({ model: c.model, messages }),",
+    "        signal: controller.signal",
+    "      });",
+    "      if (!res.ok) throw new Error(\"HTTP \" + res.status);",
+    "      const json = await res.json();",
+    "      return json.choices[0].message.content;",
+    "    } catch (err) {",
+    "      lastError = err;",
+    "      console.warn(`[fallback ${i + 1}/${chain.length}] ${c.name} failed:`, err.message);",
+    "    } finally {",
+    "      clearTimeout(timer);",
+    "    }",
+    "  }",
+    "  throw new Error(`All endpoints failed: ${lastError}`);",
+    "}",
+    "",
+    "// Node 18+: node --input-type=module",
+    "// console.log(await chat([{ role: \"user\", content: \"hello\" }]));"
+  ].join("\n");
+}
+function fallbackPayload(){
+  const entries = fallbackEntries();
+  if (entries.length < 2) return {entries, python: "", js: "", ready: false};
+  const python = fallbackPython(entries);
+  const js = fallbackJs(entries);
+  COPY.fbPython = python;
+  COPY.fbJs = js;
+  return {entries, python, js, ready: true};
+}
+function renderSelbar(){
+  const bar = $("selbar");
+  if (!bar) return;
+  const entries = fallbackEntries();
+  const n = entries.length;
+  bar.hidden = n === 0;
+  document.body.classList.toggle("has-selbar", n > 0);
+  if (n === 0){ COPY.fbPython = ""; COPY.fbJs = ""; return; }
+  fallbackPayload();
+  $("sel-items").innerHTML = entries.map((e, i) =>
+    '<span class="sel-chip"><span class="sel-n">' + (i + 1) + '</span> ' + esc(e.name) + ' · <code>' + esc(e.model) + '</code>' +
+    '<button type="button" data-unpick="' + esc(e.p) + '" data-unpick-id="' + esc(e.model) + '" aria-label="' + esc(t("selClear")) + '">×</button></span>'
+  ).join("");
+  const ready = n >= 2;
+  ["sel-copy-py", "sel-copy-js"].forEach((id) => {
+    const b = $(id);
+    b.disabled = !ready;
+    b.title = ready ? "" : t("fbNeedTwo");
+    b.dataset.copyid = id === "sel-copy-py" ? "fbPython" : "fbJs";
+  });
+  if (fbOpen) renderFallbackSheet();
+}
+function renderFallbackSheet(){
+  if (!fbOpen) return;
+  const payload = fallbackPayload();
+  const n = payload.entries.length;
+  $("fb-title").textContent = n ? t("fbCodeTitle", {n}) : t("fbTitleSmall");
+  document.querySelectorAll("[data-fb-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.fbTab === ui.fbTab)));
+  const body = $("fb-body");
+  if (!payload.ready){
+    body.innerHTML = '<div class="fb-empty">' + esc(t("fbNeedTwo")) + '</div>';
+    $("fb-copy-py").disabled = true;
+    $("fb-copy-js").disabled = true;
+    return;
+  }
+  if (!$("fb-code")){
+    body.innerHTML = '<div class="codebox"><div class="codebox-head"><span id="fb-code-lang"></span>' +
+      '<button type="button" class="btn sm ghost" id="fb-copy-active">' + esc(t("copy")) + '</button></div>' +
+      '<pre class="code" id="fb-code"></pre></div>';
+  }
+  $("fb-copy-active").textContent = t("copy");
+  $("fb-code-lang").textContent = ui.fbTab === "js" ? t("fbJsLang") : t("fbPyLang");
+  $("fb-code").textContent = ui.fbTab === "js" ? payload.js : payload.python;
+  $("fb-copy-py").disabled = false;
+  $("fb-copy-js").disabled = false;
+  $("fb-copy-py").textContent = t("fbCopyPy");
+  $("fb-copy-js").textContent = t("fbCopyJs");
+}
+function openFallbackSheet(){
+  fbOpen = true;
+  $("fb-overlay").hidden = false;
+  document.body.style.overflow = "hidden";
+  renderFallbackSheet();
+}
+function closeFallbackSheet(){
+  fbOpen = false;
+  $("fb-overlay").hidden = true;
+  document.body.style.overflow = "";
+}
+
+/* ========================================================== providers view */
+function haystack(p){
+  return [p.name, p.cat, p.why, String(p.limits || "").replace(/<[^>]+>/g, " "), String(p.extra || "").replace(/<[^>]+>/g, " "), p.caveat, (p.tags || []).join(" "), p.base]
+    .join(" ").toLowerCase();
+}
+function filteredProviders(){
+  const q = ui.q.trim().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  return state.providers.filter((p) => {
+    if (ui.freeOnly && !isCardFree(p)) return false;
+    if (ui.tier === "own"){ if (!p.own) return false; }
+    else if (ui.tier !== "all" && p.tier !== ui.tier) return false;
+    if (ui.grades.size && !ui.grades.has(p.grade)) return false;
+    if (terms.length){
+      const hay = haystack(p);
+      if (!terms.every((tm) => hay.indexOf(tm) >= 0)) return false;
+    }
+    return true;
+  }).slice().sort((a, b) => (GRADE_ORDER[a.grade] == null ? 9 : GRADE_ORDER[a.grade]) - (GRADE_ORDER[b.grade] == null ? 9 : GRADE_ORDER[b.grade]));
+}
+function renderProviderTabs(){
+  const baseList = state.providers.filter((p) => {
+    if (ui.freeOnly && !isCardFree(p)) return false;
+    if (ui.grades.size && !ui.grades.has(p.grade)) return false;
+    const terms = ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length){ const hay = haystack(p); if (!terms.every((tm) => hay.indexOf(tm) >= 0)) return false; }
+    return true;
+  });
+  const counts = {all: baseList.length, own: 0, nokey: 0, free: 0, trial: 0, warn: 0};
+  baseList.forEach((p) => {
+    if (p.own) counts.own++;
+    if (counts[p.tier] != null) counts[p.tier]++;
+  });
+  const tabs = [
+    {k: "all", key: "tierTabAll"}, {k: "own", key: "tierTabOwn"}, {k: "nokey", key: "tierTabNokey"},
+    {k: "free", key: "tierTabFree"}, {k: "trial", key: "tierTabTrial"}, {k: "warn", key: "tierTabWarn"}
+  ];
+  $("tier-tabs").innerHTML = tabs.map((tb) =>
+    '<button type="button" class="tier-btn" data-tier="' + tb.k + '" aria-pressed="' + (ui.tier === tb.k) + '">' +
+      esc(t(tb.key)) + ' <span class="n">' + (counts[tb.k] || 0) + '</span></button>'
+  ).join("");
+  document.querySelectorAll("#grade-chips .chip").forEach((chip) => {
+    chip.setAttribute("aria-pressed", String(ui.grades.has(chip.dataset.grade)));
+    if (chip.dataset.grade === "주의") chip.textContent = t("gradeCaution");
+  });
+}
+function probeSummary(p){
+  const pr = p.probe;
+  if (pr && pr.kind === "catalog" && pr.status){
+    return t("probeCatalog", {status: pr.status, ms: pr.ms, free: pr.free, total: pr.total});
+  }
+  if (pr && pr.status) return t("probeHttp", {status: pr.status, ms: pr.ms});
+  return p.live_note ? localizeHtml(p.live_note) : "";
+}
+function providerCardHTML(p){
+  const defModel = pickModelFor(p, []);
+  const snip = buildSnippet(p, defModel);
+  if (snip){
+    COPY["pcurl:" + p.id] = snip.curl;
+    COPY["ppy:" + p.id] = snip.python;
+  }
+  const models = (p.models_top || p.models || []).slice(0, 3);
+  const curlNote = (!snip && p.curl && p.curl.length) ? p.curl.join("\n") : "";
+  if (curlNote) COPY["pnote:" + p.id] = curlNote;
+  const hasModels = state.models.some((m) => m.p === p.id);
+  const probe = probeSummary(p);
+  return '<article class="pcard" id="pcard-' + esc(p.id) + '">' +
+    '<div class="p-top"><div style="min-width:0"><div class="p-name">' + esc(p.name) + '</div>' +
+      (p.cat ? '<div class="p-cat">' + esc(p.cat) + '</div>' : '') + '</div>' +
+      '<div class="p-badges">' + (p.own ? '<span class="tag outline">' + esc(t("tierTabOwn")) + '</span>' : '') +
+        gradeBadge(p.grade) + '<span class="tag">' + esc(tierLabel(p.tier) || p.tier) + '</span></div></div>' +
+    (p.why ? '<p class="p-why">' + esc(p.why) + '</p>' : '') +
+    '<div class="p-status">' + barrierBadge(p.barrier) + liveBadge(p) +
+      (p.keyless ? '<span class="tag ok">' + esc(t("tagKeyless")) + '</span>' : '') + '</div>' +
+    '<dl class="p-kv">' +
+      '<dt>' + esc(t("kLimit")) + '</dt><dd>' + localizeHtml(p.limits || "—") + '</dd>' +
+      '<dt>' + esc(t("kModels")) + '</dt><dd>' + (models.length ? models.map((m) =>
+        '<div class="code-row"><code>' + esc(m.id) + (m.note ? ' <span class="faint">· ' + esc(m.note) + '</span>' : '') + '</code>' +
+        '<button type="button" class="btn sm ghost" data-copy="' + esc(m.id) + '">' + esc(t("copy")) + '</button></div>').join("") : "—") + '</dd>' +
+      (p.extra ? '<dt>' + esc(t("kNote")) + '</dt><dd>' + localizeHtml(p.extra) + '</dd>' : '') +
+      (probe ? '<dt>' + esc(t("kProbe")) + '</dt><dd class="faint">' + esc(probe) + '</dd>' : '') +
+      '<dt>' + esc(t("kBase")) + '</dt><dd><div class="code-row"><code>' + esc(p.base || "—") + '</code>' +
+        '<button type="button" class="btn sm ghost" data-copy="' + esc(p.base || "") + '">' + esc(t("copy")) + '</button></div></dd>' +
+    '</dl>' +
+    (snip ? '<div class="p-actions">' +
+        '<button type="button" class="btn sm" data-open data-p="' + esc(p.id) + '" data-id="' + esc(defModel) + '">' + esc(t("btnCodeView")) + '</button>' +
+        '<button type="button" class="btn sm" data-copyid="pcurl:' + esc(p.id) + '">' + esc(t("btnCopyCurl")) + '</button>' +
+        '<button type="button" class="btn sm" data-copyid="ppy:' + esc(p.id) + '">' + esc(t("btnCopyPython")) + '</button>' +
+        (hasModels ? '<button type="button" class="btn sm ghost" data-show-models="' + esc(p.id) + '">' + esc(t("btnShowModels")) + '</button>' : '') +
+      '</div>'
+    : (curlNote ? '<div class="note-box"><pre>' + esc(curlNote) + '</pre><button type="button" class="btn sm ghost" data-copyid="pnote:' + esc(p.id) + '">' + esc(t("copy")) + '</button></div>' :
+        (hasModels ? '<div class="p-actions"><button type="button" class="btn sm ghost" data-show-models="' + esc(p.id) + '">' + esc(t("btnShowModels")) + '</button></div>' : ''))) +
+    (p.caveat ? '<p class="p-caveat">' + esc(p.caveat) + '</p>' : '') +
+    '<div class="p-foot"><div class="p-tags">' + (p.tags || []).map((x) => '<span class="tag">' + esc(tagLabel(x)) + '</span>').join("") + '</div>' +
+      (p.src ? '<a href="' + esc(p.src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("srcLink")) + ' ↗</a>' : '') + '</div>' +
+  '</article>';
+}
+function renderProviders(){
+  renderProviderTabs();
+  const list = filteredProviders();
+  $("grid").innerHTML = list.map(providerCardHTML).join("");
+  $("pcount").innerHTML = '<b>' + esc(t("providerCount", {n: list.length})) + '</b> / ' + state.providers.length;
+  const empty = list.length === 0;
+  $("pempty").hidden = !empty;
+  if (empty){
+    const freeHint = ui.freeOnly && (ui.tier === "trial" || ui.tier === "warn" || ui.grades.has("주의"));
+    $("pempty-text").textContent = freeHint ? t("emptyProvidersFree") : t("emptyProviders");
+    $("pempty-free-off").hidden = !ui.freeOnly;
+  }
+}
+
+/* ========================================================== chain tab */
 const PRESETS = {
-  mine:    {label: "🔑 내 키만", head: "내 보유 키만 · Groq → OpenRouter → Gemini → NVIDIA → Cloudflare(+Mistral 주의)", order: ["groq","openrouter","gemini","nvidia","cloudflare","mistral"]},
-  nokey:   {label: "🚀 키 없이 즉시", head: "가입·키 없이 지금 200인 것만 (지연 순)", order: ["ovh","pollinations","kilo"], keylessOnly: true},
-  coding:  {label: "💻 오늘 코딩", head: "코딩 특화 순", order: ["groq","openrouter","zai","nvidia","kilo"], tags: ["코딩"]},
-  reason:  {label: "🧠 긴 추론", head: "큰 컨텍스트 · 추론 우선", order: ["openrouter","gemini","nvidia","groq"], tags: ["추론"]},
-  bot:     {label: "🤖 봇·자동화", head: "RPD 넉넉 + 실패 시 무료 폴백", order: ["groq","pollinations","ovh","openrouter"], tags: ["추론"]},
-  claude:  {label: "🎯 클로드 필요", head: "Claude API는 유료 → Kiro(IDE/CLI) + 코드 체인 대체", order: ["openrouter","gemini","groq"], tags: ["추론"]}
+  mine:   {labelKey: "presetMine", headKey: "presetMineHead", order: ["groq", "openrouter", "gemini", "nvidia", "cloudflare", "mistral"]},
+  nokey:  {labelKey: "presetNokey", headKey: "presetNokeyHead", order: ["ovh", "pollinations", "kilo"], keylessOnly: true},
+  coding: {labelKey: "presetCoding", headKey: "presetCodingHead", order: ["groq", "openrouter", "zai", "nvidia", "kilo"], tags: ["코딩"]},
+  reason: {labelKey: "presetReason", headKey: "presetReasonHead", order: ["openrouter", "gemini", "nvidia", "groq"], tags: ["추론"]},
+  bot:    {labelKey: "presetBot", headKey: "presetBotHead", order: ["groq", "pollinations", "ovh", "openrouter"], tags: ["추론"]},
+  claude: {labelKey: "presetClaude", headKey: "presetClaudeHead", order: ["openrouter", "gemini", "groq"], tags: ["추론"]}
 };
 let activePreset = "mine";
 
-function renderPresets(){
-  const wrap = $("purposes");
-  wrap.innerHTML = Object.keys(PRESETS).map((k) =>
-    '<button data-preset="' + k + '" aria-pressed="' + (k === activePreset) + '">' + esc(PRESETS[k].label) + '</button>'
-  ).join("");
-}
-function renderSitu(){
-  const items = [
-    {k: "coding", t: "오늘 코딩", one: "Groq gpt-oss-120b 1순위 → OpenRouter :free 코딩 모델", cls: "s"},
-    {k: "reason", t: "긴 추론", one: "1M 컨텍스트 무료(Nemotron Ultra·Gemini Flash) 우선", cls: "s"},
-    {k: "bot", t: "봇에 물릴 때", one: "RPD 1,000 + 무료 폴백(OVH·Pollinations) 뒤에", cls: "a"},
-    {k: "claude", t: "클로드 필요", one: "Kiro Free(월 50) → 없으면 Gemini/OpenRouter 대체", cls: "b"},
-    {k: "mine", t: "내 키만으로", one: "가입·카드 추가 없이 지금 가진 6키 + Kiro", cls: "s"},
-    {k: "nokey", t: "키 없이 즉시", one: "OVH·Pollinations 지금 200 — 브라우저에서도", cls: "a"}
-  ];
-  $("situ-cards").innerHTML = items.map((it) =>
-    '<article class="mini ' + it.cls + '">' +
-      '<h3>' + esc(it.t) + '</h3>' +
-      '<p class="oneline">' + esc(it.one) + '</p>' +
-      '<div class="row" style="margin-top:auto"><button class="go" data-preset="' + it.k + '">이 조합으로 생성 →</button></div>' +
+function renderSpotlight(){
+  const list = (state.data && state.data.spotlight) || [];
+  $("spotlight").innerHTML = list.map((s) =>
+    '<article class="pick">' +
+      '<div class="pick-head">' + gradeBadge(s.grade) + barrierBadge(s.barrier) + '<span class="pick-model">' + esc(s.model) + '</span></div>' +
+      '<p class="pick-route"><b>' + esc(s.route) + '</b> — ' + esc(s.what) + '</p>' +
+      '<p class="pick-caveat">' + esc(s.caveat) + '</p>' +
+      '<div class="pick-foot"><a href="' + esc(s.href) + '" target="_blank" rel="noopener noreferrer">' + esc(s.href_label) + ' ↗</a></div>' +
     '</article>'
   ).join("");
 }
-
-/* ========================================================== chain + code */
+function renderOwn(){
+  $("own-body").innerHTML = OWN_IDS.map((id) => {
+    const p = providerById(id);
+    if (!p) return "";
+    const role = t("role_" + id);
+    const why = t("why_" + id);
+    const model = pickModelFor(p, id === "gemini" ? ["비전"] : id === "nvidia" ? ["추론"] : ["코딩", "추론"]);
+    const isKiro = id === "kiro";
+    const base = isKiro ? "kiro.dev (CLI)" : p.base;
+    const keyName = p.env ? p.env : (isKiro ? t("kLogin") : t("kNoKey"));
+    const status = isKiro ? '<span class="tag outline">IDE/CLI</span>' : liveBadge(p);
+    const warn = id === "mistral" ? ' <span class="tag warn">' + esc(t("kWarnBadge")) + '</span>' : "";
+    const link = isKiro
+      ? '<a href="https://kiro.dev/downloads" target="_blank" rel="noopener noreferrer" style="font-size:11px">' + esc(t("kInstall")) + '</a>'
+      : (p.src ? '<a href="' + esc(p.src.url) + '" target="_blank" rel="noopener noreferrer" style="font-size:11px">' + esc(t("kDocs")) + '</a>' : '');
+    return '<article class="own-card">' +
+      '<div class="own-top"><span class="own-role">' + esc(role) + '</span>' + warn +
+        '<span class="own-pname">· ' + esc(p.name) + '</span><span class="own-status">' + status + '</span></div>' +
+      '<dl class="own-kv">' +
+        '<dt>' + esc(t("kModel")) + '</dt><dd><code>' + esc(model || "—") + '</code>' +
+          (model ? '<button type="button" class="btn sm ghost" data-copy="' + esc(model) + '">' + esc(t("copy")) + '</button>' : '') + '</dd>' +
+        '<dt>' + esc(t("kBase")) + '</dt><dd><code>' + esc(base || "—") + '</code>' +
+          '<button type="button" class="btn sm ghost" data-copy="' + esc(base || "") + '">' + esc(t("copy")) + '</button></dd>' +
+        '<dt>' + esc(t("kKey")) + '</dt><dd><code>' + esc(keyName) + '</code><span class="faint">' + esc(why) + '</span>' + link + '</dd>' +
+      '</dl></article>';
+  }).join("");
+}
+function renderPresets(){
+  $("purposes").innerHTML = Object.keys(PRESETS).map((k) =>
+    '<button type="button" class="seg-btn" data-preset="' + k + '" aria-pressed="' + (k === activePreset) + '">' + esc(t(PRESETS[k].labelKey)) + '</button>'
+  ).join("");
+}
 function chainFor(key){
   const preset = PRESETS[key] || PRESETS.mine;
   const nodes = [];
   const myBase = ($("my-base") && $("my-base").value || "").trim();
   const myModel = ($("my-model") && $("my-model").value || "").trim();
-  if (myBase && (key !== "nokey")){
-    nodes.push({name: "내 엔드포인트", base: myBase, model: myModel || "local-model",
-      env: null, keyless: true, note: "ai-runner / haru 등", own: true});
-  }
+  const myFirst = $("my-first") ? $("my-first").checked : true;
+  const myNode = {name: t("myEndpointLabel").split(" —")[0], base: myBase, model: myModel || "local-model", env: null, keyless: true, note: "", own: true};
+  if (myBase && key !== "nokey" && myFirst) nodes.push(myNode);
   preset.order.forEach((id) => {
     const p = providerById(id);
     if (!p) return;
@@ -822,29 +2081,30 @@ function chainFor(key){
     let model = pickModelFor(p, preset.tags);
     if (!model && p.keyless) model = "kilo-auto/free";
     if (!model) return;
-    nodes.push({name: p.name, base: p.id === "cloudflare" ? "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1" : p.base, model,
-      env: p.env, keyless: !!p.keyless, note: p.id === "cloudflare" ? "계정 ID 치환" : (p.keyless ? "키 없이" : (p.env || "")),
-      grade: p.grade, warn: id === "mistral" || p.tier === "warn"});
+    nodes.push({
+      name: p.name,
+      base: p.id === "cloudflare" ? "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1" : p.base,
+      model, env: p.env, keyless: !!p.keyless,
+      note: p.id === "cloudflare" ? "account_id" : (p.keyless ? t("tagKeyless") : (p.env || "")),
+      grade: p.grade, warn: id === "mistral" || p.tier === "warn", pid: p.id
+    });
   });
+  if (myBase && key !== "nokey" && !myFirst) nodes.push(myNode);
   if (key === "nokey"){
-    // 키 없이 프리셋은 지금 실측된 지연 순으로 정렬(측정 안 된 것은 뒤로)
     nodes.sort((a, b) => latencyOf(a) - latencyOf(b));
   }
   return {preset, nodes};
 }
 function latencyOf(node){
-  const id = (node.base || "").indexOf("ovh") >= 0 ? "ovh" :
+  const id = node.pid || ((node.base || "").indexOf("ovh") >= 0 ? "ovh" :
              (node.base || "").indexOf("pollinations") >= 0 ? "pollinations" :
-             (node.base || "").indexOf("kilo") >= 0 ? "kilo" : null;
+             (node.base || "").indexOf("kilo") >= 0 ? "kilo" : null);
   const c = id && state.chats[id];
   return c && c.ok ? c.ms : 99999;
 }
-
 function pyCode(nodes){
   const rows = nodes.map((n) =>
-    '    {"name": "%s", "base": "%s", "model": "%s", "key_env": %s},'
-      .replace("%s", n.name).replace("%s", n.base.replace(/\/$/, ""))
-      .replace("%s", n.model).replace("%s", n.env ? '"' + n.env + '"' : "None")
+    '    {"name": ' + pyStr(n.name) + ', "base": ' + pyStr(String(n.base).replace(/\/$/, "")) + ', "model": ' + pyStr(n.model) + ', "key_env": ' + (n.env ? pyStr(n.env) : "None") + '},'
   ).join("\n");
   return [
     "import json, os, urllib.request, urllib.error",
@@ -854,16 +2114,16 @@ function pyCode(nodes){
     "]",
     "",
     "def chat(messages, chain=CHAIN, timeout=60):",
-    '    """앞에서부터 시도. 키가 없는 항목은 건너뛰고, 실패하면 다음으로 넘어간다."""',
+    '    """Try endpoints in order. Skip entries with no key; on failure, move to the next."""',
     "    last = None",
     "    for p in chain:",
     '        key = os.environ.get(p["key_env"]) if p["key_env"] else None',
     '        if p["key_env"] and not key:',
-    '            print(f\'[skip] {p["name"]}: {p["key_env"]} 없음\')',
+    '            print(f\'[skip] {p["name"]}: {p["key_env"]} not set\')',
     "            continue",
     '        body = json.dumps({"model": p["model"], "messages": messages}).encode()',
-    "        headers = {\"Content-Type\": \"application/json\"}",
-    '        if key:',
+    '        headers = {"Content-Type": "application/json"}',
+    "        if key:",
     '            headers["Authorization"] = "Bearer " + key',
     '        url = p["base"].rstrip("/") + "/chat/completions"',
     "        try:",
@@ -871,20 +2131,17 @@ function pyCode(nodes){
     "            with urllib.request.urlopen(req, timeout=timeout) as r:",
     '                return json.load(r)["choices"][0]["message"]["content"]',
     "        except Exception as e:",
-    '            last = e',
-    '            print(f\'[fallback] {p["name"]} 실패: {e}\')',
-    "    raise RuntimeError(f\"모든 엔드포인트 실패: {last}\")",
+    "            last = e",
+    '            print(f\'[fallback] {p["name"]} failed: {e}\')',
+    '    raise RuntimeError(f"All endpoints failed: {last}")',
     "",
     'if __name__ == "__main__":',
-    '    print(chat([{"role": "user", "content": "안녕"}], timeout=30))'
+    '    print(chat([{"role": "user", "content": "hello"}], timeout=30))'
   ].join("\n");
 }
-
 function jsCode(nodes){
   const rows = nodes.map((n) =>
-    '  {name: "%s", base: "%s", model: "%s", keyEnv: %s},'
-      .replace("%s", n.name).replace("%s", n.base.replace(/\/$/, ""))
-      .replace("%s", n.model).replace("%s", n.env ? '"' + n.env + '"' : "null")
+    "  {name: " + JSON.stringify(n.name) + ", base: " + JSON.stringify(String(n.base).replace(/\/$/, "")) + ", model: " + JSON.stringify(n.model) + ", keyEnv: " + (n.env ? JSON.stringify(n.env) : "null") + "},"
   ).join("\n");
   return [
     "const CHAIN = [",
@@ -896,48 +2153,47 @@ function jsCode(nodes){
     "  for (const p of chain) {",
     "    const key = p.keyEnv ? process.env[p.keyEnv] : null;",
     "    if (p.keyEnv && !key) {",
-    '      console.log(`[skip] ${p.name}: ${p.keyEnv} 없음`);',
+    "      console.log(`[skip] ${p.name}: ${p.keyEnv} not set`);",
     "      continue;",
     "    }",
     "    try {",
     '      const res = await fetch(p.base.replace(/\\/$/, "") + "/chat/completions", {',
     '        method: "POST",',
     '        headers: { "Content-Type": "application/json", ...(key ? { Authorization: "Bearer " + key } : {}) },',
-    '        body: JSON.stringify({ model: p.model, messages })',
+    "        body: JSON.stringify({ model: p.model, messages })",
     "      });",
     '      if (!res.ok) throw new Error("HTTP " + res.status);',
     "      const json = await res.json();",
-    '      return json.choices[0].message.content;',
+    "      return json.choices[0].message.content;",
     "    } catch (err) {",
     "      last = err;",
-    "      console.warn(`[fallback] ${p.name} 실패:`, err.message);",
+    "      console.warn(`[fallback] ${p.name} failed:`, err.message);",
     "    }",
     "  }",
-    "  throw new Error(`모든 엔드포인트 실패: ${last}`);",
+    "  throw new Error(`All endpoints failed: ${last}`);",
     "}"
   ].join("\n");
 }
-
 function renderGenerator(){
   const {preset, nodes} = chainFor(activePreset);
-  $("chain-note").textContent = "· " + preset.head;
+  $("chain-note").textContent = "· " + t(preset.headKey);
   const kiroNote = activePreset === "claude" ?
-    '<li style="border-style:dashed"><span class="n" style="background:rgba(199,166,255,.16);color:#e0d3ff">★</span><div>' +
-      '<div class="ttl">Kiro Free — Claude Sonnet 4.5 <span class="bdg own sm">API 아님</span></div>' +
-      '<div class="meta"><span class="dim">IDE/CLI 전용 · 월 50크레딧 · 카드 없음 — 아래 체인은 API 대체용</span>' +
-      '<a href="https://kiro.dev/pricing/" target="_blank" rel="noopener noreferrer">가격 ↗</a></div></div></li>' : "";
+    '<li class="dashed"><span class="n">★</span><div class="body">' +
+      '<div class="ttl">' + esc(t("kiroNoteTitle")) + ' <span class="tag outline">' + esc(t("kiroBadge")) + '</span></div>' +
+      '<div class="meta"><span class="faint">' + esc(t("kiroNoteMeta")) + '</span>' +
+      '<a href="https://kiro.dev/pricing/" target="_blank" rel="noopener noreferrer">' + esc(t("kiroPrice")) + ' ↗</a></div></div></li>' : "";
   $("chain").innerHTML = kiroNote + (nodes.length ? nodes.map((n, i) =>
-    '<li><span class="n">' + (i + 1) + '</span><div>' +
-      '<div class="ttl">' + esc(n.name) + (n.warn ? ' <span class="bdg warn sm">주의</span>' : '') +
-        (n.keyless ? ' <span class="bdg nokey sm">키 없이</span>' : '') +
+    '<li><span class="n">' + (i + 1) + '</span><div class="body">' +
+      '<div class="ttl">' + esc(n.name) + (n.warn ? ' <span class="tag warn">' + esc(t("kWarnBadge")) + '</span>' : '') +
+        (n.keyless && !n.own ? ' <span class="tag ok">' + esc(t("tagKeyless")) + '</span>' : '') +
         (n.grade ? gradeBadge(n.grade) : '') + '</div>' +
-      '<div class="meta"><span class="mono">' + esc(n.model) + '</span>' +
-        '<button class="cp sm" data-copy="' + esc(n.model) + '">모델</button>' +
-        '<span class="dim mono">' + esc(n.base) + '</span>' +
-        '<button class="cp sm" data-copy="' + esc(n.base) + '">Base</button>' +
-        (n.env ? '<span class="bdg sm">' + esc(n.env) + '</span><button class="cp sm" data-copy="' + esc(n.env) + '">키명</button>' : '') +
+      '<div class="meta"><code>' + esc(n.model) + '</code>' +
+        '<button type="button" class="btn sm ghost" data-copy="' + esc(n.model) + '">' + esc(t("copyModel")) + '</button>' +
+        '<span class="faint mono" style="font-size:11px;word-break:break-all">' + esc(n.base) + '</span>' +
+        '<button type="button" class="btn sm ghost" data-copy="' + esc(n.base) + '">' + esc(t("copyBase")) + '</button>' +
+        (n.env ? '<span class="tag outline">' + esc(n.env) + '</span><button type="button" class="btn sm ghost" data-copy="' + esc(n.env) + '">' + esc(t("copyKeyName")) + '</button>' : '') +
       '</div></div></li>'
-  ).join("") : '<li><span class="n">!</span><div>조건에 맞는 엔드포인트가 없습니다. 프리셋을 바꿔 보세요.</div></li>');
+  ).join("") : '<li><span class="n">!</span><div class="body">' + esc(t("chainEmpty")) + '</div></li>');
 
   const py = pyCode(nodes);
   const js = jsCode(nodes);
@@ -947,133 +2203,14 @@ function renderGenerator(){
   COPY.chain = nodes.map((n, i) => (i + 1) + ". " + n.name + " · " + n.model + " · " + n.base).join("\n");
 
   $("shortcut-body").innerHTML = nodes.map((n, i) =>
-    '<tr><td class="num dim">' + (i + 1) + '</td>' +
-    '<td><span class="mono">' + esc(n.base) + '</span> <button class="cp" data-copy="' + esc(n.base) + '">복사</button></td>' +
-    '<td><span class="mono">' + esc(n.model) + '</span> <button class="cp" data-copy="' + esc(n.model) + '">복사</button></td>' +
-    '<td class="mono dim">' + esc(n.env || "—") + '</td></tr>'
+    '<tr><td class="num faint">' + (i + 1) + '</td>' +
+    '<td><code>' + esc(n.base) + '</code> <button type="button" class="btn sm ghost" data-copy="' + esc(n.base) + '">' + esc(t("copy")) + '</button></td>' +
+    '<td><code>' + esc(n.model) + '</code> <button type="button" class="btn sm ghost" data-copy="' + esc(n.model) + '">' + esc(t("copy")) + '</button></td>' +
+    '<td class="mono faint" style="font-family:var(--mono)">' + esc(n.env || "—") + '</td></tr>'
   ).join("");
 
-  document.querySelectorAll("#purposes button").forEach((b) =>
+  document.querySelectorAll("#purposes .seg-btn").forEach((b) =>
     b.setAttribute("aria-pressed", String(b.dataset.preset === activePreset)));
-}
-
-/* ========================================================== model table */
-const mstate = {q: "", p: "all", tags: new Set(), sort: "ctx", dir: -1, extra: false};
-
-function renderModelSelect(){
-  const ids = [...new Set(state.models.map((m) => m.p))];
-  const opts = ['<option value="all">전체 제공사</option>'].concat(
-    ids.sort().map((id) => {
-      const p = providerById(id);
-      return '<option value="' + esc(id) + '">' + esc(p ? p.name : id) + '</option>';
-    })
-  );
-  $("msel").innerHTML = opts.join("");
-}
-
-function renderModels(){
-  const q = mstate.q.toLowerCase();
-  let rows = state.models.filter((m) => {
-    if (mstate.p !== "all" && m.p !== mstate.p) return false;
-    if (!mstate.tags.has("extra") && (m.out || []).indexOf("text") < 0) return false;
-    if (mstate.tags.has("nokey") && !m.keyless) return false;
-    if (mstate.tags.has("live") && m.latency_ms == null) return false;
-    for (const t of mstate.tags){
-      if (["nokey", "live", "extra"].indexOf(t) >= 0) continue;
-      if ((m.tags || []).indexOf(t) < 0) return false;
-    }
-    if (q){
-      const hay = (m.id + " " + (m.name || "") + " " + (m.pn || "")).toLowerCase();
-      if (hay.indexOf(q) < 0) return false;
-    }
-    return true;
-  });
-  const dir = mstate.dir;
-  rows.sort((a, b) => {
-    if (mstate.sort === "ctx") return dir * ((a.ctx || 0) - (b.ctx || 0));
-    if (mstate.sort === "latency") return dir * ((a.latency_ms == null ? 1e9 : a.latency_ms) - (b.latency_ms == null ? 1e9 : b.latency_ms));
-    if (mstate.sort === "pn") return dir * String(a.pn || "").localeCompare(String(b.pn || ""));
-    return dir * String(a.id).localeCompare(String(b.id));
-  });
-  $("mcount").innerHTML = "<b>" + rows.length + "</b> / " + state.models.length + "개 모델";
-  $("mbody").innerHTML = rows.map((m) => {
-    const mods = (m.in || []).join("+");
-    return '<tr>' +
-      '<td class="nm"><span class="mono">' + esc(m.id) + '</span></td>' +
-      '<td>' + esc(m.pn) + (m.keyless ? ' <span class="bdg nokey sm">키X</span>' : '') + '</td>' +
-      '<td class="num">' + fmtCtx(m.ctx) + '</td>' +
-      '<td class="dim" style="font-size:11px">' + esc(mods) + '</td>' +
-      '<td class="num">' + (m.latency_ms != null ? '<span class="bdg live sm">' + m.latency_ms + 'ms</span>' : '<span class="dim">—</span>') + '</td>' +
-      '<td>' + (m.tags || []).map((t) => '<span class="tg">' + esc(t) + '</span>').join(" ") + '</td>' +
-      '<td><button class="cp" data-copy="' + esc(m.id) + '">복사</button></td>' +
-    '</tr>';
-  }).join("");
-  document.querySelectorAll("#mtable th").forEach((th) => {
-    const arr = th.querySelector(".arr");
-    if (!arr) return;
-    arr.textContent = th.dataset.sort === mstate.sort ? (mstate.dir > 0 ? "▲" : "▼") : "";
-  });
-}
-
-/* ========================================================== providers */
-let activeTier = "all";
-const activeGrades = new Set();
-
-function haystack(p){
-  return [p.name, p.cat, p.why, p.limits, p.extra || "", p.caveat, (p.tags || []).join(" "), p.base]
-    .join(" ").toLowerCase().replace(/<[^>]+>/g, " ");
-}
-
-function cardHTML(p){
-  const t = p.tier;
-  const models = (p.models_top || p.models || []).slice(0, 3);
-  const curl = (p.curl || [""]).join("\n");
-  return '<article class="card" data-tier="' + esc(t) + '">' +
-    '<div class="card-top"><div><div class="nm">' + esc(p.name) + '</div>' +
-      '<div class="cat">' + esc(p.cat) + '</div></div>' +
-      '<div class="badges">' + (p.own ? '<span class="bdg own">보유</span>' : '') +
-        gradeBadge(p.grade) + '<span class="bdg ' + esc(t) + '">' + esc(TIER_LABEL[t] || t) + '</span></div></div>' +
-    (p.why ? '<p class="oneline">' + esc(p.why) + '</p>' : '') +
-    '<div style="display:flex;gap:4px;flex-wrap:wrap">' + barrierBadge(p.barrier) + liveBadge(p) +
-      (p.keyless ? '<span class="bdg nokey sm">키 없이</span>' : '') + '</div>' +
-    '<dl class="kv">' +
-      '<dt>한도</dt><dd>' + p.limits + '</dd>' +
-      '<dt>모델</dt><dd>' + models.map((m) =>
-        '<div class="code-row"><code>' + esc(m.id) + (m.note ? ' <span style="opacity:.45">· ' + esc(m.note) + '</span>' : '') +
-        '</code><button class="cp" data-copy="' + esc(m.id) + '">복사</button></div>').join("") + '</dd>' +
-      (p.extra ? '<dt>메모</dt><dd>' + p.extra + '</dd>' : '') +
-      (p.live_note ? '<dt>실측</dt><dd class="dim">' + esc(p.live_note) + '</dd>' : '') +
-    '</dl>' +
-    '<div><p class="lbl">Base URL</p><div class="code-row"><code>' + esc(p.base) + '</code>' +
-      '<button class="cp" data-copy="' + esc(p.base) + '">복사</button></div></div>' +
-    (curl ? '<div><p class="lbl">호출 예시</p><div class="code-row"><code>' + esc((p.curl || [""])[0]) + '</code>' +
-      '<button class="cp" data-copy="' + esc(curl) + '">전체</button></div></div>' : '') +
-    '<div class="oneline" style="font-size:11.5px;color:var(--warn)">' + p.caveat + '</div>' +
-    '<div class="src"><div class="tags">' + (p.tags || []).map((x) => '<span class="tg">' + esc(x) + '</span>').join("") + '</div>' +
-      (p.src ? '<a href="' + esc(p.src.url) + '" target="_blank" rel="noopener noreferrer">출처 ↗</a>' : '') +
-    '</div></article>';
-}
-
-function renderProviders(){
-  const q = ($("pq").value || "").trim().toLowerCase();
-  const list = state.providers.filter((p) => {
-    if (activeTier === "own" && !p.own) return false;
-    if (activeTier !== "all" && activeTier !== "own" && p.tier !== activeTier) return false;
-    if (activeGrades.size && !activeGrades.has(p.grade)) return false;
-    if (q && haystack(p).indexOf(q) < 0) return false;
-    return true;
-  });
-  $("grid").innerHTML = list.map(cardHTML).join("");
-  $("pempty").hidden = list.length > 0;
-  $("pcount").innerHTML = "<b>" + list.length + "</b> / " + state.providers.length + "곳 표시";
-  document.querySelectorAll("#tabs .tab").forEach((tab) => {
-    const k = tab.dataset.tier;
-    const n = k === "all" ? state.providers.length
-      : k === "own" ? state.providers.filter((p) => p.own).length
-      : state.providers.filter((p) => p.tier === k).length;
-    const el = tab.querySelector(".n");
-    if (el) el.textContent = n;
-  });
 }
 
 /* ========================================================== probe log */
@@ -1088,140 +2225,420 @@ function renderLog(){
       status: c.status,
       ms: c.ms,
       cors: c.cors,
-      result: c.browserError ? "브라우저: " + c.browserError
-        : (c.free != null ? "무료 " + c.free + " / 전체 " + (c.total == null ? "—" : c.total) : "—")
+      result: c.browserError ? t("logBrowserErr", {err: c.browserError})
+        : (c.free != null ? t("logFree", {free: c.free, total: c.total == null ? "—" : c.total}) : "—")
     });
   });
   Object.keys(state.chats || {}).forEach((id) => {
     const c = state.chats[id];
     rows.push({
       target: "chat · " + ((providerById(id) || {}).name || id),
-      url: c.url || (providerById(id) || {}).chat_probe ? "" : "",
+      url: c.url || "",
       status: c.status, ms: c.ms, cors: c.cors,
-      result: c.ok ? "200 OK · " + (c.sample || "").slice(0, 40) : (c.error || "실패")
+      result: c.ok ? t("logOk", {sample: (c.sample || "").slice(0, 40)}) : (c.error || t("logFailed"))
     });
   });
   $("logbody").innerHTML = rows.map((r) =>
-    '<tr><td class="nm">' + esc(r.target) + '</td>' +
-    '<td class="dim mono" style="font-size:10.5px">' + esc(r.url) + '</td>' +
-    '<td class="num">' + (r.status === 200 ? '<span class="bdg live sm">200</span>' : '<span class="bdg dead sm">' + esc(r.status || "—") + '</span>') + '</td>' +
+    '<tr><td>' + esc(r.target) + '</td>' +
+    '<td class="faint mono" style="font-size:10.5px;font-family:var(--mono)">' + esc(r.url) + '</td>' +
+    '<td class="num">' + (r.status === 200 ? '<span class="tag ok">200</span>' : '<span class="tag bad">' + esc(r.status || "—") + '</span>') + '</td>' +
     '<td class="num">' + fmtMs(r.ms) + '</td>' +
-    '<td class="dim" style="font-size:11px">' + esc(r.cors || "—") + '</td>' +
-    '<td class="dim" style="font-size:11px">' + esc(r.result) + '</td></tr>'
+    '<td class="faint" style="font-size:11px">' + esc(r.cors || "—") + '</td>' +
+    '<td class="faint" style="font-size:11px">' + esc(String(r.result).slice(0, 140)) + '</td></tr>'
   ).join("");
 }
 
-/* ========================================================== render all */
-function mergeLive(){
-  state.providers.forEach((p) => {
-    const c = state.chats[p.id];
-    if (c) p.chat_probe = {status: c.status, ms: c.ms, ok: c.ok, model: c.model, sample: c.sample, cors: c.cors, browser: !!c.browser};
-    const cat = state.cats[p.id];
-    if (cat && cat.browser){
-      const rows = state.models.filter((m) => m.p === p.id);
-      p.probe = {kind: "catalog", status: cat.status, ms: cat.ms, free: rows.length, total: cat.total, cors: cat.cors, browser: true};
-      p.live_note = "브라우저 실측 HTTP " + cat.status + " · " + cat.ms + "ms · 무료 " + rows.length + "종";
-      if (CURATED_FIRST.indexOf(p.id) < 0){
-        const sel = rows.filter((m) => m.in.indexOf("text") >= 0 && m.out.indexOf("text") >= 0 && !/lyria|tts|whisper|embed|bge|stable-diffusion|nvr-|guard|rerank|clip|parse/i.test(m.id));
-        p.models_top = (sel.length ? sel : rows).slice().sort((a, b) => (b.ctx || 0) - (a.ctx || 0)).slice(0, 3)
-          .map((m) => ({id: m.id, note: m.ctx ? fmtCtx(m.ctx) : ""}));
-      }
-    }
-  });
+/* ========================================================== tab counts / views */
+function renderTabCounts(){
+  $("n-models").textContent = filteredModels().length;
+  const q = ui.q.trim().toLowerCase();
+  const terms = q.split(/\s+/).filter(Boolean);
+  const pcount = state.providers.filter((p) => {
+    if (ui.freeOnly && !isCardFree(p)) return false;
+    if (terms.length){ const hay = haystack(p); if (!terms.every((tm) => hay.indexOf(tm) >= 0)) return false; }
+    return true;
+  }).length;
+  $("n-providers").textContent = pcount;
 }
-
 function renderAll(){
+  buildModels();
   mergeLive();
   renderStats();
+  renderProviderSelect();
+  renderModels();
+  renderProviders();
   renderSpotlight();
   renderOwn();
   renderPresets();
-  renderSitu();
   renderGenerator();
-  renderModelSelect();
-  renderModels();
-  renderProviders();
   renderLog();
-  $("models-lead").textContent = state.models.length + "종 · " + new Set(state.models.map((m) => m.p)).size + "개 제공사 카탈로그에서 실시간 추출";
+  renderTabCounts();
+  syncChips();
+  syncFreeToggle();
+  renderSelbar();
+  if (fbOpen) renderFallbackSheet();
+}
+function renderActiveView(){
+  if (ui.tab === "models") renderModels();
+  else if (ui.tab === "providers") renderProviders();
+  else if (ui.tab === "chain"){ renderSpotlight(); renderOwn(); renderPresets(); renderGenerator(); }
+  renderTabCounts();
+  renderSelbar();
+}
+function setTab(tab, opts){
+  if (["models", "providers", "chain", "test"].indexOf(tab) < 0) tab = "models";
+  ui.tab = tab;
+  document.body.dataset.tab = tab;
+  ["models", "providers", "chain", "test"].forEach((v) => { $("view-" + v).hidden = v !== tab; });
+  document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  try {
+    if (history.replaceState) history.replaceState(null, "", tab === "models" ? (location.pathname + location.search) : ("#" + tab));
+  } catch (e) {}
+  if (!opts || !opts.noRender) renderActiveView();
+}
+function syncFreeToggle(){
+  const cb = $("free-only");
+  cb.checked = ui.freeOnly;
+  $("free-toggle").classList.toggle("is-on", ui.freeOnly);
 }
 
-/* ========================================================== events */
-document.addEventListener("click", (e) => {
-  const presetBtn = e.target.closest("[data-preset]");
-  if (presetBtn){
-    activePreset = presetBtn.dataset.preset;
-    renderPresets();
-    renderGenerator();
-    if (e.target.classList.contains("go")) $("gen").scrollIntoView({behavior: "smooth", block: "start"});
-    return;
+/* ========================================================== sheet */
+function openSheet(pId, modelId){
+  const p = providerById(pId);
+  if (!p) return;
+  const m = findModel(pId, modelId);
+  const snip = buildSnippet(p, modelId);
+  $("sheet-prov").innerHTML = '<span>' + esc(p.name) + '</span>' + gradeBadge(p.grade) +
+    '<span class="tag">' + esc(tierLabel(p.tier) || p.tier) + '</span>' +
+    (p.keyless ? '<span class="tag ok">' + esc(t("tagKeyless")) + '</span>' : "");
+  $("sheet-title").textContent = modelId || p.name;
+  const bits = [];
+  if (m){
+    if (m.ctx) bits.push('<span class="tag outline">' + esc(fmtCtx(m.ctx)) + ' ' + esc(t("ctxWord")) + '</span>');
+    bits.push('<span class="tag outline mono">' + esc((m.in || []).join("+") + " → " + (m.out || []).join("+")) + '</span>');
+    modelTags(m).forEach((tg) => bits.push('<span class="tag">' + esc(tagLabel(tg)) + '</span>'));
+    bits.push('<span class="tag">' + esc(m.source === "live" ? t("srcLive") : t("srcCurated")) + '</span>');
   }
-  const chip = e.target.closest("#mchips .chip");
-  if (chip){
-    const tag = chip.dataset.tag;
-    if (mstate.tags.has(tag)) mstate.tags.delete(tag); else mstate.tags.add(tag);
-    chip.setAttribute("aria-pressed", String(mstate.tags.has(tag)));
-    renderModels();
-    return;
-  }
-  const tab = e.target.closest("#tabs .tab");
-  if (tab){
-    activeTier = tab.dataset.tier;
-    document.querySelectorAll("#tabs .tab").forEach((t) => t.setAttribute("aria-pressed", String(t === tab)));
-    renderProviders();
-    return;
-  }
-  const gchip = e.target.closest("#gchips .chip");
-  if (gchip){
-    const g = gchip.dataset.grade;
-    if (activeGrades.has(g)) activeGrades.delete(g); else activeGrades.add(g);
-    gchip.setAttribute("aria-pressed", String(activeGrades.has(g)));
-    renderProviders();
-    return;
-  }
-  const th = e.target.closest("#mtable th[data-sort]");
-  if (th){
-    if (mstate.sort === th.dataset.sort) mstate.dir *= -1;
-    else { mstate.sort = th.dataset.sort; mstate.dir = th.dataset.sort === "id" || th.dataset.sort === "pn" ? 1 : -1; }
-    renderModels();
-  }
-});
+  bits.push('<button type="button" class="btn sm ghost" data-copy="' + esc(modelId || "") + '" style="min-height:24px;padding:2px 7px">' + esc(t("sheetCopyId")) + '</button>');
+  $("sheet-meta").innerHTML = bits.join("");
+  sheetState = {p, modelId, snip, tab: "curl"};
+  $("sheet-copy-curl").textContent = t("btnCopyCurl");
+  $("sheet-copy-py").textContent = t("btnCopyPython");
+  const noteEl = $("sheet-note");
+  if (snip && snip.note){ noteEl.textContent = snip.note; noteEl.hidden = false; } else { noteEl.hidden = true; }
+  $("sheet-foot").innerHTML =
+    '<span class="faint">' + esc(t("sheetFootHint")) + '</span>' +
+    '<div class="sheet-foot-links"><button type="button" class="btn sm" data-goto-provider="' + esc(p.id) + '">' + esc(t("sheetViewProvider")) + '</button>' +
+    (p.src ? '<a href="' + esc(p.src.url) + '" target="_blank" rel="noopener noreferrer">' + esc(t("srcLink")) + ' ↗</a>' : '') + '</div>';
+  renderSheetCode();
+  $("overlay").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function renderSheetCode(){
+  if (!sheetState) return;
+  const {snip, tab} = sheetState;
+  document.querySelectorAll("[data-snip-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.snipTab === tab)));
+  $("sheet-code-lang").textContent = tab === "curl" ? "curl" : (snip ? (snip.pythonLabel || "Python") : "Python");
+  $("sheet-code").textContent = snip ? (tab === "curl" ? snip.curl : snip.python) : "—";
+  const code = $("sheet-code");
+  if (code) code.scrollTop = 0;
+}
+function closeSheet(){
+  $("overlay").hidden = true;
+  document.body.style.overflow = "";
+  sheetState = null;
+}
 
-$("mq").addEventListener("input", (e) => { mstate.q = e.target.value; renderModels(); });
-$("msel").addEventListener("change", (e) => { mstate.p = e.target.value; renderModels(); });
-$("pq").addEventListener("input", renderProviders);
-$("reprobe").addEventListener("click", runBrowserProbe);
-$("copy-py").dataset.copyid = "py";
-$("copy-js").dataset.copyid = "js";
-$("copy-chain").dataset.copyid = "chain";
-["my-base", "my-model", "my-first"].forEach((id) => {
-  $(id).addEventListener("input", renderGenerator);
-  $(id).addEventListener("change", renderGenerator);
-});
-
-/* ---------- key test ---------- */
-const TEST_PROVIDERS = ["groq","openrouter","gemini","nvidia","zai","mistral","cohere","routeway","together","deepseek","anthropic"];
+/* ========================================================== key test */
+const TEST_PROVIDERS = ["groq", "openrouter", "gemini", "nvidia", "kilo", "ovh", "pollinations", "zai", "mistral", "cohere", "routeway", "together", "deepseek", "anthropic"];
 function renderTestSelect(){
+  const prev = $("tp").value;
   $("tp").innerHTML = TEST_PROVIDERS.map((id) => {
     const p = providerById(id);
     return p ? '<option value="' + esc(id) + '">' + esc(p.name) + '</option>' : "";
   }).join("");
+  if (prev && TEST_PROVIDERS.indexOf(prev) >= 0) $("tp").value = prev;
   syncTestModel();
+}
+function renderTestCurl(p){
+  const wrap = $("tcurl-wrap");
+  if (!wrap) return;
+  const model = ($("tmodel").value || "").trim() || pickModelFor(p, []);
+  const snip = buildSnippet(p, model);
+  if (!snip || !snip.curl){ wrap.hidden = true; COPY.tcurl = ""; return; }
+  wrap.hidden = false;
+  COPY.tcurl = snip.curl;
+  $("tcurl").textContent = snip.curl;
 }
 function syncTestModel(){
   const id = $("tp").value;
   const p = providerById(id);
   if (!p) return;
   $("tmodel").value = pickModelFor(p, []);
-  const saved = localStorage.getItem("freeai_key_" + id);
+  let saved = null;
+  try { saved = localStorage.getItem("freeai_key_" + id); } catch (e) {}
   $("tkey").value = saved || "";
   $("tsave").checked = !!saved;
+  const res = $("tresult");
+  res.className = "result";
+  res.textContent = t("tIdle");
+  renderTestCurl(p);
 }
+
+/* ========================================================== events */
+document.addEventListener("click", (e) => {
+  /* copy buttons */
+  const copyBtn = e.target.closest("[data-copyid], [data-copy]");
+  if (copyBtn){
+    e.stopPropagation();
+    const text = copyBtn.dataset.copyid ? COPY[copyBtn.dataset.copyid] : copyBtn.dataset.copy;
+    if (text) copyText(text, copyBtn);
+    return;
+  }
+  /* checkbox inside model row should not open the sheet */
+  if (e.target.closest(".pickchk")) return;
+  /* remove a picked model from the selection bar */
+  const unpick = e.target.closest("[data-unpick]");
+  if (unpick){
+    const p = unpick.dataset.unpick, id = unpick.dataset.unpickId;
+    ui.picked = ui.picked.filter((x) => !(x.p === p && x.id === id));
+    savePicked();
+    renderSelbar();
+    renderModels();
+    return;
+  }
+  /* open fallback builder sheet */
+  if (e.target.closest("#sel-open")){ openFallbackSheet(); return; }
+  if (e.target.closest("#sel-clear")){
+    ui.picked = [];
+    savePicked();
+    renderSelbar();
+    renderModels();
+    if (fbOpen) closeFallbackSheet();
+    return;
+  }
+  /* open snippet sheet */
+  const openBtn = e.target.closest("[data-open]");
+  if (openBtn){
+    openSheet(openBtn.dataset.p, openBtn.dataset.id);
+    return;
+  }
+  /* tabs */
+  const tabBtn = e.target.closest("#tabs .tab");
+  if (tabBtn){ setTab(tabBtn.dataset.tab); return; }
+  /* preset */
+  const presetBtn = e.target.closest("[data-preset]");
+  if (presetBtn){
+    activePreset = presetBtn.dataset.preset;
+    renderPresets();
+    renderGenerator();
+    return;
+  }
+  /* quick preset chips */
+  const chip = e.target.closest("#preset-chips .chip");
+  if (chip){
+    const q = chip.dataset.quick;
+    ui.preset = q || "all";
+    if (ui.preset === "cardfree") ui.freeOnly = true;
+    ui.mPage = 1;
+    syncChips();
+    syncFreeToggle();
+    renderActiveView();
+    renderTabCounts();
+    return;
+  }
+  /* provider tier tabs */
+  const tierBtn = e.target.closest("#tier-tabs .tier-btn");
+  if (tierBtn){
+    ui.tier = tierBtn.dataset.tier;
+    renderProviderTabs();
+    renderProviders();
+    renderTabCounts();
+    return;
+  }
+  /* grade chips */
+  const gchip = e.target.closest("#grade-chips .chip");
+  if (gchip){
+    const g = gchip.dataset.grade;
+    if (ui.grades.has(g)) ui.grades.delete(g); else ui.grades.add(g);
+    renderProviderTabs();
+    renderProviders();
+    renderTabCounts();
+    return;
+  }
+  /* show models of a provider */
+  const showModels = e.target.closest("[data-show-models]");
+  if (showModels){
+    ui.mProvider = showModels.dataset.showModels;
+    ui.preset = "all";
+    ui.q = "";
+    $("q").value = "";
+    ui.mPage = 1;
+    renderProviderSelect();
+    syncChips();
+    setTab("models");
+    return;
+  }
+  /* goto provider from sheet */
+  const gotoProv = e.target.closest("[data-goto-provider]");
+  if (gotoProv){
+    const pid = gotoProv.dataset.gotoProvider;
+    closeSheet();
+    ui.tier = "all"; ui.grades.clear(); ui.q = ""; $("q").value = "";
+    setTab("providers");
+    renderProviders();
+    const card = $("pcard-" + pid);
+    if (card) card.scrollIntoView({behavior: "smooth", block: "start"});
+    return;
+  }
+  /* reset filters */
+  if (e.target.closest("[data-reset-models]")){
+    ui.q = ""; $("q").value = ""; ui.preset = "all"; ui.mProvider = "all"; ui.mPage = 1;
+    renderProviderSelect(); syncChips(); renderModels(); renderTabCounts();
+    return;
+  }
+  if (e.target.closest("[data-reset-providers]")){
+    ui.q = ""; $("q").value = ""; ui.tier = "all"; ui.grades.clear();
+    renderProviders(); renderTabCounts();
+    return;
+  }
+  /* free filter off button in empty state */
+  if (e.target.closest("#pempty-free-off")){
+    ui.freeOnly = false;
+    if (ui.preset === "cardfree") ui.preset = "all";
+    syncFreeToggle();
+    syncChips();
+    renderProviders();
+    renderTabCounts();
+    return;
+  }
+  /* fallback sheet controls */
+  const fbTab = e.target.closest("[data-fb-tab]");
+  if (fbTab){ ui.fbTab = fbTab.dataset.fbTab; renderFallbackSheet(); return; }
+  if (e.target.id === "fb-copy-py" && fbOpen){ copyText(COPY.fbPython, e.target); return; }
+  if (e.target.id === "fb-copy-js" && fbOpen){ copyText(COPY.fbJs, e.target); return; }
+  if (e.target.id === "fb-copy-active" && fbOpen){
+    copyText(ui.fbTab === "js" ? COPY.fbJs : COPY.fbPython, e.target);
+    return;
+  }
+  if (e.target.id === "fb-close"){ closeFallbackSheet(); return; }
+  if (e.target.id === "fb-overlay"){ closeFallbackSheet(); return; }
+  /* sheet tabs */
+  const snipTab = e.target.closest("[data-snip-tab]");
+  if (snipTab && sheetState){
+    sheetState.tab = snipTab.dataset.snipTab;
+    renderSheetCode();
+    return;
+  }
+  /* sheet copy buttons */
+  if (e.target.id === "sheet-copy-curl" && sheetState && sheetState.snip){ copyText(sheetState.snip.curl, e.target); return; }
+  if (e.target.id === "sheet-copy-py" && sheetState && sheetState.snip){ copyText(sheetState.snip.python, e.target); return; }
+  if (e.target.id === "sheet-copy-active" && sheetState && sheetState.snip){
+    copyText(sheetState.tab === "curl" ? sheetState.snip.curl : sheetState.snip.python, e.target);
+    return;
+  }
+  if (e.target.id === "sheet-close"){ closeSheet(); return; }
+  if (e.target.id === "overlay"){ closeSheet(); return; }
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("overlay").hidden) closeSheet();
+  if (e.key === "Escape" && fbOpen) closeFallbackSheet();
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("mrow") && !e.target.closest(".pickchk")){
+    e.preventDefault();
+    openSheet(e.target.dataset.p, e.target.dataset.id);
+  }
+});
+
+document.addEventListener("change", (e) => {
+  const cb = e.target.closest("input.pickbox");
+  if (!cb) return;
+  const p = cb.dataset.pickP, id = cb.dataset.pickId;
+  if (cb.checked){
+    if (ui.picked.length >= 4){ cb.checked = false; toast(t("pickMax")); return; }
+    if (pickedIndex(p, id) < 0) ui.picked.push({p, id});
+  } else {
+    ui.picked = ui.picked.filter((x) => !(x.p === p && x.id === id));
+  }
+  savePicked();
+  renderSelbar();
+});
+
+$("q").addEventListener("input", (e) => {
+  ui.q = e.target.value;
+  ui.mPage = 1;
+  renderActiveView();
+  renderTabCounts();
+});
+$("free-only").addEventListener("change", (e) => {
+  ui.freeOnly = e.target.checked;
+  if (!ui.freeOnly && ui.preset === "cardfree") ui.preset = "all";
+  ui.mPage = 1;
+  syncFreeToggle();
+  syncChips();
+  renderActiveView();
+  renderTabCounts();
+});
+$("tmodel").addEventListener("input", () => {
+  const p = providerById($("tp").value);
+  if (p) renderTestCurl(p);
+});
+$("provider-filter").addEventListener("change", (e) => {
+  ui.mProvider = e.target.value;
+  ui.mPage = 1;
+  renderModels();
+  renderTabCounts();
+});
+$("sort").addEventListener("change", (e) => {
+  ui.mSort = e.target.value;
+  ui.mPage = 1;
+  renderModels();
+});
+$("load-more").addEventListener("click", () => {
+  ui.mPage += 1;
+  renderModels();
+});
+$("reprobe").addEventListener("click", runBrowserProbe);
+
+$("copy-py").dataset.copyid = "py";
+$("copy-js").dataset.copyid = "js";
+$("copy-chain").dataset.copyid = "chain";
+
+/* my endpoint persistence */
+function saveMyEndpoint(){
+  try {
+    if ($("my-remember").checked){
+      localStorage.setItem("freeai_my", JSON.stringify({base: $("my-base").value, model: $("my-model").value, first: $("my-first").checked}));
+    } else {
+      localStorage.removeItem("freeai_my");
+    }
+  } catch (e) {}
+}
+function loadMyEndpoint(){
+  try {
+    const raw = localStorage.getItem("freeai_my");
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d.base) $("my-base").value = d.base;
+    if (d.model) $("my-model").value = d.model;
+    if (d.first != null) $("my-first").checked = !!d.first;
+    $("my-remember").checked = true;
+  } catch (e) {}
+}
+["my-base", "my-model", "my-first"].forEach((id) => {
+  $(id).addEventListener("input", () => { renderGenerator(); saveMyEndpoint(); });
+  $(id).addEventListener("change", () => { renderGenerator(); saveMyEndpoint(); });
+});
+$("my-remember").addEventListener("change", saveMyEndpoint);
+
+/* key test */
 $("tp").addEventListener("change", syncTestModel);
 $("tclear").addEventListener("click", () => {
-  TEST_PROVIDERS.forEach((id) => localStorage.removeItem("freeai_key_" + id));
-  $("tkey").value = ""; $("tsave").checked = false;
+  try { TEST_PROVIDERS.forEach((id) => localStorage.removeItem("freeai_key_" + id)); } catch (e) {}
+  $("tkey").value = "";
+  $("tsave").checked = false;
   $("tresult").className = "result";
-  $("tresult").textContent = "저장된 키 삭제 완료";
+  $("tresult").textContent = t("tCleared");
 });
 $("trun").addEventListener("click", async () => {
   const id = $("tp").value;
@@ -1229,57 +2646,126 @@ $("trun").addEventListener("click", async () => {
   const key = $("tkey").value.trim();
   const model = $("tmodel").value.trim();
   const out = $("tresult");
-  if (!p || !model){ out.className = "result err"; out.textContent = "모델 ID를 입력하세요"; return; }
-  if ($("tsave").checked && key) localStorage.setItem("freeai_key_" + id, key);
-  const url = p.base.replace(/\/$/, "") + "/chat/completions";
+  if (!p || !model){ out.className = "result err"; out.textContent = t("tNeedModel"); return; }
+  if ($("tsave").checked && key){ try { localStorage.setItem("freeai_key_" + id, key); } catch (e) {} }
+  const url = endpointSuffix(p);
   out.className = "result";
-  out.textContent = "요청 중… " + url;
+  out.textContent = t("tRequesting", {url});
+  const headers = {"Content-Type": "application/json"};
+  let body;
+  if (p.id === "anthropic"){
+    if (key) headers["x-api-key"] = key;
+    headers["anthropic-version"] = "2023-06-01";
+    body = {model, max_tokens: 1, messages: [{role: "user", content: "ok"}]};
+  } else {
+    if (key) headers["Authorization"] = "Bearer " + key;
+    body = {model, messages: [{role: "user", content: "Reply with exactly: ok"}], max_tokens: 1};
+  }
   const t0 = performance.now();
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: Object.assign({"Content-Type": "application/json"}, key ? {Authorization: "Bearer " + key} : {}),
-      body: JSON.stringify({model, messages: [{role: "user", content: "Reply with exactly: ok"}], max_tokens: 16})
-    });
+    const res = await fetch(url, {method: "POST", headers, body: JSON.stringify(body)});
     const ms = Math.round(performance.now() - t0);
     const text = await res.text();
     let json = null;
-    try { json = JSON.parse(text); } catch (e){}
-    const content = json && json.choices && json.choices[0] && json.choices[0].message ? json.choices[0].message.content : "";
-    out.className = res.ok && content ? "result ok" : "result err";
-    out.textContent = "HTTP " + res.status + " · " + ms + "ms" + (content ? " · 응답: " + content.slice(0, 80) : " · " + text.slice(0, 160));
-    if (res.ok && content){
+    try { json = JSON.parse(text); } catch (e) {}
+    let content = "";
+    if (json){
+      if (json.choices && json.choices[0] && json.choices[0].message) content = json.choices[0].message.content || "";
+      else if (json.content && json.content[0] && json.content[0].text) content = json.content[0].text;
+      else if (json.message && typeof json.message.content === "string") content = json.message.content;
+    }
+    const detail = content ? t("tResponse", {text: String(content).slice(0, 80)}) : t("tBody", {text: text.slice(0, 160)});
+    if (res.ok){
+      out.className = "result ok";
+      out.innerHTML = '<span class="tag ok">' + esc(res.status + " OK") + '</span> <b>' + ms + 'ms</b>' + esc(detail);
       const c = state.chats[id] || {};
       state.chats[id] = Object.assign({}, c, {status: res.status, ms, ok: true, browser: true});
-      renderStats(); renderProviders();
+      renderStats();
+      renderProviders();
+    } else if (res.status === 429){
+      out.className = "result warn";
+      out.innerHTML = '<span class="tag warn">HTTP 429</span> <b>' + ms + 'ms</b>' + esc(detail);
+    } else {
+      out.className = "result err";
+      out.innerHTML = '<span class="tag bad">HTTP ' + esc(res.status) + '</span> <b>' + ms + 'ms</b>' + esc(detail);
     }
-  } catch (err){
-    out.className = "result err";
-    out.textContent = "실패: " + String(err).slice(0, 140) + " (CORS 차단이면 서버/터미널에서 호출하세요)";
+  } catch (err) {
+    out.className = "result warn";
+    out.innerHTML = '<span class="tag warn">' + esc(t("tCorsBlocked")) + '</span> ' + esc(t("tCorsHint")) +
+      ' <span class="faint">(' + esc(String(err).slice(0, 90)) + ')</span>';
+    if ($("tcurl-wrap").hidden) renderTestCurl(p);
   }
 });
+
+/* theme */
+function currentTheme(){ return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+function updateThemeBtn(){
+  $("theme-btn").textContent = currentTheme() === "dark" ? t("themeToLight") : t("themeToDark");
+}
+$("theme-btn").addEventListener("click", () => {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("freeai_theme", next); } catch (e) {}
+  updateThemeBtn();
+});
+
+/* language */
+function setLang(lang, persist){
+  if (!I18N[lang]) lang = "en";
+  LANG = lang;
+  if (persist){ try { localStorage.setItem("freeai_lang", lang); } catch (e) {} }
+  document.documentElement.lang = lang;
+  $("lang-select").value = lang;
+  applyStaticI18n();
+  updateThemeBtn();
+  if (state.data){
+    const keepKey = $("tkey").value;
+    renderAll();
+    renderTestSelect();
+    $("tkey").value = keepKey;
+    const res = $("tresult");
+    if (!res.classList.contains("ok") && !res.classList.contains("err") && !res.classList.contains("warn")) res.textContent = t("tIdle");
+    if (fbOpen) renderFallbackSheet();
+  }
+}
+$("lang-select").addEventListener("change", (e) => { setLang(e.target.value, true); });
 
 /* ---------- boot ---------- */
 window.addEventListener("error", (e) => {
   const box = document.createElement("div");
   box.className = "wrap";
-  box.innerHTML = '<div class="panel" style="border-color:var(--bad);font-size:12.5px">화면 스크립트 오류: ' +
-    esc(e.message) + ' <button class="btn" onclick="location.reload()">새로고침</button></div>';
+  box.innerHTML = '<div class="panel" style="border-color:var(--bad);font-size:12.5px;margin-top:10px">Script error: ' +
+    esc(e.message) + ' <button type="button" class="btn sm" onclick="location.reload()">' + esc(t("retry")) + '</button></div>';
   document.body.appendChild(box);
 });
 
 (async function boot(){
+  LANG = detectLang();
+  document.documentElement.lang = LANG;
+  $("lang-select").value = LANG;
+  applyStaticI18n();
+  updateThemeBtn();
+
+  const hash = (location.hash || "").replace("#", "");
+  if (["models", "providers", "chain", "test"].indexOf(hash) >= 0) ui.tab = hash;
+  document.body.dataset.tab = ui.tab;
+  ["models", "providers", "chain", "test"].forEach((v) => { $("view-" + v).hidden = v !== ui.tab; });
+  document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)));
+
+  loadMyEndpoint();
   const ok = await loadData();
   if (!ok){
-    $("gen-at").textContent = "data.json 로드 실패";
+    $("gen-at").textContent = "—";
     document.body.insertAdjacentHTML("afterbegin",
-      '<div class="wrap"><div class="panel" style="border-color:var(--bad)">data.json을 불러오지 못했습니다. ' +
-      '<button class="btn" onclick="location.reload()">다시 시도</button></div></div>');
+      '<div class="wrap" style="padding-top:12px"><div class="panel" style="border-color:var(--bad);display:flex;justify-content:space-between;align-items:center;gap:10px">' +
+      '<span>' + esc(t("loadFail")) + '</span><button type="button" class="btn sm" onclick="location.reload()">' + esc(t("retry")) + '</button></div></div>');
     return;
   }
   renderAll();
+  loadPicked();
+  renderSelbar();
+  renderModels();
   renderTestSelect();
-  runBrowserProbe();
 })();
 </script>
 </body>
