@@ -488,7 +488,7 @@
     {
       id:"altare1", name:"Altare 1호기", tag:"yjun-ubuntu-26", role:"지휘관 · CLI·스케줄·분배",
       state:"ok", stateText:"가동 확인",
-      checked:"12-12 18:32 가동 확인 · 지금 확인 불가",
+      checked:"12-21 00:15 SSH 포트 열림 확인 (GitHub 러너 실측)",
       spec:[["CPU","1.25 vCPU"],["RAM","4 GiB"],["디스크","15 GiB"],["OS","Ubuntu 26.04"]],
       access:[["호스트","sg-sgp05.altare.global"],["포트","25464"],["계정","root"],["방식","proot · systemd 없음"]],
       ssh:"ssh root@sg-sgp05.altare.global -p 25464",
@@ -499,7 +499,7 @@
     {
       id:"altare2", name:"Altare 2호기", tag:"yjun-ubuntu-26-2", role:"분산 실행 · 1호기와 동일 스펙",
       state:"warn", stateText:"중지 위험",
-      checked:"12-08 00:30 생성 · 만료 예정 12-23 무렵",
+      checked:"12-21 00:15 SSH 열림 확인 · 만료 예정 12-23 무렵",
       spec:[["CPU","1.25 vCPU"],["RAM","4 GiB"],["디스크","15 GiB"],["OS","Ubuntu 26.04"]],
       access:[["호스트","sg-sgp06.altare.global"],["포트","25459"],["계정","root"],["방식","proot · systemd 없음"]],
       ssh:"ssh root@sg-sgp06.altare.global -p 25459",
@@ -509,8 +509,8 @@
     },
     {
       id:"alwaysdata", name:"Alwaysdata", tag:"yjunserver", role:"웹·DB·Cron · 평생 무료",
-      state:"ok", stateText:"웹 200",
-      checked:"오늘 웹 응답 200 · SSH 포트 열림 확인",
+      state:"ok", stateText:"정상",
+      checked:"12-21 00:15 SSH 로그인·웹 200·Python 3.14.11 확인",
       spec:[["CPU","0.25 CPU"],["RAM","256 MB"],["디스크","1 GB"],["스택","Python·Node·PHP·MySQL"]],
       access:[["호스트","ssh-yjunserver.alwaysdata.net"],["계정","yjunserver"],["웹","https://yjunserver.alwaysdata.net"],["패널","admin.alwaysdata.com"]],
       ssh:"ssh yjunserver@ssh-yjunserver.alwaysdata.net",
@@ -520,8 +520,8 @@
     },
     {
       id:"wispbyte", name:"Wispbyte", tag:"yjun-bot-server", role:"Python 봇 · 슬립 없음",
-      state:"warn", stateText:"만료 주의",
-      checked:"12-06 11:05 가동 확인 · 이후 확인 못 함",
+      state:"off", stateText:"응답 없음",
+      checked:"12-21 00:15 포트 9483 응답 없음 (12-15부터 계속)",
       spec:[["CPU","35%"],["RAM","512 MB"],["디스크","1 GB"],["런타임","Python 3.11"]],
       access:[["주소","78.154.103.51:9483"],["서버 ID","d1bb6974"],["콘솔","wispbyte.com/client/servers/d1bb6974/console"]],
       ssh:null,
@@ -532,7 +532,7 @@
     {
       id:"katabump", name:"KataBump", tag:"yjun-python-bot", role:"Python 봇 · 프랑스",
       state:"off", stateText:"확인 못 함",
-      checked:"만료 12-10 09:51 이후 상태 미확인",
+      checked:"12-21 00:15 패널 200 · 서버 상태는 봇 차단으로 미확인",
       spec:[["CPU","25%"],["RAM","308 MB"],["디스크","716 MB NVMe"],["런타임","Python"]],
       access:[["서버 ID","429831"],["컨트롤","control.katabump.com/server/f5842c85"],["대시보드","dashboard.katabump.com"]],
       ssh:null,
@@ -541,31 +541,31 @@
       note:"살아 있으려면 대시보드에서 직접 연장해야 합니다. 상태를 확인하지 못했습니다."
     },
     {
-      id:"render", name:"Render", tag:"계정만", role:"웹 서비스 후보 · 미배포",
-      state:"off", stateText:"미배포",
-      checked:"계정 개통 상태 · 서비스 없음",
+      id:"render", name:"Render", tag:"yjun-ping-node", role:"무료 Web Service · 24시간(슬립 있음)",
+      state:"ok", stateText:"가동 중",
+      checked:"12-21 00:43 무료 배포 완료 · https://yjun-ping-node.onrender.com",
       spec:[["CPU","0.1 CPU"],["RAM","512 MB"],["월 시간","750 h"],["슬립","15분 미사용"]],
-      access:[["대시보드","dashboard.render.com"],["배포","Web Service 미생성"]],
+      access:[["주소","yjun-ping-node.onrender.com"],["대시보드","dashboard.render.com"],["배포","Web Service 1개"],["카드","불필요"]],
       ssh:null,
       panel:{label:"Render 대시보드", href:"https://dashboard.render.com/"},
-      keep:["15분 미사용 시 슬립 — HTTP 핑으로 깨워야 함","SSH 없음 → HTTP API로만 일을 넘김"],
-      note:"슬립이 있어 상시 서버로는 약합니다. 정적·경량 API 배포용."
+      keep:["15분 미사용 시 슬립 — HTTP 핑으로 깨워야 함","SSH 없음 → HTTP API로만 일을 넘김","월 750시간 · 512MB · 카드 없이 무료"],
+      note:"12-21 buriburiyj.github.io 저장소를 python3 http.server로 띄운 무료 웹 서비스. /health가 아니라 사이트 HTML을 응답함."
     },
     {
-      id:"railway", name:"Railway", tag:"계정만", role:"웹 서비스 후보 · 미배포",
-      state:"off", stateText:"미배포",
-      checked:"계정 개통 상태 · 서비스 없음",
-      spec:[["CPU","1 vCPU"],["RAM","512 MB"],["무료","30일 $5 트라이얼"],["이후","월 $5 한도"]],
-      access:[["대시보드","railway.com/new"],["배포","서비스 미생성"]],
+      id:"railway", name:"Railway", tag:"whoami", role:"무료 컨테이너 · 월 $5 크레딧",
+      state:"ok", stateText:"가동 중",
+      checked:"12-21 00:40 Docker 이미지 배포 완료 · whoami-production-5fac6db3.up.railway.app",
+      spec:[["CPU","1 vCPU"],["RAM","0.5 GB"],["무료","매월 $5 크레딧"],["슬립","5~10분"]],
+      access:[["주소","whoami-production-5fac6db3.up.railway.app"],["대시보드","railway.com"],["서비스","whoami (Docker)"],["카드","불필요"]],
       ssh:null,
-      panel:{label:"Railway 대시보드", href:"https://railway.com/new"},
-      keep:["트라이얼이 끝나면 월 $5 크레딧 한도 — 카드 없이 계속 쓰는 구조는 아님"],
-      note:"SSH 없음 → HTTP로만. 무료로 오래 쓰기엔 한도가 빡빡합니다."
+      panel:{label:"Railway 대시보드", href:"https://railway.com/"},
+      keep:["2026-12-04부터 Free 플랜 매월 $5 크레딧 · 카드 불필요","유휴 5~10분이면 슬립, 요청 오면 깨어남","$5 다 쓰면 다음 달까지 정지"],
+      note:"12-21 traefik/whoami 이미지로 만든 무료 컨테이너. GitHub 연결 없이 Docker 이미지로 배포함."
     },
     {
       id:"strawberry", name:"strawberry-server", tag:"Cloudflare Workers + D1", role:"내 API 서버 · 24시간", openAccess:true,
-      state:"ok", stateText:"확인 중",
-      checked:"지금 /health 확인 중",
+      state:"ok", stateText:"정상",
+      checked:"12-21 00:15 /health 200 OK",
       spec:[["요청","10만/일"],["저장","D1 5 GB"],["DB","kv·notes·logs·files"],["버전","v1.1.0 라이브"]],
       access:[["주소","strawberry-server.buriburiyejun.workers.dev"],["인증","Bearer API_TOKEN"],["실행","/exec → strawberry-runner"],["시험","v1.2.0 미배포"]],
       ssh:null,
