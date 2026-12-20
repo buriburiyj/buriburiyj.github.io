@@ -1236,7 +1236,7 @@ async function handleSandboxAuthorize(request, env) {
   if (!order.createdAtMs || Date.now() - order.createdAtMs > ORDER_CONFIRM_WINDOW_MS) {
     return billingRedirect(withQueryParams(order.returnUrl, { code: "ORDER_EXPIRED", message: "주문이 만료되었습니다.", orderId }));
   }
-  const methodLabels = { card: "카드 (샌드박스)", tospay: "토스페이 (샌드박스)", transfer: "계좌이체 (샌드박스)" };
+  const methodLabels = { card: "카드 (샌드박스)", tosspay: "토스페이 (샌드박스)", transfer: "계좌이체 (샌드박스)" };
   const paymentKey = "sbx_" + randomHex(16);
   order.status = "authorized";
   order.paymentKey = paymentKey;
