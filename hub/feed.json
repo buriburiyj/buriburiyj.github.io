@@ -1,10 +1,17 @@
 {
   "schema": 1,
-  "generated_kst": "2026-12-20 15:00 KST",
+  "generated_kst": "2026-12-20 21:00 KST",
   "site": "https://buriburiyj.github.io/",
   "hub": "https://buriburiyj.github.io/hub/",
   "note": "허브에 연결된 서비스와 최근 배포 요약. 토큰·개인정보는 담지 않습니다.",
   "items": [
+    {
+      "date": "2026-12-20",
+      "tag": "yjun-play",
+      "title": "Yjun Play 공개 — 친구 대결 미니게임 3종",
+      "desc": "절대 못 누르는 버튼·반응속도 & 5.00초 멈추기·순간 기억 그리드, 도전장 링크와 실시간 랭킹 TOP 10.",
+      "href": "https://yjun-play.pages.dev/"
+    },
     {
       "date": "2026-12-20",
       "tag": "safekit",
