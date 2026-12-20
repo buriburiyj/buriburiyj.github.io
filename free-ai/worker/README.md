@@ -57,6 +57,7 @@ CORS 허용: `https://yjun-free-ai.pages.dev`(Cloudflare Pages 단독 주소), `
 | --- | --- | --- |
 | `RESEND_API_KEY` | Secret (선택) | 없어도 구독 저장은 정상 동작(`welcome: "pending_no_key"`). 설정하면 환영 메일과 `/notify` 발송이 켜진다. |
 | `NOTIFY_ADMIN_TOKEN` | Secret (필수) | `/notify`·`/stats` 보호. `Authorization: Bearer <토큰>` 또는 `x-admin-token`. |
+| `SPONSOR_NOTIFY_TO` | Secret (선택) | 스폰서 문의 알림 1차 수신처는 `yjunclaude@gmail.com`. Resend 테스트 모드처럼 1차 발송이 막히면 이 주소로 재시도한다(비공개 시크릿으로 두며 저장소에 적지 않음). |
 | `AUTH_SECRET` | Secret (인증에 필수) | 세션 토큰 HMAC-SHA256 서명 키. 없으면 `/auth/*`·`/user/state`가 503. |
 | `GOOGLE_CLIENT_ID` | Secret (선택) | Google OAuth 2.0 웹 클라이언트 ID (`free-ai auth`) |
 | `GOOGLE_CLIENT_SECRET` | Secret (선택) | Google OAuth 2.0 클라이언트 시크릿 (vault `GOOGLE_CLIENT_SECRET`에도 저장) |

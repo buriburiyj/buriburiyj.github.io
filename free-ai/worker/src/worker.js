@@ -518,6 +518,7 @@ async function handleSponsorInquiry(request, env, cors) {
   await env.SUBS.put("sponsor:" + id, JSON.stringify(record));
 
   let notified = false;
+  let notifiedTo = null;
   let notifyError = null;
   if (env.RESEND_API_KEY) {
     const text = [
@@ -533,19 +534,32 @@ async function handleSponsorInquiry(request, env, cors) {
       "메시지:",
       message
     ].join("\n");
-    const send = await sendViaResend(env, {
-      to: [SPONSOR_INBOX],
-      subject: "[free-ai 스폰서 문의] " + company,
-      text,
-      reply_to: email
-    });
-    notified = !!send.ok;
-    if (!send.ok) notifyError = String(send.error || ("HTTP " + send.status)).slice(0, 200);
+    const payload = { subject: "[free-ai 스폰서 문의] " + company, text, reply_to: email };
+    const send = await sendViaResend(env, Object.assign({ to: [SPONSOR_INBOX] }, payload));
+    if (send.ok) {
+      notified = true;
+      notifiedTo = SPONSOR_INBOX;
+    } else {
+      notifyError = String(send.error || ("HTTP " + send.status)).slice(0, 200);
+      /* Resend 테스트 모드에서는 계정 소유자 주소로만 발송 가능 — 대체 수신 주소(SPONSOR_NOTIFY_TO)가 있으면 그 주소로 다시 시도 */
+      const fallbackTo = String(env.SPONSOR_NOTIFY_TO || "").trim();
+      if (fallbackTo && fallbackTo !== SPONSOR_INBOX) {
+        const send2 = await sendViaResend(env, Object.assign({ to: [fallbackTo] }, payload));
+        if (send2.ok) {
+          notified = true;
+          notifiedTo = fallbackTo;
+          notifyError = null;
+        } else {
+          notifyError = String(send2.error || ("HTTP " + send2.status)).slice(0, 200);
+        }
+      }
+    }
   } else {
     notifyError = "resend_not_configured";
   }
 
   const out = { ok: true, id, stored: true, notified, inbox: SPONSOR_INBOX };
+  if (notifiedTo) out.notified_to = notifiedTo;
   if (notifyError) out.notify_error = notifyError;
   return json(out, 200, cors);
 }
