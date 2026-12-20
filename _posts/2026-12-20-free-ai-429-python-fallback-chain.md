@@ -16,16 +16,16 @@ description: "무료 AI API가 429·402·타임아웃을 뱉어도 멈추지 않
 
 ## 1. 체인에 넣을 만한 곳 (2026-12-20 06:26 KST 실측 기준)
 
-아래 여섯 곳은 전부 **OpenAI 호환 `/chat/completions`** 형태라서 요청 본문(`model` + `messages`)을 거의 그대로 재사용할 수 있습니다.
+아래 여섯 곳은 전부 **OpenAI 호환 `/chat/completions`** 형태라서 요청 본문(`model` + `messages`)을 거의 그대로 재사용할 수 있습니다. 엔드포인트 전체 URL은 아래 코드에 적어 두었습니다.
 
-| 순서 | 제공사 | 엔드포인트 | 모델 예시 | 키 환경변수 | 실측 특징 |
-|---|---|---|---|---|---|
-| 1 | Groq | `https://api.groq.com/openai/v1/chat/completions` | `openai/gpt-oss-120b` | `GROQ_API_KEY` | 30 RPM · 1,000 RPD · **8K TPM** |
-| 2 | Google AI Studio | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | `gemini-3.8-flash` | `GEMINI_API_KEY` | 무료 등급, 모델별 한도는 로그인 화면에만 표시 |
-| 3 | OpenRouter | `https://openrouter.ai/api/v1/chat/completions` | `prime-intellect/intellect-4:free` | `OPENROUTER_API_KEY` | `:free` 20 RPM · 50 RPD |
-| 4 | Z.ai (GLM) | `https://api.z.ai/api/paas/v4/chat/completions` | `glm-4.7-flash` | `ZAI_API_KEY` | Flash 3종 전 구간 무료 |
-| 5 | OVHcloud (키 없음) | `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions` | `Meta-Llama-3_3-70B-Instruct` | 없음 | 가입 없이 호출, 연달아 부르면 429 |
-| 6 | Pollinations (키 없음) | `https://text.pollinations.ai/openai` | `openai-fast` | 없음 | 익명은 45초에 1회(HTTP 402) |
+| 순서 | 제공사 | 모델 예시 | 키 환경변수 | 실측 특징 |
+|---|---|---|---|---|
+| 1 | Groq | `openai/gpt-oss-120b` | `GROQ_API_KEY` | 30 RPM · 1,000 RPD · **8K TPM** |
+| 2 | Google AI Studio | `gemini-3.8-flash` | `GEMINI_API_KEY` | 무료 등급, 모델별 한도는 로그인 화면에만 표시 |
+| 3 | OpenRouter | `prime-intellect/intellect-4:free` | `OPENROUTER_API_KEY` | `:free` 20 RPM · 50 RPD |
+| 4 | Z.ai (GLM) | `glm-4.7-flash` | `ZAI_API_KEY` | Flash 3종 전 구간 무료 |
+| 5 | OVHcloud (키 없음) | `Meta-Llama-3_3-70B-Instruct` | 없음 | 가입 없이 호출, 연달아 부르면 429 |
+| 6 | Pollinations (키 없음) | `openai-fast` | 없음 | 익명은 45초에 1회(HTTP 402) |
 
 키가 있는 곳을 앞에, 키 없이 되는 곳을 뒤에 둡니다. 키 없는 곳은 한도가 빡빡해서 메인으로 쓰기보다 **마지막 안전망**으로 쓰는 게 맞습니다.
 
@@ -39,13 +39,15 @@ import json, os, time, urllib.error, urllib.request
 CHAIN = [
     {"name": "Groq", "url": "https://api.groq.com/openai/v1/chat/completions",
      "model": "openai/gpt-oss-120b", "key_env": "GROQ_API_KEY"},
-    {"name": "Google AI Studio", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    {"name": "Google AI Studio",
+     "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
      "model": "gemini-3.8-flash", "key_env": "GEMINI_API_KEY"},
     {"name": "OpenRouter", "url": "https://openrouter.ai/api/v1/chat/completions",
      "model": "prime-intellect/intellect-4:free", "key_env": "OPENROUTER_API_KEY"},
     {"name": "Z.ai", "url": "https://api.z.ai/api/paas/v4/chat/completions",
      "model": "glm-4.7-flash", "key_env": "ZAI_API_KEY"},
-    {"name": "OVHcloud (no key)", "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+    {"name": "OVHcloud (no key)",
+     "url": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
      "model": "Meta-Llama-3_3-70B-Instruct", "key_env": None},
     {"name": "Pollinations (no key)", "url": "https://text.pollinations.ai/openai",
      "model": "openai-fast", "key_env": None},
@@ -106,7 +108,7 @@ OK
 2. OVHcloud가 429를 뱉자 `[fallback]`을 찍고 바로 다음 후보로 넘어갔습니다.
 3. Pollinations가 0.29초에 200 OK로 응답해서 "OK"를 돌려줬습니다.
 
-같은 날 오전 OVHcloud에 보낸 첫 익명 요청은 0.53초에 200 OK가 왔습니다. 그런데 몇 번 더 부르니 429가 돌아왔고 `Retry-After`가 **1026315초(약 11.9일)**로 찍혔습니다. 이 헤더 숫자가 실제로 그만큼 막힌다는 뜻인지는 확인 못 했지만, 익명 호출을 연달아 때리면 안 된다는 건 분명합니다.
+같은 날 오전 OVHcloud에 보낸 첫 익명 요청은 0.53초에 200 OK가 왔습니다. 그런데 잠시 뒤 다시 부르니 429가 돌아왔고 `Retry-After`가 **1026315초(약 11.9일)**로 찍혔습니다. 이 헤더 숫자가 실제로 그만큼 막힌다는 뜻인지는 확인 못 했지만, 익명 호출을 연달아 때리면 안 된다는 건 분명합니다.
 
 또 하나, 실측 페이지의 06:26 프로브에서는 같은 OVHcloud 채팅 호출이 **11.77초**로 찍혔습니다. 0.53초와 11.77초를 오가니 폴백 순서에서 키 없는 곳을 앞에 두면 안 됩니다.
 
