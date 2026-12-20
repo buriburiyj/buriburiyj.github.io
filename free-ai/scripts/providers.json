@@ -1,11 +1,11 @@
 {
   "meta": {
     "note": "제공사 고정 정보(문서·가격표에서 확인한 사실). 실시간 수치는 probe.py가 붙인다.",
-    "checked_kst": "2026-11-16"
+    "checked_kst": "2026-12-21"
   },
   "grades": {
     "openrouter": { "grade": "S", "barrier": "email", "why": "계정 하나로 무료 :free 전종 + 467개 카탈로그. 코딩·추론·비전을 한 키로 커버하는 기본값" },
-    "groq": { "grade": "S", "barrier": "email", "why": "LPU 초고속 · gpt-oss-120b 1,000 RPD · 에이전트 메인으로 가장 안정적" },
+    "groq": { "grade": "S", "barrier": "email", "why": "LPU 초고속 · gpt-oss-120b 10 RPM·100 RPD(12-21 문서 표) · 한도는 계정 콘솔 Limits 확인" },
     "gemini": { "grade": "S", "barrier": "email", "why": "Flash 계열 무료 + 비전 + OpenAI 호환 엔드포인트, 카드 불필요" },
     "nvidia": { "grade": "A", "barrier": "email", "why": "모델 83종(실시간) 프로토타이핑 무료 · 40 RPM · 카드 없이 계정만" },
     "cloudflare": { "grade": "A", "barrier": "email", "why": "일 1만 뉴런 · Workers/Pages에 붙여 바로 배포하기 좋음" },
@@ -18,11 +18,11 @@
     "novita": { "grade": "B", "barrier": "email", "why": "기간 한정 무료 모델 운영 — 실시간 카탈로그에서 0종이면 이벤트 종료" },
     "kiro": { "grade": "S", "barrier": "email", "why": "Claude Sonnet 4.5를 카드 없이 쓰는 사실상 유일한 루트 · IDE/CLI 전용" },
     "copilot-free": { "grade": "A", "barrier": "email", "why": "Copilot Free $0 · 카드 불필요 · VS Code 등에서 채팅·에이전트 제한 사용" },
-    "cursor": { "grade": "B", "barrier": "email", "why": "무료 $0이지만 서드파티 모델은 Premium부터 — Claude 무료 루트 아님" },
+    "cursor": { "grade": "B", "barrier": "email", "why": "Grok Build로 개명(11-30) · Free는 채팅·Grok Build 에이전트 요청 제한만 — Claude 무료 루트 아님" },
     "trae": { "grade": "B", "barrier": "email", "why": "Free $0 = Auto 모드 전용. 모델 선택이 필요하면 탈락" },
     "windsurf": { "grade": "B", "barrier": "email", "why": "Free $0 라이트 쿼터 — 모델 선택 제한, Claude 포함 여부 확인 못 함" },
-    "together": { "grade": "B", "barrier": "email", "why": "무료 모델 1종(Ternary Bonsai 27B) · 나머지는 유료. 게이트웨이 비교용" },
-    "vercel": { "grade": "B", "barrier": "email", "why": "AI Gateway 무료 티어 존재(금액 확인 못 함) — Vercel 쓰면 덤" },
+    "together": { "grade": "주의", "barrier": "card", "why": "무료 트라이얼 종료 — API 키 생성 전 $15 크레딧 구매 필수(12-21)" },
+    "vercel": { "grade": "B", "barrier": "email", "why": "AI Gateway 무료 사용자 30일마다 $5 크레딧 · recursive/flint-v1.1 무료(12-02~) · Muse Ember 1.1 무료는 종료" },
     "alibaba": { "grade": "B", "barrier": "identity", "why": "Qwen 계열 90일 무료 쿼터 — 다만 계정 정보(전화) 입력 필요" },
     "modelscope": { "grade": "주의", "barrier": "identity", "why": "중국 본인인증 장벽 · 오늘 문서 확인 실패" },
     "fireworks": { "grade": "B", "barrier": "email", "why": "가입 크레딧 금액 비공개 · 모델 경로 형식 주의" },
@@ -39,7 +39,24 @@
     "siliconflow": { "grade": "주의", "barrier": "identity", "why": "$0 모델은 있으나 신원 인증 필요" },
     "chutes": { "grade": "주의", "barrier": "card", "why": "오늘 가격표는 전 모델 토큰 과금 · 무료 티어 표기 없음" },
     "xai": { "grade": "주의", "barrier": "card", "why": "Grok API 가격표만 공개 · 무료 API 등급 표기 확인 못 함" },
-    "deepseek": { "grade": "B", "barrier": "email", "why": "무료는 아니지만 1M 컨텍스트에 최저가 — 유료라도 이 가격이면 후보" }
+    "deepseek": { "grade": "B", "barrier": "email", "why": "무료는 아니지만 1M 컨텍스트에 최저가 — 유료라도 이 가격이면 후보" },
+    "grexlabs": { "grade": "S", "barrier": "nokey", "why": "가입·키 없이 바로 호출 + 무료 :free 21종(12-21 실측). 단 응답이 느릴 때가 있고 익명 한도 표기가 상충" },
+    "inferaft": { "grade": "S", "barrier": "email", "why": "Google 로그인만으로 매일 500만 토큰 DeepSeek V4.1 Flash 무료(~2027-03-30) · 프롬프트·응답 미저장" },
+    "antigravity": { "grade": "B", "barrier": "email", "why": "Antigravity 무료 등급 = Gemini Helium·Hydrogen만 · CLI 포함 · Claude·GPT-OSS는 11-30 빠짐" },
+    "coderouter": { "grade": "B", "barrier": "email", "why": "TokenWatt Qwen 무료 3종 — 2027-01-05 한시 · 계정당 100회/일·동시 1" },
+    "ateve": { "grade": "B", "barrier": "email", "why": "에이전트용 Search·Fetch API 각 1,000회/일 무료 · LLM 대화용은 아님" },
+    "freepi": { "grade": "주의", "barrier": "age18", "why": "약관 3조: 한국은 만 18세 이상만 가입 가능 · 무료 세션 트레이스 학습·판매 가능" },
+    "freebuff": { "grade": "주의", "barrier": "age18", "why": "약관: You must be at least 18 to use Service" },
+    "opencode": { "grade": "주의", "barrier": "age18", "why": "개인정보 방침상 18세 미만 등록 금지 · 무료 모델은 OpenCode 앱·계정 필수" },
+    "requesty": { "grade": "주의", "barrier": "age18", "why": "약관 1조: 만 18세 이상만" },
+    "meganova": { "grade": "주의", "barrier": "age16", "why": "약관: 만 16세 이상만 (Tier 1 무카드·모델별 50회/일)" },
+    "novai": { "grade": "주의", "barrier": "age18", "why": "개인정보 방침: 18세 미만 불가 · GLM-4.7-Flash 등 5모델 10회/일" },
+    "anyapi": { "grade": "주의", "barrier": "age18", "why": "약관: 만 18세 이상만" },
+    "rime": { "grade": "주의", "barrier": "age18", "why": "약관 1조: 만 18세 이상·기업용 (음성 합성·인식)" },
+    "dlnew": { "grade": "주의", "barrier": "age16", "why": "약관: 만 16세 이상만 (주 1,000만 DeepSeek 토큰)" },
+    "100xcode": { "grade": "주의", "barrier": "age13", "why": "약관·개인정보: 13세 미만 불가, 18세 미만은 보호자 감독" },
+    "junie": { "grade": "주의", "barrier": "age13", "why": "JetBrains Account 약관: 13세 미만 가입 불가" },
+    "scaledown": { "grade": "주의", "barrier": "age18", "why": "개인정보: 18세 미만 불가 (12월 한정 전 모델 무제한 + 50M 토큰)" }
   },
   "spotlight": [
     {
@@ -68,10 +85,10 @@
       "id": "gpt-oss-groq",
       "model": "GPT-OSS-120B",
       "route": "Groq (무료 키)",
-      "what": "오픈웨이트 120B를 LPU로 — 응답이 가장 빠른 축 · 1,000 RPD",
+      "what": "오픈웨이트 120B를 LPU로 — 응답이 가장 빠른 축 · 10 RPM · 100 RPD",
       "barrier": "email",
       "grade": "S",
-      "caveat": "TPM 8K가 병목 — 긴 프롬프트는 429. 70B llama는 무료 목록에서 은퇴",
+      "caveat": "2026-12-21 문서 표 기준 10 RPM·100 RPD·8K TPM·200K TPD로 하향(Developer 플랜 기본 표기 — 무료 계정은 콘솔 Limits 확인). TPM 8K가 병목 — 긴 프롬프트는 429. 70B llama는 무료 목록에서 은퇴",
       "href": "https://console.groq.com/docs/rate-limits",
       "href_label": "console.groq.com · rate-limits"
     },
@@ -82,7 +99,7 @@
       "what": "비전·긴 컨텍스트·도구 호출을 카드 없이",
       "barrier": "email",
       "grade": "S",
-      "caveat": "모델별 RPM/RPD는 AI Studio 로그인 화면에만 표시 → 확인 못 함. Pro·Carbon·Argon은 무료 아님",
+      "caveat": "모델별 RPM/RPD는 AI Studio 로그인 화면에만 표시 → 확인 못 함. Pro·Carbon·Argon·Nano Banana 3은 무료 아님(12-15 argon deprecated). 12-01부터 2.5 Pro는 3.8 Flash로, 2.5 Flash는 3.5 Flash-Lite로 자동 라우팅",
       "href": "https://ai.google.dev/gemini-api/docs/pricing",
       "href_label": "ai.google.dev · pricing"
     },
@@ -120,13 +137,24 @@
       "href_label": "endpoints.ai.cloud.ovh.net"
     },
     {
+      "id": "cloudrun-publish",
+      "model": "AI Studio 앱 무료 게시 10개",
+      "route": "Google AI Studio → Cloud Run (12-15 시작)",
+      "what": "AI Studio에서 만든 앱을 Cloud Run에 최대 10개 무료 배포 · 청구 계정 불필요 · Firestore 뷰어·앱 분석 포함",
+      "barrier": "email",
+      "grade": "A",
+      "caveat": "자격 있는 Google Cloud Starter Tier 개인 계정만 — Workspace 계정·과거 유료 청구 이력 계정 제외. 단일 리전, 무료 한도 초과 시 과금 없이 정지",
+      "href": "https://developers.googleblog.com/en/publish-more-apps-google-ai-studio/",
+      "href_label": "developers.googleblog.com · 12-15"
+    },
+    {
       "id": "claude-copilot",
       "model": "Claude (Copilot/Cursor 무료 등급)",
       "route": "GitHub Copilot Free · Cursor Free",
       "what": "무료 IDE 등급에서 Claude가 선택되는지는 계정별로 다름",
       "barrier": "email",
       "grade": "B",
-      "caveat": "Cursor는 Plus($8)가 Grok 전용, 서드파티 모델은 Premium($30)부터(11-16 가격표). Copilot Free의 모델 목록은 로그인 후 확인 → 확인 못 함",
+      "caveat": "Cursor는 11-30 Grok Build로 개명 — Free는 채팅·Grok Build 에이전트 요청 제한만. Copilot Free의 모델 목록은 로그인 후 확인 → 확인 못 함",
       "href": "https://github.com/features/copilot/plans",
       "href_label": "github.com · copilot plans"
     }
@@ -166,7 +194,7 @@
       "own": true,
       "tags": ["초고속", "추론"],
       "cat": "LPU 추론 · OpenAI 호환",
-      "limits": "<code>openai/gpt-oss-120b</code> <b>30 RPM · 1,000 RPD · 8K TPM · 200K TPD</b> (문서 표는 Developer 플랜 기준이라고 명시 — 무료 계정은 콘솔 Limits에서 확인)",
+      "limits": "<code>openai/gpt-oss-120b</code> · <code>openai/gpt-oss-20b</code> · <code>qwen/qwen3.8-27b</code> <b>10 RPM · 100 RPD · 8K TPM · 200K TPD</b> (2026-12-21 문서 rate-limit 표 — 'Developer 플랜 기본' 표기라 무료 계정은 콘솔 Limits에서 확인. 서드파티 12-19 실측도 Free 10 RPM·100 RPD)",
       "extra": "<code>llama-3.3-70b-versatile</code>은 목록에서 은퇴",
       "base": "https://api.groq.com/openai/v1",
       "env": "GROQ_API_KEY",
@@ -193,8 +221,8 @@
       "own": true,
       "tags": ["비전", "추론"],
       "cat": "무료 등급 = Flash·Flash-Lite 계열",
-      "limits": "무료 등급 <b>제공</b>(가격표 'Free of charge'): 3.8 Flash · 3.6 Flash · 3.5/3.1 Flash-Lite · 2.5 Flash · 4 Hydrogen. <span class='unknown'>모델별 RPM/RPD/TPM은 AI Studio 로그인 화면에만 표시 → 확인 못 함</span>",
-      "extra": "무료 불가: <code>gemini-4-carbon</code>, <code>gemini-4-argon</code>, <code>gemini-3.1-pro-preview</code>, omni-flash",
+      "limits": "무료 등급 <b>제공</b>(가격표 'Free of charge'): 3.8 Flash · 3.6 Flash · 3.5/3.1 Flash-Lite · 4 Hydrogen · embeddings · Flash TTS · Gemma 4. 12-01부터 gemini-2.5-pro→3.8-flash, gemini-2.5-flash→3.5-flash-lite 자동 라우팅(deprecated). <span class='unknown'>모델별 RPM/RPD/TPM은 AI Studio 로그인 화면에만 표시 → 확인 못 함</span>",
+      "extra": "무료 불가: <code>gemini-4-carbon</code> · <code>gemini-4-argon</code>(12-15 deprecated, Studio 선택 불가) · <code>gemini-3.1-pro-preview</code> · omni-flash · Nano Banana 3(유료 전용). Gemini 4 Argon/Carbon 인트로 할인 종료($4/$20). AI Studio 앱은 Cloud Run에 최대 10개 무료 게시 가능(12-15, 청구 계정 불필요 — 위 추천 카드 참고)",
       "base": "https://generativelanguage.googleapis.com/v1beta/openai/",
       "env": "GEMINI_API_KEY",
       "keyless": false,
@@ -221,7 +249,7 @@
       "tags": ["코딩"],
       "cat": "엣지 추론 · 뉴런 단위 과금",
       "limits": "<b>1일 10,000 뉴런 무료</b> (매일 00:00 UTC 리셋). 초과분은 Workers Paid(1,000 뉴런당 0.011달러)",
-      "extra": "kimi-k2.6 · glm-5.2/5.3 · deepseek-v4 계열은 유료 결제수단 필요",
+      "extra": "kimi-k2.6 · glm-5.2/5.3 · deepseek-v4 계열은 유료 결제수단 필요 · Clairic 런치 프로모 종료(12-01, $0.24/M) · Artifacts(에이전트용 Git 저장소) 무료 티어 신설(12-11) → free-stack 참고",
       "base": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/run/",
       "env": "CF_API_TOKEN",
       "keyless": false,
@@ -354,7 +382,7 @@
       "tags": ["추론", "코딩"],
       "cat": "Zhipu GLM · Flash 계열 0원",
       "limits": "<b>GLM-4.7-Flash · GLM-4.5-Flash · GLM-4.6V-Flash = 전 구간 Free</b>(공식 가격표). RPM/RPD는 <span class='unknown'>확인 못 함</span>",
-      "extra": "GLM-5.3 등 상위 모델은 유료(1M 토큰당 1.4/4.4달러)",
+      "extra": "GLM-5.3-Flash는 2026-12-10 유료 전환($0.15/$0.50 · 1M당) — 무료 목록에서 제외. 상위 GLM-5.3은 유료(1M 토큰당 1.4/4.4달러)",
       "base": "https://api.z.ai/api/paas/v4",
       "env": "ZAI_API_KEY",
       "keyless": false,
@@ -732,8 +760,8 @@
       "own": false,
       "tags": ["코딩"],
       "cat": "IDE 통합 · 카드 없이 $0",
-      "limits": "Free 플랜 <b>$0</b> — 공식 플랜 페이지에 <b>No credit card required</b> 명시. 채팅·에이전트는 'Limited chat and agent usage' (정확한 요청 수 <span class='unknown'>확인 못 함</span>)",
-      "extra": "VS Code · Visual Studio · JetBrains · Xcode · Neovim · Zed · Raycast 등에서 동작. MCP 서버 연동 포함",
+      "limits": "Free 플랜 <b>$0</b> — 공식 플랜 페이지에 <b>No credit card required</b> 명시. <b>월 2,000 completions</b>, 채팅·에이전트 제한 사용, CLI 포함 · 모델 Haiku 4.5·GPT-5 mini·Fusion Standard(12-21)",
+      "extra": "VS Code · Visual Studio · JetBrains · Xcode · Neovim · Zed · Raycast 등에서 동작. MCP/커넥터 17종(12-03)",
       "base": "github.com/features/copilot (IDE 확장)",
       "env": null,
       "keyless": false,
@@ -750,14 +778,14 @@
     },
     {
       "id": "cursor",
-      "name": "Cursor",
+      "name": "Grok Build (옛 Cursor)",
       "tier": "free",
       "own": false,
       "tags": ["코딩"],
-      "cat": "에이전트 IDE · Free $0",
-      "limits": "Free <b>$0</b> — 제한된 agent 요청 · 제한된 채팅 요청. Plus($8)는 <b>Grok 계열만</b>, 서드파티 모델은 Premium($30)부터",
-      "extra": "클라우드 에이전트·코드리뷰·코드 호스팅은 Premium 이상",
-      "base": "cursor.com (데스크톱 앱)",
+      "cat": "에이전트 IDE · 11-30 Grok Build로 개명",
+      "limits": "Free <b>$0</b> — <b>채팅·Grok Build 에이전트 요청 제한만</b>. 가격 페이지가 cursor.com/pricing → grok.com/pricing으로 이동(11-30)",
+      "extra": "Plus($8)·Premium($30) 등 유료 등급 구조는 개명 전 가격표 기준(12-21 재확인은 로그인 필요)",
+      "base": "grok.com (데스크톱 앱)",
       "env": null,
       "keyless": false,
       "models": [
@@ -766,10 +794,10 @@
       ],
       "curl": [
         "# API 키가 아니라 앱 구독입니다",
-        "# cursor.com/download → 설치 후 Free로 시작"
+        "# 11-30 Cursor → Grok Build로 개명 · grok.com에서 설치"
       ],
-      "caveat": "무료로 Claude를 쓰는 루트가 아닙니다(11-16 가격표 기준). 무료 등급은 제한 사용량만 줍니다.",
-      "src": { "label": "cursor.com/pricing", "url": "https://cursor.com/pricing" }
+      "caveat": "무료로 Claude를 쓰는 루트가 아닙니다. Free 등급은 채팅·Grok Build 에이전트 요청 제한만 줍니다.",
+      "src": { "label": "grok.com/pricing", "url": "https://grok.com/pricing" }
     },
     {
       "id": "trae",
@@ -820,27 +848,27 @@
     {
       "id": "together",
       "name": "Together AI",
-      "tier": "free",
+      "tier": "warn",
       "own": false,
       "tags": ["추론"],
-      "cat": "서버리스 게이트웨이 · 무료 모델 1종",
-      "limits": "가격표에 <b>Ternary Bonsai 27B = Free</b> 1종(11-16 실측). 나머지는 1M 토큰당 과금. 신규 가입 크레딧은 <span class='unknown'>확인 못 함</span>",
-      "extra": "OpenAI 호환 · gpt-oss-120B도 유료($0.15/$0.60)",
+      "cat": "무료 트라이얼 종료 · $15 선불 크레딧 필수",
+      "limits": "<b>무료 트라이얼 종료</b>(2026-12 확인) — API 키를 만들기 전에 <b>$15 크레딧 구매가 필수</b>",
+      "extra": "OpenAI 호환 · 유료 모델 게이트웨이로만 사용 가능",
       "base": "https://api.together.xyz/v1",
       "env": "TOGETHER_API_KEY",
       "keyless": false,
       "status": { "url": "https://api.together.xyz/v1/models" },
       "models": [
-        { "id": "ternary-bonsai-27b", "note": "Free" },
+        { "id": "(유료 크레딧 구매 후 사용)", "note": "무료 아님" },
         { "id": "gpt-oss-120B", "note": "유료" }
       ],
       "curl": [
         "curl https://api.together.xyz/v1/chat/completions",
         "  -H \"Authorization: Bearer $TOGETHER_API_KEY\"",
         "  -H \"Content-Type: application/json\"",
-        "  -d '{\"model\":\"ternary-bonsai-27b\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
+        "  -d '{\"model\":\"<model-id>\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
       ],
-      "caveat": "무료 1종에 기대를 걸기보다 유료 게이트웨이로 보는 편이 정확합니다. 모델 ID는 /v1/models로 확인하세요.",
+      "caveat": "'카드 없는 무료' 목록에서 빠졌습니다. Together는 이제 $15 선불 크레딧을 사야 키가 나옵니다.",
       "src": { "label": "together.ai/pricing", "url": "https://www.together.ai/pricing" }
     },
     {
@@ -850,12 +878,13 @@
       "own": false,
       "tags": ["추론"],
       "cat": "게이트웨이 · 무료 티어 존재",
-      "limits": "공식 문서: 'Every Vercel team account gets access to both a free tier and a paid tier' — <b>무료 한도 금액은 <span class='unknown'>확인 못 함</span></b>",
-      "extra": "모델 목록에 <code>freeTier=true</code> 필터가 있음 · 마크업 없음, 제공사 정가 그대로",
+      "limits": "무료 사용자(결제 이력 없음)는 <b>30일마다 $5 크레딧</b> · 무료 모델 <code>recursive/flint-v1.1</code> 무료(12-02~, 종료일 미표기)",
+      "extra": "Muse Ember 1.1 무료는 12-15 종료(12-18 프로모 제거) · 모델 목록에 <code>freeTier=true</code> 필터가 있음 · 마크업 없음, 제공사 정가 그대로",
       "base": "https://ai-gateway.vercel.sh/v1",
       "env": "AI_GATEWAY_API_KEY",
       "keyless": false,
       "models": [
+        { "id": "recursive/flint-v1.1", "note": "무료" },
         { "id": "(freeTier 필터)", "note": "사이트에서 확인" }
       ],
       "curl": [
@@ -991,6 +1020,353 @@
       ],
       "caveat": "'무료'는 아니지만 이 가격이면 무료 대안보다 싸게 끝나는 경우가 많습니다. 다만 카드 등록이 전제입니다.",
       "src": { "label": "api-docs.deepseek.com · pricing", "url": "https://api-docs.deepseek.com/quick_start/pricing" }
+    },
+    {
+      "id": "grexlabs",
+      "name": "GrexLabs",
+      "tier": "nokey",
+      "own": false,
+      "tags": ["추론", "코딩"],
+      "cat": "키리스 :free 게이트웨이 · 가입·키 없음",
+      "limits": "문서상 익명 IP당 <b>60 RPM · 100 RPD</b>. 결제 페이지에는 'fair use 무제한'으로 상충 표기 — <span class='unknown'>실제 익명 한도는 확인 못 함</span>",
+      "extra": "무료 <code>:free</code> 모델 <b>21종</b>(2026-12-21 /api/v1/models 실측) · <code>auto:free</code>가 자동 선택 · OpenAI/Anthropic/Gemini 형식 · 약관에 연령 조항 없음",
+      "base": "https://www.grexlabs.in/api/v1",
+      "env": null,
+      "keyless": true,
+      "status": { "url": "https://www.grexlabs.in/api/v1/models" },
+      "chat": { "url": "https://www.grexlabs.in/api/v1/chat/completions", "model": "auto:free" },
+      "models": [
+        { "id": "auto:free", "note": "자동 선택 · 128K" },
+        { "id": "deepseek/deepseek-v4:free", "note": "200K" },
+        { "id": "moonshotai/kimi-k4:free", "note": "262K" },
+        { "id": "zhipu/glm-5.3:free", "note": "200K" },
+        { "id": "nvidia/nemotron-3-ultra-550b-a55b:free", "note": "262K" },
+        { "id": "google/gemma-4-31b-it:free", "note": "비전 · 262K" }
+      ],
+      "curl": [
+        "curl https://www.grexlabs.in/api/v1/chat/completions",
+        "  -H \"Content-Type: application/json\"",
+        "  -d '{\"model\":\"auto:free\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
+      ],
+      "caveat": "가입·키 없이 바로 200이 오지만 응답이 느릴 때가 있고(12-21 실측 22초), 익명 한도는 문서(100/일)와 가격 페이지(무제한) 표기가 서로 다릅니다.",
+      "src": { "label": "grexlabs.in/docs", "url": "https://www.grexlabs.in/docs" }
+    },
+    {
+      "id": "inferaft",
+      "name": "Inferaft",
+      "tier": "free",
+      "own": false,
+      "tags": ["코딩", "추론"],
+      "cat": "국내(브이로프) · 매일 5M 토큰 DeepSeek V4.1 Flash 무료",
+      "limits": "<b>매일 5,000,000 토큰</b> DeepSeek V4.1 Flash 무료(<b>2027-03-30까지</b>) · 00:00 UTC 리셋 · 카드·결제 불필요",
+      "extra": "Google 로그인 · Claude Code·Codex·OpenCode·Cline 호환(OpenAI Chat/Responses · Anthropic Messages) · 프롬프트·응답 미저장 명시",
+      "base": "https://inferaft.com/v1",
+      "env": "INFERAFT_API_KEY",
+      "keyless": false,
+      "status": { "url": "https://inferaft.com/v1/models" },
+      "models": [
+        { "id": "deepseek-v4.1-flash", "note": "무료 · 비전 · 1M" }
+      ],
+      "curl": [
+        "curl https://inferaft.com/v1/chat/completions",
+        "  -H \"Authorization: Bearer $INFERAFT_API_KEY\"",
+        "  -H \"Content-Type: application/json\"",
+        "  -d '{\"model\":\"deepseek-v4.1-flash\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
+      ],
+      "caveat": "약관·개인정보에 연령 조항은 없지만 국내 법인(PIPA)이라 만 14세 미만은 법정대리인 동의가 필요합니다. 무료는 2027-03-30까지 한시.",
+      "src": { "label": "inferaft.com/pricing", "url": "https://inferaft.com/pricing" }
+    },
+    {
+      "id": "antigravity",
+      "name": "Google Antigravity",
+      "tier": "free",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "에이전트 IDE·CLI · 무료 등급 Gemini Helium·Hydrogen",
+      "limits": "무료 등급: <b>Gemini Helium · Hydrogen만</b> · 주간 쿼터 갱신(수치 비공개) · Tab 자동완성 무제한 · CLI 포함",
+      "extra": "Claude·GPT-OSS는 11-30부로 무료 플랜에서 빠짐 · Google 계정 · 카드 없음 · 과금 없음",
+      "base": "antigravity.google (IDE·CLI 앱)",
+      "env": null,
+      "keyless": false,
+      "models": [
+        { "id": "Gemini Helium", "note": "무료 등급" },
+        { "id": "Gemini Hydrogen", "note": "무료 등급" }
+      ],
+      "curl": [
+        "# API 키가 아니라 IDE·CLI 앱입니다",
+        "# antigravity.google → 설치 후 Google 계정 로그인"
+      ],
+      "caveat": "무료 등급에서 Claude는 쓸 수 없습니다(11-30 제외). 주간 한도 수치는 공개되지 않았습니다.",
+      "src": { "label": "antigravity.google/docs/plans", "url": "https://antigravity.google/docs/plans" }
+    },
+    {
+      "id": "coderouter",
+      "name": "CodeRouter (TokenWatt Qwen)",
+      "tier": "free",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "TokenWatt Qwen 코딩 모델 무료 · 2027-01-05까지",
+      "limits": "TokenWatt Qwen 코딩 모델 무료 <b>2027-01-05까지</b>(01-06 00:00 UTC 종료) · 계정당 <b>100회/일 · 동시 1</b> · 이메일 가입 · 약관에 연령 조항 없음",
+      "extra": "공식 글 모델 ID: <code>tokenwatt-qwen3.8-27b</code> · <code>tokenwatt-qwen3.6-35b-a3b</code> · <code>tokenwatt-qwen3.8-27b-pi</code> · OpenAI 호환 base <code>https://www.coderouter.io/api/v1</code>",
+      "base": "https://www.coderouter.io/api/v1",
+      "env": "CODEROUTER_API_KEY",
+      "keyless": false,
+      "models": [
+        { "id": "tokenwatt-qwen3.8-27b", "note": "262K" },
+        { "id": "tokenwatt-qwen3.6-35b-a3b", "note": "262K" },
+        { "id": "tokenwatt-qwen3.8-27b-pi", "note": "pi 어댑터" }
+      ],
+      "curl": [
+        "curl https://www.coderouter.io/api/v1/chat/completions",
+        "  -H \"Authorization: Bearer $CODEROUTER_API_KEY\"",
+        "  -H \"Content-Type: application/json\"",
+        "  -d '{\"model\":\"tokenwatt-qwen3.8-27b\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'"
+      ],
+      "caveat": "한시 무료입니다. 무료 100회를 넘으면 Direct 모드 충전 잔액에서 정가로 과금된다고 안내합니다.",
+      "src": { "label": "coderouter.io/blog · free-open-models", "url": "https://coderouter.io/blog/free-open-models-qwen38-qwen36-pi-claude-code" }
+    },
+    {
+      "id": "ateve",
+      "name": "Ateve",
+      "tier": "free",
+      "own": false,
+      "tags": [],
+      "cat": "에이전트용 Search·Fetch API · 일 2,000콜 무료",
+      "limits": "Search API <b>1,000회/일</b> + Fetch API <b>1,000회/일</b> 무료 · Decisions API 한시 무료",
+      "extra": "이메일/Google/GitHub 가입 · 약관·개인정보에 연령 조항 없음 · 엔드포인트 <code>https://api.ateve.ai/v1/search</code> · LLM 대화 모델이 아니라 검색·본문 가져오기용 API",
+      "base": "https://api.ateve.ai/v1",
+      "env": "ATEVE_API_KEY",
+      "keyless": false,
+      "models": [
+        { "id": "(Search/Fetch API · LLM 아님)", "note": "일 2,000콜" }
+      ],
+      "curl": [
+        "curl https://api.ateve.ai/v1/search",
+        "  -H \"Authorization: Bearer $ATEVE_API_KEY\"",
+        "  -H \"Content-Type: application/json\"",
+        "  -d '{\"query\":\"무료 AI API\"}'"
+      ],
+      "caveat": "채팅 모델이 아니라 검색·가져오기 API입니다. 요청 본문 형식은 docs.ateve.ai에서 확인하세요.",
+      "src": { "label": "ateve.ai/pricing", "url": "https://ateve.ai/pricing" }
+    },
+    {
+      "id": "freepi",
+      "name": "Freepi (free-pi-cli)",
+      "tier": "warn",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "CLI·데스크톱 DeepSeek 무제한(한시) · 만 18세 이상만",
+      "limits": "CLI/데스크톱 DeepSeek V4.1 Flash 무제한(한시) · 카드 불필요 · <b>약관상 한국은 만 18세 이상만 가입 가능</b>",
+      "extra": "무료 세션 트레이스를 학습·판매에 쓸 수 있다고 약관에 명시",
+      "base": "freepi.ai (CLI·데스크톱 앱)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# CLI·데스크톱 앱 — 무료로 보이지만 연령 제한으로 제외",
+        "# freepi.ai/pricing · terms 참고"
+      ],
+      "caveat": "약관 3조: 미국 13세·EEA/UK 16세·그 외 지역 18세. 한국은 만 18세 미만 가입 불가라 이 목록에서는 추천하지 않습니다.",
+      "src": { "label": "freepi.ai/terms", "url": "https://freepi.ai/terms" }
+    },
+    {
+      "id": "freebuff",
+      "name": "Freebuff",
+      "tier": "warn",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "CLI·데스크톱·앱 무제한 무료(광고) · 만 18세 이상만",
+      "limits": "CLI·데스크톱·iOS·Android 무제한 무료(광고 지원) · 카드 불필요 · <b>약관상 만 18세 이상만</b>",
+      "extra": "약관 원문: You must be at least 18 to use Service",
+      "base": "freebuff (CLI·앱)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# CLI·앱 — 약관상 만 18세 이상만 사용 가능"
+      ],
+      "caveat": "약관에 만 18세 이상 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode Console 무료 모델",
+      "tier": "warn",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "무료 채팅 모델 11종 · 만 18세 미만 등록 금지",
+      "limits": "무료 채팅 모델 11종(DeepSeek V4.1 Flash Free · Flint 1.1 Free · MiMo-V2.6-Flash Free · Nemotron 3.5 등) + Jev 1.13 Free · OpenCode 앱·계정 필수 · <b>18세 미만 등록 금지</b>",
+      "extra": "12-17 Beam Free·GLM-5.3-Flash Free 제거 · 약관 COPPA: 13세 미만 불가",
+      "base": "opencode.ai (앱·계정)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# OpenCode 앱·계정 필요 — 개인정보 방침상 18세 미만 등록 금지"
+      ],
+      "caveat": "개인정보 방침에 18세 미만 등록 금지가 있어 이 목록에서는 추천하지 않습니다.",
+      "src": { "label": "opencode.ai/docs/console/models", "url": "https://opencode.ai/docs/console/models" }
+    },
+    {
+      "id": "requesty",
+      "name": "Requesty",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "무료 모델 4종·200회/일 · 만 18세 이상만",
+      "limits": "무료 모델 4종(gemma-4-31b · nemotron-3-ultra 등) · 200회/일 · 카드 불필요 · <b>약관 1조: 만 18세 이상만</b>",
+      "extra": "약관 1조에 18세 이상 조항",
+      "base": "requesty (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관 1조: 만 18세 이상만 가입 가능"
+      ],
+      "caveat": "약관에 만 18세 이상 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "meganova",
+      "name": "MegaNova AI",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "Tier 1 무카드·모델별 50회/일 · 만 16세 이상만",
+      "limits": "Tier 1 무카드 · 모델별 50회/일 · <b>약관상 만 16세 이상만</b>",
+      "extra": "약관에 16세 이상 조항",
+      "base": "meganova (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관: 만 16세 이상만 사용 가능"
+      ],
+      "caveat": "약관에 만 16세 이상 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "novai",
+      "name": "NovAI (aiapi-pro)",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "GLM-4.7-Flash 등 5모델 무료 · 만 18세 미만 불가",
+      "limits": "GLM-4.7-Flash 등 5모델 무료 · 10회/일 · $2 크레딧 · 카드 불필요 · <b>개인정보 방침: 18세 미만 불가</b>",
+      "extra": "개인정보 방침에 18세 미만 불가 조항",
+      "base": "novai (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 개인정보 방침: 18세 미만 불가"
+      ],
+      "caveat": "개인정보 방침에 18세 미만 불가 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "anyapi",
+      "name": "AnyAPI",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "100K AnyTokens/일 무카드 · 만 18세 이상만",
+      "limits": "100K AnyTokens/일 · 카드 불필요 · <b>약관상 만 18세 이상만</b>",
+      "extra": "약관에 18세 이상 조항",
+      "base": "anyapi (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관: 만 18세 이상만 가입 가능"
+      ],
+      "caveat": "약관에 만 18세 이상 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "rime",
+      "name": "Rime",
+      "tier": "warn",
+      "own": false,
+      "tags": ["오디오"],
+      "cat": "음성 합성·인식 월 $50 무료 · 만 18세 이상·기업용",
+      "limits": "월 $50 무료(음성 합성·인식) · 카드 불필요 · <b>약관 1조: 만 18세 이상·기업용</b>",
+      "extra": "약관 1조가 18세 이상·기업용으로 한정",
+      "base": "rime.ai (음성 API)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관 1조: 만 18세 이상·기업용"
+      ],
+      "caveat": "약관이 만 18세 이상·기업용으로 한정해 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "dlnew",
+      "name": "dl.new",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "주 1,000만 DeepSeek 토큰 무카드 · 만 16세 이상만",
+      "limits": "주 10M DeepSeek 토큰 · 카드 불필요(GitHub 로그인) · <b>약관상 만 16세 이상만</b>",
+      "extra": "약관에 16세 이상 조항",
+      "base": "dl.new (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관: 만 16세 이상만 가입 가능"
+      ],
+      "caveat": "약관에 만 16세 이상 조항이 있어 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "100xcode",
+      "name": "100X Code (100xprompt)",
+      "tier": "warn",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "1M 토큰/일 영구 무료 · 만 13세 미만 불가",
+      "limits": "1M 토큰/일 영구 무료 · <b>약관·개인정보: 13세 미만 불가, 18세 미만은 보호자 감독</b>",
+      "extra": "13세 미만 가입 불가 조항",
+      "base": "100xprompt (코딩 에이전트)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 약관·개인정보: 13세 미만 불가"
+      ],
+      "caveat": "약관상 13세 미만 불가(18세 미만은 보호자 감독)라 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "junie",
+      "name": "Junie Lite (JetBrains)",
+      "tier": "warn",
+      "own": false,
+      "tags": ["코딩"],
+      "cat": "GPT-6 Luna 무료 티어 · 만 13세 미만 가입 불가",
+      "limits": "GPT-6 Luna 무료 티어(사실상 무제한 · 카드 불필요) · IDE·Junie CLI · <b>JetBrains Account 약관: 13세 미만 가입 불가</b>",
+      "extra": "13세 미만 계정 생성 불가 조항",
+      "base": "jetbrains.com (IDE·Junie CLI)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# JetBrains Account 약관: 13세 미만 가입 불가"
+      ],
+      "caveat": "JetBrains Account 약관상 13세 미만 가입이 불가해 이 목록에서는 추천하지 않습니다."
+    },
+    {
+      "id": "scaledown",
+      "name": "ScaleDown",
+      "tier": "warn",
+      "own": false,
+      "tags": ["추론"],
+      "cat": "12월 한정 전 모델 무제한 · 만 18세 미만 불가",
+      "limits": "12월 한정 전 모델 무제한 + 50M 토큰 · 카드 불필요 · <b>개인정보: 18세 미만 불가</b>",
+      "extra": "개인정보에 18세 미만 불가 조항",
+      "base": "scaledown (게이트웨이)",
+      "env": null,
+      "keyless": false,
+      "models": [],
+      "curl": [
+        "# 개인정보: 18세 미만 불가"
+      ],
+      "caveat": "개인정보 방침에 18세 미만 불가 조항이 있어 이 목록에서는 추천하지 않습니다."
     }
   ]
 }

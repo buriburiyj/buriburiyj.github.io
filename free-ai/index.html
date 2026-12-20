@@ -1808,7 +1808,7 @@ const I18N = {
     ctxWord: "컨텍스트",
     tagCoding: "코딩", tagReasoning: "추론", tagVision: "비전", tagAudio: "오디오", tagEmbedding: "임베딩",
     tier_nokey: "키 없이", tier_free: "카드X 무료", tier_trial: "체험 크레딧", tier_warn: "주의보",
-    barrier_nokey: "키X 즉시", barrier_email: "이메일만", barrier_identity: "전화·실명", barrier_card: "카드 필요", barrier_retired: "종료",
+    barrier_nokey: "키X 즉시", barrier_email: "이메일만", barrier_identity: "전화·실명", barrier_card: "카드 필요", barrier_retired: "종료", barrier_age18: "만 18세 이상만", barrier_age16: "만 16세 이상만", barrier_age13: "만 13세 미만 불가",
     gradeCaution: "주의", gradeLabel_주의: "주의",
     tierTabAll: "전체", tierTabOwn: "내 키", tierTabNokey: "키 없이", tierTabFree: "카드X 무료", tierTabTrial: "체험", tierTabWarn: "주의보",
     liveNote: "LIVE = 오늘 실측",
@@ -1822,7 +1822,7 @@ const I18N = {
     secPicks: "추천 루트", secPicksSub: "상황별로 바로 쓰기 좋은 경로입니다. 등급은 실전 추천도 기준입니다.",
     secOwn: "내 보유 키 조합", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral(주의) + Kiro",
     ownHint: "Mistral은 11-16 기준 신규 API가 결제수단을 전제로 합니다 — 주의보. 기존 키는 /v1/models로 생존 확인 후 쓰세요.",
-    role_groq: "메인 오케스트레이터", why_groq: "가장 빠름 · 1,000 RPD",
+    role_groq: "메인 오케스트레이터", why_groq: "가장 빠름 · 10 RPM · 100 RPD(12-21 문서)",
     role_openrouter: "백업 게이트웨이", why_openrouter: ":free 모델 실시간",
     role_gemini: "비전 · 긴 문맥", why_gemini: "Flash 계열 무료",
     role_nvidia: "심층 추론", why_nvidia: "모델 실시간 카탈로그",
@@ -1948,7 +1948,7 @@ const I18N = {
     paidGeminiPro: "Gemini 2.5 Pro",
     paidGpt4oMini: "GPT-4o mini",
     quotaNoteNvidia: "최대 40 RPM · 일 10,000 요청 (문서 표기)",
-    quotaNoteGroq: "30 RPM · 1,000 RPD (문서 기준, 무료 계정은 콘솔 확인)",
+    quotaNoteGroq: "10 RPM · 100 RPD (12-21 문서 표, 무료 계정은 콘솔 Limits 확인)",
     quotaNoteOpenrouter: "누적 $10 미만 50 RPD · 이상 1,000 RPD",
     quotaNoteCohere: "월 1,000 호출 ≈ 하루 33회",
     quotaNoteCloudflare: "일 10,000 뉴런 (요청 수 아님)",
@@ -2218,7 +2218,7 @@ const I18N = {
     ctxWord: "ctx",
     tagCoding: "Coding", tagReasoning: "Reasoning", tagVision: "Vision", tagAudio: "Audio", tagEmbedding: "Embedding",
     tier_nokey: "Keyless", tier_free: "Free, no card", tier_trial: "Trial credit", tier_warn: "Caution",
-    barrier_nokey: "No key needed", barrier_email: "Email only", barrier_identity: "Phone / ID", barrier_card: "Card required", barrier_retired: "Retired",
+    barrier_nokey: "No key needed", barrier_email: "Email only", barrier_identity: "Phone / ID", barrier_card: "Card required", barrier_retired: "Retired", barrier_age18: "18+ only", barrier_age16: "16+ only", barrier_age13: "Under 13 blocked",
     gradeCaution: "Caution", gradeLabel_주의: "Caution",
     tierTabAll: "All", tierTabOwn: "My keys", tierTabNokey: "Keyless", tierTabFree: "Free, no card", tierTabTrial: "Trial", tierTabWarn: "Caution",
     liveNote: "LIVE = probed today",
@@ -2232,7 +2232,7 @@ const I18N = {
     secPicks: "Recommended routes", secPicksSub: "Practical starting points for common situations. Grades reflect real-world usefulness.",
     secOwn: "My saved key setup", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral (caution) + Kiro",
     ownHint: "As of 11-16, new Mistral API access requires a payment method — caution. Check existing keys with /v1/models before use.",
-    role_groq: "Primary orchestrator", why_groq: "Fastest · 1,000 RPD",
+    role_groq: "Primary orchestrator", why_groq: "Fastest · 10 RPM · 100 RPD (12-21 docs)",
     role_openrouter: "Backup gateway", why_openrouter: ":free models, live",
     role_gemini: "Vision · long context", why_gemini: "Flash tiers free",
     role_nvidia: "Deep reasoning", why_nvidia: "models in live catalog",
@@ -2358,7 +2358,7 @@ const I18N = {
     paidGeminiPro: "Gemini 2.5 Pro",
     paidGpt4oMini: "GPT-4o mini",
     quotaNoteNvidia: "Up to 40 RPM · 10,000 requests/day (docs)",
-    quotaNoteGroq: "30 RPM · 1,000 RPD (docs; check console for free tier)",
+    quotaNoteGroq: "10 RPM · 100 RPD (12-21 docs table; check console Limits for free tier)",
     quotaNoteOpenrouter: "Under $10 lifetime: 50 RPD · $10+: 1,000 RPD",
     quotaNoteCohere: "1,000 calls/month ≈ 33/day",
     quotaNoteCloudflare: "10,000 neurons/day (not requests)",
@@ -2628,7 +2628,7 @@ const I18N = {
     ctxWord: "コンテキスト",
     tagCoding: "コーディング", tagReasoning: "推論", tagVision: "ビジョン", tagAudio: "音声", tagEmbedding: "埋め込み",
     tier_nokey: "キー不要", tier_free: "カード不要・無料", tier_trial: "トライアル", tier_warn: "注意",
-    barrier_nokey: "キー不要", barrier_email: "メールのみ", barrier_identity: "電話・本人確認", barrier_card: "カード必要", barrier_retired: "終了",
+    barrier_nokey: "キー不要", barrier_email: "メールのみ", barrier_identity: "電話・本人確認", barrier_card: "カード必要", barrier_retired: "終了", barrier_age18: "18歳以上のみ", barrier_age16: "16歳以上のみ", barrier_age13: "13歳未満不可",
     gradeCaution: "注意", gradeLabel_주의: "注意",
     tierTabAll: "すべて", tierTabOwn: "保有キー", tierTabNokey: "キー不要", tierTabFree: "カード不要・無料", tierTabTrial: "トライアル", tierTabWarn: "注意",
     liveNote: "LIVE = 本日実測",
@@ -2642,7 +2642,7 @@ const I18N = {
     secPicks: "おすすめルート", secPicksSub: "状況別にすぐ使えるルートです。グレードは実用上の推奨度です。",
     secOwn: "保有キーの組み合わせ", secOwnSub: "OpenRouter · NVIDIA · Groq · Gemini · Cloudflare + Mistral(注意) + Kiro",
     ownHint: "Mistral は 11-16 時点で新規 API は支払い方法が前提です — 注意。既存キーは /v1/models で有効性を確認してから使ってください。",
-    role_groq: "メインオーケストレーター", why_groq: "最速 · 1,000 RPD",
+    role_groq: "メインオーケストレーター", why_groq: "最速 · 10 RPM · 100 RPD（12-21 文書）",
     role_openrouter: "バックアップゲートウェイ", why_openrouter: ":free モデル 実測",
     role_gemini: "ビジョン・長文脈", why_gemini: "Flash 系が無料",
     role_nvidia: "深い推論", why_nvidia: "モデル 実測カタログ",
@@ -2768,7 +2768,7 @@ const I18N = {
     paidGeminiPro: "Gemini 2.5 Pro",
     paidGpt4oMini: "GPT-4o mini",
     quotaNoteNvidia: "最大 40 RPM · 1 日 10,000 リクエスト（文書表記）",
-    quotaNoteGroq: "30 RPM · 1,000 RPD（文書基準、無料枠はコンソールで確認）",
+    quotaNoteGroq: "10 RPM · 100 RPD（12-21 文書表、無料枠はコンソール Limits で確認）",
     quotaNoteOpenrouter: "累計 $10 未満 50 RPD · 以上 1,000 RPD",
     quotaNoteCohere: "月 1,000 コール ≈ 1 日 33 回",
     quotaNoteCloudflare: "1 日 10,000 ニューロン（リクエスト数ではない）",
@@ -3173,7 +3173,7 @@ function gradeBadge(g){
 function barrierBadge(b){
   let cls = "";
   if (b === "nokey") cls = "ok";
-  else if (b === "card" || b === "retired" || b === "identity") cls = "warn";
+  else if (b === "card" || b === "retired" || b === "identity" || /^age\d+$/.test(String(b || ""))) cls = "warn";
   return '<span class="tag ' + cls + '">' + esc(barrierLabel(b) || b || "?") + '</span>';
 }
 function liveBadge(p){
@@ -3192,6 +3192,7 @@ function isCardFree(p){
   if (!p) return false;
   if (p.tier !== "free" && p.tier !== "nokey") return false;
   if (p.barrier === "card" || p.barrier === "retired") return false;
+  if (/^age\d+$/.test(String(p.barrier || ""))) return false;
   if (p.grade === "주의") return false;
   return true;
 }

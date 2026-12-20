@@ -370,11 +370,20 @@ def probe_chat(spec, provider):
             break
         time.sleep(1.5 * (attempt + 1))
     sample = ""
+    reasoning_only = False
     data = result.get("json") or {}
     try:
         choice = (data.get("choices") or [{}])[0]
         msg = choice.get("message") or choice.get("delta") or {}
-        sample = (msg.get("content") or "").strip()[:80]
+        content = (msg.get("content") or "").strip()
+        if not content:
+            # 추론형 모델(예: Kilo liquid/lfm-3-1.7b:free)은 max_tokens를 reasoning에
+            # 다 쓰고 content가 null로 온다. HTTP 200 응답 본문에 reasoning이 있으면 성공으로 본다.
+            reasoning = (msg.get("reasoning") or msg.get("reasoning_content") or "").strip()
+            if reasoning:
+                reasoning_only = True
+                content = reasoning
+        sample = content[:80]
     except Exception:
         sample = ""
     ok = result["status"] == 200 and bool(sample)
@@ -386,6 +395,7 @@ def probe_chat(spec, provider):
         "ms": result["ms"],
         "ok": ok,
         "sample": sample,
+        "reasoning_only": reasoning_only,
         "attempts": attempts,
         "cors": result.get("cors"),
         "error": result.get("error") or (None if ok else (result.get("text") or "")[:160]),
