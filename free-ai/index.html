@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>무료 AI API — 카드 없이 쓰는 무료 모델·제공사</title>
-<meta name="description" content="카드 등록 없이 쓸 수 있는 무료 AI API 모델과 제공사를 6시간마다 실측합니다. 검색·필터, 바로 복사하는 curl·Python 코드, 폴백 체인 생성." />
+<title>무료 AI — 키 없이 바로 채팅 · 무료 웹 AI · 무료 API 실측</title>
+<meta name="description" content="API 키 없이 바로 쓰는 AI 채팅, 무료로 쓸 수 있는 웹 AI 비교, 카드 없이 쓰는 무료 AI API 실측 목록을 한 곳에서." />
 <link rel="canonical" href="https://yjun-free-ai.pages.dev/" />
 <meta name="robots" content="index,follow" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="free-ai" />
 <meta property="og:locale" content="ko_KR" />
-<meta property="og:title" content="무료 AI API — 카드 없이 쓰는 무료 모델·제공사" />
-<meta property="og:description" content="카드 없이 쓸 수 있는 무료 AI API 모델·제공사를 6시간마다 실측. 검색·필터, curl·Python 코드, 자동 폴백 체인 생성." />
+<meta property="og:title" content="무료 AI — 키 없이 바로 채팅 · 무료 웹 AI · 무료 API 실측" />
+<meta property="og:description" content="API 키 없이 바로 쓰는 AI 채팅, 무료 웹 AI 비교, 카드 없이 쓰는 무료 AI API 실측 목록." />
 <meta property="og:url" content="https://yjun-free-ai.pages.dev/" />
 <meta property="og:image" content="https://yjun-free-ai.pages.dev/og-image.png" />
 <meta property="og:image:type" content="image/png" />
@@ -19,8 +19,8 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="free-ai — 카드 없이 쓰는 무료 AI API 실측" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="무료 AI API — 카드 없이 쓰는 무료 모델·제공사" />
-<meta name="twitter:description" content="카드 없이 쓸 수 있는 무료 AI API 모델·제공사를 6시간마다 실측. 검색·필터, curl·Python 코드, 자동 폴백 체인 생성." />
+<meta name="twitter:title" content="무료 AI — 키 없이 바로 채팅 · 무료 웹 AI · 무료 API 실측" />
+<meta name="twitter:description" content="API 키 없이 바로 쓰는 AI 채팅, 무료 웹 AI 비교, 카드 없이 쓰는 무료 AI API 실측 목록." />
 <meta name="twitter:image" content="https://yjun-free-ai.pages.dev/og-image.png" />
 <meta name="twitter:image:alt" content="free-ai — 카드 없이 쓰는 무료 AI API 실측" />
 <script type="application/ld+json">
@@ -43,6 +43,8 @@
     "priceCurrency": "KRW"
   },
   "featureList": [
+    "API 키 없이 바로 쓰는 AI 채팅 (키리스 자동 폴백)",
+    "무료 웹 AI 비교 및 바로가기",
     "무료 AI API 모델·제공사 6시간 주기 실측",
     "모델·제공사 검색 및 필터",
     "curl·Python 코드 바로 복사",
@@ -201,7 +203,11 @@
     position:sticky;top:0;z-index:40;background:var(--bg);
     border-bottom:1px solid var(--border);padding:9px 0;
   }
-  body[data-tab="chain"] #toolbar,body[data-tab="test"] #toolbar,body[data-tab="plus"] #toolbar{display:none}
+  body[data-group="use"] #toolbar,body[data-group="tools"] #toolbar,body[data-group="alerts"] #toolbar{display:none}
+  body[data-group="use"] .stats,body[data-group="use"] .metaline,body[data-group="use"] .capture{display:none}
+  body[data-group="tools"] .stats,body[data-group="tools"] .metaline,body[data-group="tools"] .capture{display:none}
+  body[data-group="alerts"] .stats,body[data-group="alerts"] .metaline,body[data-group="alerts"] .capture{display:none}
+  body[data-group="use"] .intro{padding:14px 0 4px}
   .toolbar-in{display:flex;align-items:center;gap:10px}
   .toolbar .search{flex:1;min-width:0;font-size:14px;min-height:40px}
   .free-toggle{
@@ -638,6 +644,65 @@
   .promo-cta{color:var(--accent);font-weight:600;white-space:nowrap;flex:none}
   .promo-item:hover .promo-cta{text-decoration:underline}
 
+  /* ---------- group / subnav ---------- */
+  .subnav-wrap{display:flex;margin:12px 0 2px}
+  .subnav{border-radius:8px;max-width:100%}
+  .subnav button{padding:8px 13px;font-size:13px;font-weight:600;line-height:1.2;min-height:36px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .subnav button .n{font-weight:500;color:var(--faint);font-size:11.5px;font-variant-numeric:tabular-nums}
+  .subnav button[aria-selected="true"] .n{color:inherit;opacity:.7}
+
+  /* ---------- keyless chat ---------- */
+  .chat-panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px 7px 13px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .chat-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);min-width:0;flex:1 1 auto}
+  .chat-status #chat-status-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .chat-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+  .chat-dot.warn{background:var(--warn)}
+  .chat-bar-actions{display:flex;gap:6px;flex:none}
+  .chat-log{height:clamp(270px,48vh,440px);overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;background:var(--surface);-webkit-overflow-scrolling:touch}
+  .chat-empty{margin:auto;text-align:center;max-width:380px;padding:8px 6px;color:var(--muted)}
+  .chat-empty-title{font-size:15.5px;font-weight:700;color:var(--text);margin:0 0 4px;letter-spacing:-.01em}
+  .chat-empty-sub{font-size:12.5px;margin:0;line-height:1.5}
+  .chat-sugs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+  .chat-sugs .chip{white-space:normal;text-align:center;line-height:1.35;min-height:32px;padding:6px 12px}
+  .msg{display:flex;flex-direction:column;max-width:88%}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg.bot{align-self:flex-start;align-items:flex-start}
+  .msg .bubble{padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .msg.user .bubble{background:var(--primary);color:var(--primary-ink);border-bottom-right-radius:4px}
+  .msg.bot .bubble{background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-bottom-left-radius:4px}
+  .msg.err .bubble{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+  .msg-meta{font-size:11px;color:var(--faint);margin-top:3px;padding:0 2px;line-height:1.4;overflow-wrap:anywhere}
+  .chat-pending .bubble{color:var(--muted)}
+  .chat-composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--border);background:var(--surface)}
+  .chat-input{flex:1;min-width:0;resize:none;min-height:42px;max-height:120px;font-size:14px;line-height:1.45;padding:9px 11px}
+  .chat-send{flex:none;min-height:42px;padding:9px 16px}
+  .chat-own{border-top:1px solid var(--border);background:var(--surface);font-size:12.5px}
+  .chat-own>summary{cursor:pointer;padding:9px 13px;font-weight:600;color:var(--text-2);list-style:none;display:flex;align-items:center;gap:6px}
+  .chat-own>summary::-webkit-details-marker{display:none}
+  .chat-own>summary::before{content:"+";font-family:var(--mono);font-weight:700;color:var(--faint)}
+  .chat-own[open]>summary::before{content:"–"}
+  .chat-own-body{padding:0 13px 13px;display:flex;flex-direction:column;gap:8px}
+  .chat-own-row{display:flex;gap:6px;flex-wrap:wrap}
+  .chat-own-row .f{flex:1 1 140px;min-width:0;font-size:13px;min-height:36px}
+  .chat-foot{font-size:11.5px;color:var(--faint);margin:8px 2px 0;line-height:1.5}
+
+  /* ---------- free web AI ---------- */
+  .web-list{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+  .web-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.65fr) auto;gap:4px 16px;align-items:center;padding:12px 14px;border-top:1px solid var(--border);color:var(--text);text-decoration:none}
+  .web-row:first-child{border-top:none}
+  .web-row:hover{background:var(--surface-2);text-decoration:none}
+  .web-main{min-width:0}
+  .web-name{font-size:14.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .web-host{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--faint)}
+  .web-desc{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .web-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+  .web-free{font-size:12.5px;color:var(--text-2);line-height:1.5;min-width:0}
+  .web-free b{font-weight:600;color:var(--text)}
+  .web-note{display:block;font-size:11.5px;color:var(--warn);margin-top:2px;line-height:1.45}
+  .web-open{font-size:12.5px;font-weight:600;color:var(--accent);white-space:nowrap;justify-self:end}
+  .web-row:hover .web-open{text-decoration:underline}
+
   /* ---------- responsive ---------- */
   @media (min-width:720px){
     .overlay{align-items:center;padding:24px}
@@ -707,6 +772,16 @@
     .capture{padding:12px}
     .capture-form{flex-basis:100%;max-width:none}
     .capture-btn{min-height:40px}
+    .subnav{display:flex;width:100%}
+    .subnav button{flex:1;justify-content:center;padding:8px 6px;font-size:13px;min-height:40px}
+    .chat-log{height:clamp(250px,44vh,390px);padding:12px 10px}
+    .msg{max-width:94%}
+    .chat-input{font-size:16px}
+    .chat-send{min-height:44px}
+    .web-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:11px 12px}
+    .web-main{grid-column:1}
+    .web-open{grid-column:2;grid-row:1;align-self:start}
+    .web-free{grid-column:1 / -1}
   }
   @media (max-width:560px){
     .promo-desc{display:none}
@@ -716,7 +791,7 @@
   }
 </style>
 </head>
-<body data-tab="models">
+<body data-group="use" data-tab="chat">
 
 <header class="topbar">
   <div class="wrap topbar-in">
@@ -744,7 +819,7 @@
 
 <main class="wrap">
   <section class="intro">
-    <h1 data-i18n="heroTitle">카드 없이 쓰는 무료 AI API</h1>
+    <h1 data-i18n="heroTitle">무료 AI, 키 없이 바로</h1>
     <p class="lede" data-i18n="heroLede"></p>
     <div class="metaline">
       <span><span data-i18n="updated"></span> <b id="gen-at">…</b></span>
@@ -795,12 +870,77 @@
 
 <main class="wrap">
   <nav class="tabs" id="tabs" role="tablist">
-    <button type="button" class="tab" data-tab="models" role="tab" aria-selected="true"><span data-i18n="tabModels">모델</span> <span class="n" id="n-models"></span></button>
-    <button type="button" class="tab" data-tab="providers" role="tab" aria-selected="false"><span data-i18n="tabProviders">제공사</span> <span class="n" id="n-providers"></span></button>
-    <button type="button" class="tab" data-tab="chain" role="tab" aria-selected="false"><span data-i18n="tabChain">조합</span></button>
-    <button type="button" class="tab" data-tab="test" role="tab" aria-selected="false"><span data-i18n="tabTest">키 테스트</span></button>
-    <button type="button" class="tab" data-tab="plus" role="tab" aria-selected="false"><span data-i18n="tabPlus">도구</span></button>
+    <button type="button" class="tab" data-group="use" role="tab" aria-selected="true"><span data-i18n="tabUse">바로 쓰기</span></button>
+    <button type="button" class="tab" data-group="list" role="tab" aria-selected="false"><span data-i18n="tabList">API 목록</span> <span class="n" id="n-models"></span></button>
+    <button type="button" class="tab" data-group="tools" role="tab" aria-selected="false"><span data-i18n="tabTools">도구</span></button>
+    <button type="button" class="tab" data-group="alerts" role="tab" aria-selected="false"><span data-i18n="tabAlerts">알림</span></button>
   </nav>
+
+  <!-- ================= 바로 쓰기 ================= -->
+  <div class="group" id="group-use">
+    <div class="subnav-wrap"><div class="seg subnav" id="subnav-use" role="tablist">
+      <button type="button" data-sub="chat" aria-selected="true"><span data-i18n="subChat">💬 키 없이 채팅</span></button>
+      <button type="button" data-sub="webai" aria-selected="false"><span data-i18n="subWebAi">🌐 무료 웹 AI</span></button>
+    </div></div>
+
+    <!-- 키 없이 바로 채팅 -->
+    <section class="view" id="view-chat">
+      <div class="chat-panel">
+        <div class="chat-bar">
+          <span class="chat-status"><span class="chat-dot" id="chat-dot"></span><span id="chat-status-text"></span></span>
+          <div class="chat-bar-actions">
+            <button type="button" class="btn sm ghost" id="chat-clear" data-i18n="chatClear">새 대화</button>
+          </div>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form class="chat-composer" id="chat-form" novalidate>
+          <textarea class="f chat-input" id="chat-input" rows="1" spellcheck="false" placeholder="질문을 입력하세요" data-i18n-ph="chatInputPh" aria-label="Message"></textarea>
+          <button type="submit" class="btn primary chat-send" id="chat-send" data-i18n="chatSend">보내기</button>
+        </form>
+        <details class="chat-own" id="chat-own">
+          <summary data-i18n="chatOwnTitle">내 무료 API 키 연결 (선택)</summary>
+          <div class="chat-own-body">
+            <p style="margin:0;font-size:12px;line-height:1.5;color:var(--muted)" data-i18n="chatOwnDesc"></p>
+            <div class="chat-own-row">
+              <select class="f" id="chat-own-prov" aria-label="Provider"></select>
+              <input class="f mono" id="chat-own-model" list="chat-own-models" placeholder="모델 ID" data-i18n-ph="chatOwnModelPh" autocomplete="off" spellcheck="false" aria-label="Model ID" />
+              <datalist id="chat-own-models"></datalist>
+            </div>
+            <div class="chat-own-row">
+              <input class="f" id="chat-own-key" type="password" placeholder="API 키 붙여넣기" data-i18n-ph="chatOwnKeyPh" autocomplete="off" aria-label="API key" />
+              <button type="button" class="btn" id="chat-own-save" data-i18n="chatOwnSave">연결</button>
+              <button type="button" class="btn sm ghost" id="chat-own-clear" data-i18n="chatOwnClear">해제</button>
+            </div>
+            <p class="faint" id="chat-own-status" style="margin:0;font-size:11.5px"></p>
+          </div>
+        </details>
+      </div>
+      <p class="chat-foot" data-i18n="chatFoot"></p>
+    </section>
+
+    <!-- 무료 웹 AI -->
+    <section class="view" id="view-webai" hidden>
+      <div class="filters">
+        <div class="chips" id="webai-chips" role="group">
+          <button type="button" class="chip" data-web="all" aria-pressed="true" data-i18n="presetAll">전체</button>
+          <button type="button" class="chip" data-web="noSignup" aria-pressed="false" data-i18n="webFilterNoSignup">가입 없이</button>
+          <button type="button" class="chip" data-web="writing" aria-pressed="false" data-i18n="webFilterWriting">글·요약</button>
+          <button type="button" class="chip" data-web="research" aria-pressed="false" data-i18n="webFilterResearch">이미지·조사</button>
+          <button type="button" class="chip" data-web="coding" aria-pressed="false" data-i18n="webFilterCoding">코딩</button>
+        </div>
+      </div>
+      <div class="web-list" id="webai-list" style="margin-top:12px"></div>
+      <div class="empty" id="webai-empty" hidden><div data-i18n="webEmpty">조건에 맞는 웹 AI가 없어요.</div></div>
+      <p class="hint" data-i18n="webNote"></p>
+    </section>
+  </div>
+
+  <!-- ================= API 목록 ================= -->
+  <div class="group" id="group-list" hidden>
+    <div class="subnav-wrap"><div class="seg subnav" id="subnav-list" role="tablist">
+      <button type="button" data-sub="models" aria-selected="true"><span data-i18n="subModels">모델</span></button>
+      <button type="button" data-sub="providers" aria-selected="false"><span data-i18n="subProviders">제공사</span> <span class="n" id="n-providers"></span></button>
+    </div></div>
 
   <!-- ================= 모델 ================= -->
   <section class="view" id="view-models">
@@ -861,6 +1001,16 @@
       </div>
     </div>
   </section>
+
+  </div><!-- /group-list -->
+
+  <!-- ================= 도구 ================= -->
+  <div class="group" id="group-tools" hidden>
+    <div class="subnav-wrap"><div class="seg subnav" id="subnav-tools" role="tablist">
+      <button type="button" data-sub="chain" aria-selected="true"><span data-i18n="subChain">폴백 조합</span></button>
+      <button type="button" data-sub="test" aria-selected="false"><span data-i18n="subTest">키 테스트</span></button>
+      <button type="button" data-sub="arena" aria-selected="false"><span data-i18n="subArena">비교·계산</span></button>
+    </div></div>
 
   <!-- ================= 조합 ================= -->
   <section class="view" id="view-chain" hidden>
@@ -948,27 +1098,9 @@
     </div>
   </section>
 
-  <!-- ================= Plus ================= -->
-  <section class="view" id="view-plus" hidden>
-    <div class="plus-head">
-      <span class="plus-mark" data-i18n="betaMark">BETA</span>
-      <h2 data-i18n="plusTitle">무료 도구 — 동시 비교 · 절약 계산 · 알림</h2>
-      <p class="sub" data-i18n="plusSub"></p>
-    </div>
-
-    <!-- 베타 기간에는 유료 플랜·결제 UI를 숨긴다 (Worker /billing/* 백엔드는 보존) -->
-    <div class="section-head" hidden><h2 data-i18n="secPlan">내 플랜</h2><p class="sub" data-i18n="secPlanSub"></p></div>
-    <div class="panel" id="plan-panel" hidden>
-      <div class="plan-now">
-        <span class="plan-badge plan-free" id="plus-plan-badge">FREE</span>
-        <span class="plan-now-text" id="plus-plan-text"></span>
-      </div>
-      <p class="plan-honest" data-i18n="planHonest"></p>
-      <div class="plan-grid" id="plan-grid"></div>
-      <p class="faint plan-foot" id="plan-foot" data-i18n="planFoot"></p>
-    </div>
-
-    <div class="section-head"><h2 data-i18n="secArena">다중 모델 동시 비교 (Arena)</h2><p class="sub" data-i18n="secArenaSub"></p></div>
+  <!-- ================= 도구 · 비교·계산 ================= -->
+  <section class="view" id="view-arena" hidden>
+    <div class="section-head" style="margin-top:4px"><h2 data-i18n="secArena">다중 모델 동시 비교 (Arena)</h2><p class="sub" data-i18n="secArenaSub"></p></div>
     <div class="panel">
       <div class="arena-top">
         <span class="lbl" data-i18n="arenaCountLabel">비교할 모델 수</span>
@@ -1044,8 +1176,24 @@
       </details>
       <p class="hint" data-i18n="calcHint"></p>
     </div>
+  </section>
+  </div><!-- /group-tools -->
 
-    <div class="section-head"><h2><span data-i18n="secSub">무료 모델 변동 · 신규 0원 혜택 알림</span> <span class="plus-mark" data-i18n="planResendMark">Resend 알림</span></h2><p class="sub" data-i18n="secSubSub"></p></div>
+  <!-- ================= 알림 ================= -->
+  <div class="group" id="group-alerts" hidden>
+  <section class="view" id="view-alerts">
+    <!-- 베타 기간에는 유료 플랜·결제 UI를 숨긴다 (Worker /billing/* 백엔드는 보존) -->
+    <div class="section-head" hidden><h2 data-i18n="secPlan">내 플랜</h2><p class="sub" data-i18n="secPlanSub"></p></div>
+    <div class="panel" id="plan-panel" hidden>
+      <div class="plan-now">
+        <span class="plan-badge plan-free" id="plus-plan-badge">FREE</span>
+        <span class="plan-now-text" id="plus-plan-text"></span>
+      </div>
+      <p class="plan-honest" data-i18n="planHonest"></p>
+      <div class="plan-grid" id="plan-grid"></div>
+      <p class="faint plan-foot" id="plan-foot" data-i18n="planFoot"></p>
+    </div>
+    <div class="section-head" style="margin-top:4px"><h2><span data-i18n="secSub">무료 모델 변동 · 신규 0원 혜택 알림</span> <span class="plus-mark" data-i18n="planResendMark">Resend 알림</span></h2><p class="sub" data-i18n="secSubSub"></p></div>
     <div class="panel" id="sub-panel">
       <form id="sub-form" novalidate>
         <label class="lbl" for="sub-email" style="display:block;margin-bottom:4px" data-i18n="subEmailLabel">이메일 주소</label>
@@ -1064,6 +1212,7 @@
       <p class="hint" data-i18n="subHint"></p>
     </div>
   </section>
+  </div><!-- /group-alerts -->
 </main>
 
 <!-- 채널·스폰서 1줄 배너 슬롯 (PROMO_SLOTS 설정으로 렌더) -->
@@ -1238,14 +1387,45 @@
 /* ============================================================ i18n */
 const I18N = {
   ko: {
-    siteTitle: "무료 AI API — 카드 없이 쓰는 무료 모델·제공사",
+    siteTitle: "무료 AI — 키 없이 바로 채팅 · 무료 웹 AI · 무료 API 실측",
+    tabUse: "바로 쓰기", tabList: "API 목록", tabTools: "도구", tabAlerts: "알림",
+    subChat: "💬 키 없이 채팅", subWebAi: "🌐 무료 웹 AI",
+    subModels: "모델", subProviders: "제공사", subChain: "폴백 조합", subTest: "키 테스트", subArena: "비교·계산",
+    chatEmptyTitle: "무엇이든 물어보세요",
+    chatEmptySub: "API 키 없이 바로 대화합니다. 아래 버튼으로 시작해도 돼요.",
+    chatInputPh: "질문을 입력하세요 (Enter 전송 · Shift+Enter 줄바꿈)",
+    chatSend: "보내기", chatClear: "새 대화", chatClearDone: "대화를 지웠어요",
+    chatPending: "{name}에 묻는 중…", chatWaiting: "답변을 기다리는 중…",
+    chatOwnTag: "내 키",
+    chatKeylessChain: "키 없이 연결: {names}",
+    chatOwnChain: "내 키({name}) 우선 · 키 없이 폴백",
+    chatNoProvider: "지금은 키 없는 제공사를 불러오지 못했어요.",
+    chatAllCooling: "키 없는 제공사가 모두 무료 한도에 걸렸어요. 약 {sec}초 후에 다시 시도하거나, 아래에서 내 무료 API 키를 연결해 보세요.",
+    chatAllFailed: "지금은 연결이 되지 않아요. 잠시 후 다시 시도하거나 아래에서 내 무료 API 키를 연결해 보세요.",
+    chatCoolDone: "이제 다시 보낼 수 있어요.",
+    chatRateLimited: "한도 도달", chatCooldownSkipped: "대기 중", chatNetErr: "네트워크 차단",
+    chatTried: "시도: {list}",
+    chatOwnTitle: "내 무료 API 키 연결 (선택)",
+    chatOwnDesc: "이미 가진 무료 API 키를 연결하면 더 빠르고 넉넉하게 씁니다. 키는 이 브라우저에만 저장돼요.",
+    chatOwnNone: "사용 안 함", chatOwnKeyPh: "API 키 붙여넣기", chatOwnModelPh: "모델 ID",
+    chatOwnSave: "연결", chatOwnClear: "해제",
+    chatOwnSaved: "내 키 연결됨: {name}", chatOwnCleared: "내 키 연결을 해제했어요",
+    chatOwnNeedKey: "API 키를 입력하세요", chatOwnNeedModel: "모델 ID를 입력하세요",
+    chatFoot: "키 없는 제공사는 익명 공용 한도라 느리거나 잠시 막힐 수 있어요. 대화는 서버에 저장되지 않고 새로고침하면 사라집니다 — 개인정보는 입력하지 마세요.",
+    chatSug1: "HTTP 429가 뭐야?", chatSug2: "친구 생일 축하 문장 써줘", chatSug3: "태양계 행성을 쉽게 설명해줘",
+    webTitle: "무료로 바로 쓰는 웹 AI",
+    webSub: "2026년 12월 각 사 공식 안내 기준 · 한도는 예고 없이 바뀔 수 있어요",
+    webNote: "각 사 공식 안내 기준(2026-12 확인). 한도·요금은 바뀔 수 있습니다.",
+    webFilterNoSignup: "가입 없이", webFilterWriting: "글·요약", webFilterResearch: "이미지·조사", webFilterCoding: "코딩",
+    webTagNoSignup: "가입 없이", webTagWriting: "글·요약", webTagResearch: "이미지·조사", webTagCoding: "코딩",
+    webOpen: "열기", webFreePrefix: "무료", webEmpty: "조건에 맞는 웹 AI가 없어요.",
     brandSub: "무료 AI API 실측",
     betaTag: "BETA · 전 기능 무료",
     langLabel: "언어",
     themeTitle: "테마 바꾸기",
     themeToDark: "다크", themeToLight: "라이트",
-    heroTitle: "카드 없이 쓰는 무료 AI API",
-    heroLede: "결제수단을 등록하지 않고 지금 쓸 수 있는 모델과 제공사만 모아 6시간마다 실제로 호출해 확인합니다. 베타 기간에는 동시 비교(Arena)·절약 계산기·폴백 체인 등 모든 도구를 무료로 씁니다. 모델을 고르면 curl과 Python 코드를 바로 복사할 수 있습니다.",
+    heroTitle: "무료 AI, 키 없이 바로",
+    heroLede: "키 없이 바로 채팅하고, 무료 웹 AI를 골라 쓰고, 카드 없이 쓰는 무료 API는 실측 목록으로 확인하세요.",
     updated: "Actions 실측", autoRefresh: "6시간마다 자동 갱신",
     reprobe: "브라우저 재측정", reprobing: "재측정 중…",
     statModels: "실시간 실측 모델", statProviders: "제공사", statKeyless: "키 없이 지금 응답", statOwn: "내 보유 키",
@@ -1527,14 +1707,45 @@ const I18N = {
     authPlanGuestNote: "베타 기간에는 로그인 없이도 모든 기능을 무료로 씁니다. 로그인하면 설정이 클라우드에 동기화됩니다."
   },
   en: {
-    siteTitle: "Free AI APIs — free models and providers with no card",
+    siteTitle: "Free AI — keyless chat · free web AI · free API list",
+    tabUse: "Chat now", tabList: "API list", tabTools: "Tools", tabAlerts: "Alerts",
+    subChat: "💬 Keyless chat", subWebAi: "🌐 Free web AI",
+    subModels: "Models", subProviders: "Providers", subChain: "Fallback", subTest: "Key test", subArena: "Arena · Calc",
+    chatEmptyTitle: "Ask anything",
+    chatEmptySub: "Chat right away with no API key. Or start with one of these:",
+    chatInputPh: "Type a question (Enter to send · Shift+Enter for a new line)",
+    chatSend: "Send", chatClear: "New chat", chatClearDone: "Conversation cleared",
+    chatPending: "Asking {name}…", chatWaiting: "Waiting for a reply…",
+    chatOwnTag: "my key",
+    chatKeylessChain: "Keyless: {names}",
+    chatOwnChain: "My key ({name}) first · keyless fallback",
+    chatNoProvider: "No keyless provider is available right now.",
+    chatAllCooling: "All keyless providers have hit their free limit. Try again in about {sec}s, or connect your own free API key below.",
+    chatAllFailed: "Couldn't connect right now. Try again shortly, or connect your own free API key below.",
+    chatCoolDone: "You can send again now.",
+    chatRateLimited: "rate limit", chatCooldownSkipped: "cooling down", chatNetErr: "network blocked",
+    chatTried: "Tried: {list}",
+    chatOwnTitle: "Connect my free API key (optional)",
+    chatOwnDesc: "If you already have a free API key, connect it here for faster and roomier replies. The key is stored only in this browser.",
+    chatOwnNone: "Not used", chatOwnKeyPh: "Paste API key", chatOwnModelPh: "Model ID",
+    chatOwnSave: "Connect", chatOwnClear: "Disconnect",
+    chatOwnSaved: "My key connected: {name}", chatOwnCleared: "My key disconnected",
+    chatOwnNeedKey: "Enter an API key", chatOwnNeedModel: "Enter a model ID",
+    chatFoot: "Keyless providers share an anonymous public quota, so replies can be slow or briefly blocked. Chats are not saved on the server and disappear on reload — don't type personal information.",
+    chatSug1: "What does HTTP 429 mean?", chatSug2: "Write a birthday message for a friend", chatSug3: "Explain the planets simply",
+    webTitle: "Free web AI you can open now",
+    webSub: "Based on official pages checked in December 2026 · limits can change without notice",
+    webNote: "Based on each service's official pages (checked Dec 2026). Limits and prices may change.",
+    webFilterNoSignup: "No signup", webFilterWriting: "Writing · Summary", webFilterResearch: "Image · Research", webFilterCoding: "Coding",
+    webTagNoSignup: "No signup", webTagWriting: "Writing · Summary", webTagResearch: "Image · Research", webTagCoding: "Coding",
+    webOpen: "Open", webFreePrefix: "Free", webEmpty: "No web AI matches this filter.",
     brandSub: "Free AI API tracker",
     betaTag: "BETA · All features free",
     langLabel: "Language",
     themeTitle: "Toggle theme",
     themeToDark: "Dark", themeToLight: "Light",
-    heroTitle: "Free AI APIs you can use without a card",
-    heroLede: "Free models and providers you can use right now without adding a payment method, verified by a live call every six hours. During the beta, every tool — Arena, the savings calculator, fallback chains — is free. Pick a model and copy a ready-to-run curl or Python snippet.",
+    heroTitle: "Free AI, no key needed",
+    heroLede: "Chat right away with no API key, pick a free web AI, and check the measured list of free APIs that need no card.",
     updated: "Last probe", autoRefresh: "auto-refreshed every 6h",
     reprobe: "Re-probe", reprobing: "Probing…",
     statModels: "Live-probed models", statProviders: "Providers", statKeyless: "Keyless, responding now", statOwn: "My saved keys",
@@ -1816,14 +2027,45 @@ const I18N = {
     authPlanGuestNote: "During the beta, every feature is free without signing in. Sign in to sync your settings to the cloud."
   },
   ja: {
-    siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
+    siteTitle: "無料AI — キーなしチャット・無料Web AI・無料API実測",
+    tabUse: "いますぐ", tabList: "API一覧", tabTools: "ツール", tabAlerts: "通知",
+    subChat: "💬 キーなしチャット", subWebAi: "🌐 無料Web AI",
+    subModels: "モデル", subProviders: "提供元", subChain: "フォールバック", subTest: "キーテスト", subArena: "比較・計算",
+    chatEmptyTitle: "何でも聞いてください",
+    chatEmptySub: "APIキーなしですぐ会話できます。下のボタンから始めてもOK。",
+    chatInputPh: "質問を入力 (Enterで送信 · Shift+Enterで改行)",
+    chatSend: "送信", chatClear: "新しい会話", chatClearDone: "会話を消去しました",
+    chatPending: "{name}に質問中…", chatWaiting: "返信を待っています…",
+    chatOwnTag: "自分のキー",
+    chatKeylessChain: "キーなし接続: {names}",
+    chatOwnChain: "自分のキー（{name}）優先 · キーなしフォールバック",
+    chatNoProvider: "今はキーなしの提供元を読み込めません。",
+    chatAllCooling: "キーなしの提供元がすべて無料上限に達しました。約 {sec} 秒後に再試行するか、下で自分の無料APIキーを接続してください。",
+    chatAllFailed: "今は接続できません。少し時間をおいて再試行するか、下で自分の無料APIキーを接続してください。",
+    chatCoolDone: "もう一度送信できます。",
+    chatRateLimited: "上限", chatCooldownSkipped: "待機中", chatNetErr: "ネットワーク遮断",
+    chatTried: "試行: {list}",
+    chatOwnTitle: "自分の無料APIキーを接続（任意）",
+    chatOwnDesc: "すでに持っている無料APIキーを接続すると、速くて余裕のある応答になります。キーはこのブラウザにのみ保存されます。",
+    chatOwnNone: "使用しない", chatOwnKeyPh: "APIキーを貼り付け", chatOwnModelPh: "モデルID",
+    chatOwnSave: "接続", chatOwnClear: "解除",
+    chatOwnSaved: "自分のキーを接続: {name}", chatOwnCleared: "自分のキーを解除しました",
+    chatOwnNeedKey: "APIキーを入力してください", chatOwnNeedModel: "モデルIDを入力してください",
+    chatFoot: "キーなしの提供元は匿名の共用枠なので、遅かったり一時的に遮断されたりします。会話はサーバーに保存されず、再読み込みで消えます — 個人情報は入力しないでください。",
+    chatSug1: "HTTP 429って何？", chatSug2: "友達への誕生日メッセージを書いて", chatSug3: "太陽系の惑星をわかりやすく説明して",
+    webTitle: "無料ですぐ使えるWeb AI",
+    webSub: "2026年12月の各社公式案内より · 上限は予告なく変わることがあります",
+    webNote: "各社公式案内の基準（2026-12確認）。上限・料金は変わる場合があります。",
+    webFilterNoSignup: "登録なし", webFilterWriting: "文章・要約", webFilterResearch: "画像・調査", webFilterCoding: "コーディング",
+    webTagNoSignup: "登録なし", webTagWriting: "文章・要約", webTagResearch: "画像・調査", webTagCoding: "コーディング",
+    webOpen: "開く", webFreePrefix: "無料", webEmpty: "条件に合うWeb AIがありません。",
     brandSub: "無料AI API 実測",
     betaTag: "BETA · 全機能無料",
     langLabel: "言語",
     themeTitle: "テーマ切替",
     themeToDark: "ダーク", themeToLight: "ライト",
-    heroTitle: "カードなしで使える無料AI API",
-    heroLede: "支払い方法を登録せずに今使えるモデルとプロバイダーだけを集め、6時間ごとに実際に呼び出して確認します。ベータ期間中は同時比較(Arena)・節約計算機・フォールバックチェーンなど、すべてのツールが無料です。モデルを選ぶと curl と Python のコードをすぐコピーできます。",
+    heroTitle: "無料AIを、キーなしで",
+    heroLede: "キーなしですぐチャット、無料Web AIを選んで使い、カード不要の無料APIは実測一覧で確認できます。",
     updated: "最終実測", autoRefresh: "6時間ごとに自動更新",
     reprobe: "再測定", reprobing: "再測定中…",
     statModels: "実測モデル", statProviders: "プロバイダー", statKeyless: "キーなしで応答中", statOwn: "保有キー",
@@ -2195,7 +2437,9 @@ const state = {
   browserLiveAt: null
 };
 const ui = {
-  tab: "models",
+  tab: "chat",
+  group: "use",
+  webFilter: "all",
   q: "",
   freeOnly: true,
   preset: "all",
@@ -3310,6 +3554,514 @@ function renderLog(){
   ).join("");
 }
 
+/* ========================================================== free web AI (일반인용) */
+const WEB_AI = [
+  {
+    id: "chatgpt", name: "ChatGPT", host: "chatgpt.com", url: "https://chatgpt.com/",
+    tags: ["noSignup", "writing", "research", "coding"],
+    desc: {ko: "일상 질문·글쓰기·학습에 가장 무난한 범용 AI", en: "The all-round default for everyday questions, writing and study", ja: "日常の質問・文章・学習にいちばん無難な万能AI"},
+    free: {
+      ko: "텍스트 대화 사실상 무제한 · 이미지 생성·파일 업로드·딥리서치는 별도 한도 · 무료에선 광고가 붙을 수 있음(광고 없는 무료 모드는 한도↓)",
+      en: "Effectively unlimited text chats · separate limits for image creation, uploads and deep research · ads may appear on Free (the ad-free Free option has lower limits)",
+      ja: "テキスト会話は実質無制限 · 画像生成・ファイル添付・ディープリサーチは別枠 · 無料では広告が出ることがある（広告なし無料は上限が低め）"
+    },
+    note: {
+      ko: "일부 국가만 광고 표시 · 계정 없이도 기본 대화 가능(국가별 상이)",
+      en: "Ads in select regions · basic chat works without an account in supported countries",
+      ja: "広告は一部地域のみ · 対応国ではアカウントなしでも基本チャット可"
+    }
+  },
+  {
+    id: "gemini", name: "Gemini", host: "gemini.google.com", url: "https://gemini.google.com/",
+    tags: ["writing", "research"],
+    desc: {ko: "구글 계정으로 쓰는 올라운더 — 이미지·딥리서치까지 무료", en: "Google's all-rounder — image generation and Deep Research included free", ja: "Googleアカウントで使う万能型 — 画像・ディープリサーチも無料"},
+    free: {
+      ko: "5시간마다 리셋(주간 상한) · 컨텍스트 32k 토큰 · 이미지 생성과 딥리서치 포함(피크 시간엔 제한될 수 있음)",
+      en: "Resets every 5 hours (weekly cap) · 32k-token context · includes image generation and Deep Research (may be limited at peak times)",
+      ja: "5時間ごとにリセット（週間上限あり） · コンテキスト32kトークン · 画像生成とディープリサーチ込み（混雑時は制限あり）"
+    },
+    note: {
+      ko: "이미지 생성 Nano Banana 3는 만 18세 이상 · 구글 계정 필요",
+      en: "Nano Banana 3 image generation is 18+ · Google account required",
+      ja: "画像生成 Nano Banana 3 は18歳以上 · Googleアカウントが必要"
+    }
+  },
+  {
+    id: "claude", name: "Claude", host: "claude.ai", url: "https://claude.ai/",
+    tags: ["writing", "coding"],
+    desc: {ko: "긴 글·문서 작업과 코딩에 강한 Anthropic AI", en: "Anthropic's AI, strong at long-form writing, documents and coding", ja: "長文・文書作業とコーディングに強いAnthropicのAI"},
+    free: {
+      ko: "5시간 세션 + 주간 한도(메시지 수 비공개) · 아티팩트(문서·슬라이드·디자인), 웹 검색, 파일 생성·코드 실행 포함",
+      en: "5-hour session + weekly limits (message counts not published) · includes Artifacts (docs, slides, design), web search, file creation and code execution",
+      ja: "5時間セッション＋週間上限（メッセージ数は非公開） · Artifacts（文書・スライド・デザイン）、ウェブ検索、ファイル作成・コード実行込み"
+    },
+    note: {
+      ko: "무료 모델은 Sonnet·Haiku(Opus는 유료) · 계정 필요",
+      en: "Free uses Sonnet and Haiku (Opus is paid) · account required",
+      ja: "無料は Sonnet・Haiku（Opusは有料） · アカウントが必要"
+    }
+  },
+  {
+    id: "perplexity", name: "Perplexity", host: "perplexity.ai", url: "https://www.perplexity.ai/",
+    tags: ["research"],
+    desc: {ko: "출처 링크와 함께 답하는 AI 검색", en: "AI search that answers with source links", ja: "出典リンク付きで答えるAI検索"},
+    free: {
+      ko: "기본 검색 사실상 무제한 · Pro 검색 하루 3회 · 리서치 월 1회 · 고급 모델·이미지 생성은 유료",
+      en: "Practically unlimited basic searches · 3 Pro Searches a day · 1 Research query a month · advanced models and image generation are paid",
+      ja: "基本検索は実質無制限 · Pro検索は1日3回 · リサーチは月1回 · 高度なモデルと画像生成は有料"
+    },
+    note: {
+      ko: "Pro 검색·파일 업로드·기록 저장은 로그인 필요",
+      en: "Pro Search, uploads and saved history need an account",
+      ja: "Pro検索・ファイル添付・履歴保存はログインが必要"
+    }
+  },
+  {
+    id: "deepseek", name: "DeepSeek", host: "chat.deepseek.com", url: "https://chat.deepseek.com/",
+    tags: ["writing", "coding"],
+    desc: {ko: "추론(DeepThink)과 코딩이 강한 무료 AI", en: "A free AI strong at reasoning (DeepThink) and coding", ja: "推論（DeepThink）とコーディングに強い無料AI"},
+    free: {
+      ko: "무료(유료 플랜 없음) · 2026-11부터 비공개 일일 사용량 제한 · 메시지당 약 4만 자 · 오래 방치한 대화는 이어쓰기 제한",
+      en: "Free (no paid consumer plan) · unpublished daily quota since Nov 2026 · ~40,000 characters per message · long-idle chats can't be resumed",
+      ja: "無料（有料プランなし） · 2026年11月から非公開の1日利用上限 · 1メッセージ約4万字 · 長く放置した会話は続行不可"
+    },
+    note: {
+      ko: "계정 필요 · 서버 혼잡 시 응답이 느릴 수 있음",
+      en: "Account required · can be slow when busy",
+      ja: "アカウントが必要 · 混雑時は遅いことがある"
+    }
+  },
+  {
+    id: "duckai", name: "Duck.ai", host: "duck.ai", url: "https://duck.ai/",
+    tags: ["noSignup", "writing"],
+    desc: {ko: "가입 없이 바로 쓰는 익명 AI 채팅 — Claude·GPT 계열 포함", en: "Anonymous AI chat with no signup — includes Claude and GPT models", ja: "登録なしですぐ使える匿名AIチャット — Claude・GPT系も"},
+    free: {
+      ko: "무료 모델: Claude Haiku 5.5, GPT-6 Luna, GPT-5.4 mini, Mistral Small 4, gpt-oss-120b, Gemma 4 31B · 대화 저장·학습 미사용",
+      en: "Free models: Claude Haiku 5.5, GPT-6 Luna, GPT-5.4 mini, Mistral Small 4, gpt-oss-120b, Gemma 4 31B · chats not stored or used for training",
+      ja: "無料モデル: Claude Haiku 5.5, GPT-6 Luna, GPT-5.4 mini, Mistral Small 4, gpt-oss-120b, Gemma 4 31B · 会話は保存・学習に使われない"
+    },
+    note: {
+      ko: "채팅 중심(이미지 생성 없음) · 모델마다 사용 한도 차등",
+      en: "Chat-focused (no image generation) · usage cost differs by model",
+      ja: "チャット中心（画像生成なし） · モデルごとに利用上限が異なる"
+    }
+  }
+];
+const WEB_TAGS = {noSignup: "webTagNoSignup", writing: "webTagWriting", research: "webTagResearch", coding: "webTagCoding"};
+function webText(v){
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  return v[LANG] || v.ko || v.en || "";
+}
+function renderWebAI(){
+  const box = $("webai-list");
+  if (!box) return;
+  const f = ui.webFilter || "all";
+  document.querySelectorAll("#webai-chips .chip").forEach((c) => c.setAttribute("aria-pressed", String((c.dataset.web || "all") === f)));
+  const rows = WEB_AI.filter((x) => f === "all" || x.tags.indexOf(f) >= 0);
+  const empty = $("webai-empty");
+  if (empty) empty.hidden = rows.length > 0;
+  box.hidden = rows.length === 0;
+  box.innerHTML = rows.map((x) =>
+    '<a class="web-row" data-webai="' + esc(x.id) + '" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<div class="web-main">' +
+        '<div class="web-name">' + esc(x.name) + ' <span class="web-host">' + esc(x.host) + '</span></div>' +
+        '<div class="web-desc">' + esc(webText(x.desc)) + '</div>' +
+        '<div class="web-tags">' + x.tags.map((tg) => '<span class="tag outline">' + esc(t(WEB_TAGS[tg])) + '</span>').join("") + '</div>' +
+      '</div>' +
+      '<div class="web-free"><b>' + esc(t("webFreePrefix")) + '</b> · ' + esc(webText(x.free)) +
+        (webText(x.note) ? '<span class="web-note">' + esc(webText(x.note)) + '</span>' : '') +
+      '</div>' +
+      '<span class="web-open">' + esc(t("webOpen")) + ' ↗</span>' +
+    '</a>'
+  ).join("");
+}
+
+/* ========================================================== keyless chat */
+const CHAT_ORDER = ["pollinations", "ovh", "kilo"];
+const CHAT_OWN_PROVIDERS = ["groq", "openrouter", "gemini", "nvidia"];
+const CHAT_CD_KEY = "freeai_chat_cd_v1";
+const CHAT_OWN_KEY = "freeai_chat_own_v1";
+const chatState = {messages: [], busy: false, pending: null, cd: {}, skip: {}, own: null, runId: 0, tick: null};
+
+function chatDefaultModel(p){
+  if (!p) return "";
+  if (p.chat && p.chat.model) return p.chat.model;
+  if (p.models_top && p.models_top[0] && p.models_top[0].id) return p.models_top[0].id;
+  return pickModelFor(p, []);
+}
+function loadChatStore(){
+  try {
+    const cd = JSON.parse(localStorage.getItem(CHAT_CD_KEY) || "{}");
+    if (cd && typeof cd === "object") chatState.cd = cd;
+  } catch (e) {}
+  try {
+    const own = JSON.parse(localStorage.getItem(CHAT_OWN_KEY) || "null");
+    if (own && own.p && CHAT_OWN_PROVIDERS.indexOf(own.p) >= 0) chatState.own = own;
+  } catch (e) {}
+  const now = Date.now();
+  Object.keys(chatState.cd).forEach((k) => { if (!(chatState.cd[k] > now)) delete chatState.cd[k]; });
+}
+function saveChatCd(){
+  const now = Date.now();
+  Object.keys(chatState.cd).forEach((k) => { if (!(chatState.cd[k] > now)) delete chatState.cd[k]; });
+  try { localStorage.setItem(CHAT_CD_KEY, JSON.stringify(chatState.cd)); } catch (e) {}
+}
+function saveChatOwn(own){
+  chatState.own = own;
+  try {
+    if (own) localStorage.setItem(CHAT_OWN_KEY, JSON.stringify(own));
+    else localStorage.removeItem(CHAT_OWN_KEY);
+  } catch (e) {}
+}
+function keylessChatChain(){
+  const out = [];
+  (state.providers || []).forEach((p) => {
+    if (!p.keyless) return;
+    const chat = p.chat || {};
+    let url = chat.url || "";
+    if (!url && /^https?:\/\//.test(String(p.base || ""))) url = endpointSuffix(p);
+    const model = chat.model || chatDefaultModel(p);
+    if (!url || !model) return;
+    const pr = p.chat_probe || {};
+    out.push({p: p.id, name: p.name, model: model, url: url, probeOk: !!pr.ok, probeMs: pr.ms == null ? 99999 : pr.ms});
+  });
+  out.sort((a, b) => {
+    if (a.probeOk !== b.probeOk) return a.probeOk ? -1 : 1;
+    const ia = CHAT_ORDER.indexOf(a.p), ib = CHAT_ORDER.indexOf(b.p);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return a.probeMs - b.probeMs;
+  });
+  return out;
+}
+function chatOwnEntry(){
+  const own = chatState.own;
+  if (!own || !own.p) return null;
+  const p = providerById(own.p);
+  if (!p) return null;
+  let key = "";
+  try { key = localStorage.getItem("freeai_key_" + own.p) || ""; } catch (e) {}
+  if (!key) return null;
+  const model = String(own.id || "").trim() || chatDefaultModel(p);
+  if (!model) return null;
+  return {p: p.id, name: p.name, model: model, url: endpointSuffix(p), key: key, own: true};
+}
+function chatCooldownLeft(pid){
+  const until = chatState.cd[pid] || 0;
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
+function parseChatRetryAfter(res, text, pId){
+  try {
+    const h = res && res.headers && res.headers.get ? res.headers.get("Retry-After") : null;
+    if (h && /^\d+$/.test(String(h).trim())) return Number(h);
+  } catch (e) {}
+  const m = String(text || "").match(/retry after\s*(\d+)\s*s/i);
+  if (m) return Number(m[1]);
+  if (pId === "pollinations") return 45;
+  return 60;
+}
+async function chatRequest(entry, msgs){
+  const headers = {"Content-Type": "application/json"};
+  if (entry.key) headers["Authorization"] = "Bearer " + entry.key;
+  const body = {model: entry.model, messages: msgs};
+  /* Pollinations 익명 등급은 max_tokens 를 넣으면 응답이 달라질 수 있어 생략한다 */
+  if (entry.p !== "pollinations") body.max_tokens = 600;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 45000);
+  const t0 = performance.now();
+  try {
+    const res = await fetch(entry.url, {method: "POST", headers: headers, body: JSON.stringify(body), signal: ctrl.signal});
+    const ms = Math.round(performance.now() - t0);
+    const text = await res.text();
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) {}
+    if (!res.ok) return {ok: false, status: res.status, ms: ms, text: text.slice(0, 500), retryAfter: parseChatRetryAfter(res, text, entry.p)};
+    const content = parseChatContent(json);
+    if (!content) return {ok: false, status: res.status, ms: ms, empty: true, text: text.slice(0, 300)};
+    return {ok: true, status: res.status, ms: ms, content: content};
+  } catch (err) {
+    const ms = Math.round(performance.now() - t0);
+    const aborted = err && err.name === "AbortError";
+    return {ok: false, status: 0, ms: ms, aborted: aborted, network: !aborted, text: String((err && err.message) || err).slice(0, 200)};
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function renderChatStatus(){
+  const el = $("chat-status-text"), dot = $("chat-dot");
+  if (!el) return;
+  const chain = keylessChatChain();
+  const own = chatOwnEntry();
+  let anyReady = !!own;
+  chain.forEach((c) => { if (chatCooldownLeft(c.p) <= 0) anyReady = true; });
+  if (dot) dot.className = "chat-dot" + (anyReady ? "" : " warn");
+  if (own) el.textContent = t("chatOwnChain", {name: own.name});
+  else if (chain.length) el.textContent = t("chatKeylessChain", {names: chain.map((c) => c.name).join(" → ")});
+  else el.textContent = t("chatNoProvider");
+}
+function renderChatOwnUI(){
+  const sel = $("chat-own-prov");
+  if (!sel) return;
+  if (sel.dataset.lang !== LANG){
+    const opts = ['<option value="">' + esc(t("chatOwnNone")) + '</option>'].concat(CHAT_OWN_PROVIDERS.map((id) => {
+      const p = providerById(id);
+      return p ? '<option value="' + esc(id) + '">' + esc(p.name) + '</option>' : "";
+    })).join("");
+    sel.innerHTML = opts;
+    sel.dataset.lang = LANG;
+  }
+  if (document.activeElement !== sel) sel.value = chatState.own ? chatState.own.p : "";
+  const st = $("chat-own-status");
+  if (st){
+    const p = chatState.own ? providerById(chatState.own.p) : null;
+    st.textContent = p ? t("chatOwnSaved", {name: p.name}) : "";
+  }
+}
+function chatBubble(m){
+  const row = document.createElement("div");
+  row.className = "msg " + (m.role === "user" ? "user" : "bot") + (m.error ? " err" : "");
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.textContent = m.content || "";
+  row.appendChild(b);
+  if (m.role === "assistant" && !m.error && m.meta){
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    const bits = [];
+    if (m.meta.name) bits.push((m.meta.own ? t("chatOwnTag") + " " : "") + m.meta.name + " · " + m.meta.ms + "ms");
+    if (m.meta.model) bits.push(m.meta.model);
+    meta.textContent = bits.join(" · ");
+    row.appendChild(meta);
+  }
+  if (m.error && m.tried && m.tried.length){
+    const meta = document.createElement("div");
+    meta.className = "msg-meta";
+    meta.textContent = t("chatTried", {list: m.tried.map((x) => x.name + " " + (x.label || ("HTTP " + x.status))).join(" · ")});
+    row.appendChild(meta);
+  }
+  return row;
+}
+function chatPendingRow(){
+  const row = document.createElement("div");
+  row.className = "msg bot chat-pending";
+  const b = document.createElement("div");
+  b.className = "bubble";
+  b.id = "chat-pending-bubble";
+  const pend = chatState.pending;
+  b.textContent = pend && pend.name ? t("chatPending", {name: pend.name}) : t("chatWaiting");
+  row.appendChild(b);
+  return row;
+}
+function renderChatLog(){
+  const log = $("chat-log");
+  if (!log) return;
+  log.innerHTML = "";
+  if (!chatState.messages.length && !chatState.busy){
+    const wrap = document.createElement("div");
+    wrap.className = "chat-empty";
+    const h = document.createElement("div");
+    h.className = "chat-empty-title";
+    h.textContent = t("chatEmptyTitle");
+    const p = document.createElement("p");
+    p.className = "chat-empty-sub";
+    p.textContent = t("chatEmptySub");
+    const sugs = document.createElement("div");
+    sugs.className = "chat-sugs";
+    ["chatSug1", "chatSug2", "chatSug3"].forEach((k, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.dataset.suggest = String(i);
+      b.textContent = t(k);
+      sugs.appendChild(b);
+    });
+    wrap.appendChild(h);
+    wrap.appendChild(p);
+    wrap.appendChild(sugs);
+    log.appendChild(wrap);
+  } else {
+    chatState.messages.forEach((m) => log.appendChild(chatBubble(m)));
+  }
+  if (chatState.busy) log.appendChild(chatPendingRow());
+  log.scrollTop = log.scrollHeight;
+}
+function autoGrowChatInput(){
+  const el = $("chat-input");
+  if (!el) return;
+  el.style.height = "auto";
+  el.style.height = Math.min(120, Math.max(42, el.scrollHeight)) + "px";
+}
+function updateChatBusyUI(){
+  const b = $("chat-send");
+  if (b) b.classList.toggle("busy", !!chatState.busy);
+}
+function startChatCountdown(){
+  if (chatState.tick){ clearInterval(chatState.tick); chatState.tick = null; }
+  const last = chatState.messages[chatState.messages.length - 1];
+  if (!last || !last.until) return;
+  chatState.tick = setInterval(() => {
+    const sec = Math.ceil((last.until - Date.now()) / 1000);
+    if (sec <= 0){
+      clearInterval(chatState.tick);
+      chatState.tick = null;
+      last.until = 0;
+      last.content = t("chatCoolDone");
+      renderChatLog();
+      renderChatStatus();
+      return;
+    }
+    last.content = t("chatAllCooling", {sec: sec});
+    const log = $("chat-log");
+    if (log){
+      const bubbles = log.querySelectorAll(".msg.err .bubble");
+      const b = bubbles[bubbles.length - 1];
+      if (b) b.textContent = last.content;
+    }
+  }, 1000);
+}
+async function sendChat(text){
+  text = String(text || "").trim();
+  if (!text || chatState.busy) return;
+  if (chatState.tick){ clearInterval(chatState.tick); chatState.tick = null; }
+  chatState.busy = true;
+  chatState.messages.push({role: "user", content: text});
+  const runId = ++chatState.runId;
+  chatState.pending = {name: ""};
+  renderChatLog();
+  updateChatBusyUI();
+  const msgs = chatState.messages.filter((m) => !m.error).slice(-9).map((m) => ({role: m.role, content: String(m.content || "").slice(0, 4000)}));
+  const chain = [];
+  const own = chatOwnEntry();
+  if (own) chain.push(own);
+  keylessChatChain().forEach((k) => chain.push(k));
+  const tried = [];
+  let answer = null;
+  for (const entry of chain){
+    if (runId !== chatState.runId) return;
+    if (!entry.own){
+      const left = chatCooldownLeft(entry.p);
+      if (left > 0){ tried.push({name: entry.name, status: "limit", label: t("chatRateLimited") + " (" + left + "s)"}); continue; }
+      if ((chatState.skip[entry.p] || 0) > Date.now()){ tried.push({name: entry.name, status: 0, label: t("chatCooldownSkipped")}); continue; }
+    }
+    chatState.pending = {name: entry.name};
+    const pb = $("chat-pending-bubble");
+    if (pb) pb.textContent = t("chatPending", {name: entry.name});
+    const r = await chatRequest(entry, msgs);
+    if (runId !== chatState.runId) return;
+    if (r.ok){
+      answer = {role: "assistant", content: r.content, meta: {p: entry.p, name: entry.name, ms: r.ms, model: entry.model, own: !!entry.own}};
+      delete chatState.cd[entry.p];
+      delete chatState.skip[entry.p];
+      if (!entry.own) saveChatCd();
+      break;
+    }
+    if (r.status === 402 || r.status === 429){
+      const sec = Math.max(1, r.retryAfter || 60);
+      chatState.cd[entry.p] = Date.now() + sec * 1000;
+      if (!entry.own) saveChatCd();
+      tried.push({name: entry.name, status: r.status, label: t("chatRateLimited") + " " + r.status + " (" + sec + "s)"});
+    } else if (r.network || r.aborted){
+      chatState.skip[entry.p] = Date.now() + 20000;
+      tried.push({name: entry.name, status: 0, label: r.aborted ? "Timeout" : t("chatNetErr")});
+    } else if (r.empty){
+      chatState.skip[entry.p] = Date.now() + 15000;
+      tried.push({name: entry.name, status: r.status, label: "empty"});
+    } else {
+      chatState.skip[entry.p] = Date.now() + 15000;
+      tried.push({name: entry.name, status: r.status, label: "HTTP " + r.status});
+    }
+  }
+  if (runId !== chatState.runId) return;
+  chatState.busy = false;
+  chatState.pending = null;
+  if (answer){
+    chatState.messages.push(answer);
+  } else {
+    const cds = chain.filter((e) => !e.own).map((e) => chatState.cd[e.p] || 0).filter((tm) => tm > Date.now());
+    const until = cds.length ? Math.min.apply(null, cds) : 0;
+    const sec = until ? Math.ceil((until - Date.now()) / 1000) : 0;
+    chatState.messages.push({role: "assistant", error: true, content: until ? t("chatAllCooling", {sec: sec}) : t("chatAllFailed"), tried: tried, until: until});
+    if (until) startChatCountdown();
+  }
+  updateChatBusyUI();
+  renderChatLog();
+  renderChatStatus();
+}
+function renderChat(){
+  if (!$("chat-log")) return;
+  renderChatStatus();
+  renderChatOwnUI();
+  renderChatLog();
+}
+/* chat events */
+$("chat-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = $("chat-input");
+  const text = inp.value.trim();
+  if (!text || chatState.busy) return;
+  inp.value = "";
+  autoGrowChatInput();
+  sendChat(text);
+});
+$("chat-input").addEventListener("input", autoGrowChatInput);
+$("chat-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing){
+    e.preventDefault();
+    if ($("chat-form").requestSubmit) $("chat-form").requestSubmit();
+  }
+});
+$("chat-clear").addEventListener("click", () => {
+  chatState.runId = (chatState.runId || 0) + 1;
+  if (chatState.tick){ clearInterval(chatState.tick); chatState.tick = null; }
+  chatState.busy = false;
+  chatState.pending = null;
+  chatState.messages = [];
+  updateChatBusyUI();
+  renderChatLog();
+  renderChatStatus();
+  toast(t("chatClearDone"));
+});
+$("chat-own-prov").addEventListener("change", (e) => {
+  const id = e.target.value;
+  const mi = $("chat-own-model"), ki = $("chat-own-key"), dl = $("chat-own-models");
+  if (!id){
+    saveChatOwn(null);
+    if (mi) mi.value = "";
+    const st = $("chat-own-status"); if (st) st.textContent = "";
+    renderChatStatus();
+    return;
+  }
+  const p = providerById(id);
+  if (mi) mi.value = chatDefaultModel(p);
+  let saved = "";
+  try { saved = localStorage.getItem("freeai_key_" + id) || ""; } catch (err) {}
+  if (ki) ki.value = saved;
+  if (dl) dl.innerHTML = arenaModelIds(id).map((mid) => '<option value="' + esc(mid) + '"></option>').join("");
+});
+$("chat-own-save").addEventListener("click", () => {
+  const id = $("chat-own-prov").value;
+  const p = providerById(id);
+  if (!id || !p){ toast(t("chatOwnNone")); return; }
+  const key = ($("chat-own-key").value || "").trim();
+  const model = ($("chat-own-model").value || "").trim();
+  if (!key){ toast(t("chatOwnNeedKey")); $("chat-own-key").focus(); return; }
+  if (!model){ toast(t("chatOwnNeedModel")); $("chat-own-model").focus(); return; }
+  try { localStorage.setItem("freeai_key_" + id, key); } catch (e) {}
+  saveChatOwn({p: id, id: model});
+  renderChatOwnUI();
+  renderChatStatus();
+  toast(t("chatOwnSaved", {name: p.name}));
+});
+$("chat-own-clear").addEventListener("click", () => {
+  saveChatOwn(null);
+  const sel = $("chat-own-prov"); if (sel) sel.value = "";
+  renderChatOwnUI();
+  renderChatStatus();
+  toast(t("chatOwnCleared"));
+});
+
 /* ========================================================== tab counts / views */
 function renderTabCounts(){
   $("n-models").textContent = filteredModels().length;
@@ -3334,6 +4086,8 @@ function renderAll(){
   renderPresets();
   renderGenerator();
   renderLog();
+  renderChat();
+  renderWebAI();
   renderTabCounts();
   syncChips();
   syncFreeToggle();
@@ -3341,22 +4095,34 @@ function renderAll(){
   renderPlus();
   if (fbOpen) renderFallbackSheet();
 }
+/* 탭 4묶음: 바로 쓰기(chat·webai) / API 목록(models·providers) / 도구(chain·test·arena) / 알림(alerts) */
+const VIEW_GROUP = {chat: "use", webai: "use", models: "list", providers: "list", chain: "tools", test: "tools", arena: "tools", alerts: "alerts"};
+const VIEW_TABS = Object.keys(VIEW_GROUP);
+const GROUP_TABS = ["use", "list", "tools", "alerts"];
+const TAB_ALIAS = {use: "chat", list: "models", tools: "chain", plus: "arena", chat: "chat", webai: "webai", models: "models", providers: "providers", chain: "chain", test: "test", arena: "arena", alerts: "alerts"};
 function renderActiveView(){
-  if (ui.tab === "models") renderModels();
+  if (ui.tab === "chat") renderChat();
+  else if (ui.tab === "webai") renderWebAI();
+  else if (ui.tab === "models") renderModels();
   else if (ui.tab === "providers") renderProviders();
   else if (ui.tab === "chain"){ renderSpotlight(); renderOwn(); renderPresets(); renderGenerator(); }
-  else if (ui.tab === "plus") renderPlus();
+  else if (ui.tab === "arena" || ui.tab === "alerts") renderPlus();
   renderTabCounts();
   renderSelbar();
 }
 function setTab(tab, opts){
-  if (["models", "providers", "chain", "test", "plus"].indexOf(tab) < 0) tab = "models";
+  tab = TAB_ALIAS[tab] || "chat";
+  const group = VIEW_GROUP[tab] || "use";
   ui.tab = tab;
+  ui.group = group;
   document.body.dataset.tab = tab;
-  ["models", "providers", "chain", "test", "plus"].forEach((v) => { $("view-" + v).hidden = v !== tab; });
-  document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+  document.body.dataset.group = group;
+  VIEW_TABS.forEach((v) => { const el = $("view-" + v); if (el) el.hidden = v !== tab; });
+  GROUP_TABS.forEach((g) => { const el = $("group-" + g); if (el) el.hidden = g !== group; });
+  document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.group === group)));
+  document.querySelectorAll(".subnav [data-sub]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sub === tab)));
   try {
-    if (history.replaceState) history.replaceState(null, "", tab === "models" ? (location.pathname + location.search) : ("#" + tab));
+    if (history.replaceState) history.replaceState(null, "", tab === "chat" ? (location.pathname + location.search) : ("#" + tab));
   } catch (e) {}
   if (!opts || !opts.noRender) renderActiveView();
 }
@@ -4721,7 +5487,15 @@ document.addEventListener("click", (e) => {
   }
   /* tabs */
   const tabBtn = e.target.closest("#tabs .tab");
-  if (tabBtn){ setTab(tabBtn.dataset.tab); return; }
+  if (tabBtn){ setTab(tabBtn.dataset.group); return; }
+  const subBtn = e.target.closest(".subnav [data-sub]");
+  if (subBtn){ setTab(subBtn.dataset.sub); return; }
+  /* free web AI filter chips */
+  const webChip = e.target.closest("#webai-chips .chip");
+  if (webChip){ ui.webFilter = webChip.dataset.web || "all"; renderWebAI(); return; }
+  /* chat suggestion chips */
+  const sugBtn = e.target.closest("[data-suggest]");
+  if (sugBtn){ sendChat(sugBtn.textContent); return; }
   /* preset */
   const presetBtn = e.target.closest("[data-preset]");
   if (presetBtn){
@@ -5059,11 +5833,9 @@ window.addEventListener("error", (e) => {
   updateThemeBtn();
   renderPromo();
 
-  const hash = (location.hash || "").replace("#", "");
-  if (["models", "providers", "chain", "test", "plus"].indexOf(hash) >= 0) ui.tab = hash;
-  document.body.dataset.tab = ui.tab;
-  ["models", "providers", "chain", "test", "plus"].forEach((v) => { $("view-" + v).hidden = v !== ui.tab; });
-  document.querySelectorAll("#tabs .tab").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === ui.tab)));
+  const hashRaw = (location.hash || "").replace("#", "").toLowerCase();
+  loadChatStore();
+  setTab(TAB_ALIAS[hashRaw] || "chat", {noRender: true});
 
   loadMyEndpoint();
   const ok = await loadData();
