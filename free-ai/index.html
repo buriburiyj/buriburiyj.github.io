@@ -476,6 +476,20 @@
   .plan-card .btn{width:100%;margin-top:4px}
   .plan-card .btn[disabled]{opacity:.65;cursor:default}
   .plan-foot{font-size:11px;margin:10px 0 0;line-height:1.5}
+  .plan-sandbox{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.03em;color:#b54708;background:#fff1e6;border:1px solid #ffd7b5;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+  :root[data-theme="dark"] .plan-sandbox{background:#3a2716;border-color:#6b4420;color:#ffc58a}
+  .billing-block{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .billing-title{font-size:12.5px;font-weight:800;margin:0 0 4px}
+  .billing-note{font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+  .billing-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .billing-item{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:8px 10px;font-size:11.5px;line-height:1.45}
+  .billing-item-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700}
+  .billing-item-meta{color:var(--muted)}
+  .billing-item-id{color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;word-break:break-all}
+  .billing-item a{color:var(--primary);text-decoration:underline}
+  .billing-status{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:#e7f6ec;color:#157f3c;border:1px solid #b9e4c8;white-space:nowrap}
+  :root[data-theme="dark"] .billing-status{background:#15301f;border-color:#245236;color:#8ee0a8}
+  .billing-empty{font-size:11.5px;color:var(--muted);margin:0}
   .seg button[data-locked="true"]{opacity:.45}
   .arena-plan-hint{font-size:11.5px;color:var(--muted)}
   .calc-report{margin-top:8px;font-size:11.5px;color:var(--text-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;line-height:1.45}
@@ -1095,6 +1109,12 @@
       <p class="acct-meta" id="acct-plan-meta"></p>
       <p class="auth-note" data-i18n="planHonest"></p>
       <div class="plan-grid" id="acct-plan-grid"></div>
+      <div class="billing-block" id="acct-billing" hidden>
+        <h3 class="billing-title" data-i18n="billingHistoryTitle"></h3>
+        <p class="billing-note" data-i18n="billingHistoryNote"></p>
+        <ul class="billing-list" id="acct-billing-list"></ul>
+        <p class="billing-empty" id="acct-billing-empty" data-i18n="billingHistoryEmpty"></p>
+      </div>
       <div style="margin-top:12px"><button type="button" class="btn wide" id="acct-logout" data-i18n="authLogout">로그아웃</button></div>
     </div>
   </div>
@@ -1335,9 +1355,27 @@ const I18N = {
     authNaverUser: "네이버 사용자",
     authExpired: "로그인이 만료되었습니다. 다시 로그인하세요.",
     secPlan: "내 플랜",
-    secPlanSub: "계정별 구독 플랜 구조입니다. 결제 연동 전이라 실제 청구 없이 무료 테스트 전환으로 기능 차이를 확인할 수 있습니다.",
-    planHonest: "결제 연동 전 플랜 구조 — 모든 전환은 무료 테스트이며 실제 결제·청구는 없습니다.",
+    secPlanSub: "계정별 구독 플랜입니다. 샌드박스 테스트 결제(실제 청구 없음)로 PLUS·PRO를 열 수 있고, 언제든 FREE로 초기화할 수 있습니다.",
+    planHonest: "샌드박스 테스트 결제 — 모든 결제는 실제 청구·승인이 없습니다. 토스페이먼츠 테스트 키가 설정되면 공식 테스트 결제창이, 없으면 같은 흐름의 내장 샌드박스 결제창이 열립니다.",
     planPriceTest: "결제 연동 전 · 테스트 전환 무료",
+    planPriceFree: "₩0 · 기본",
+    planPricePlus: "₩4,900/월 · 샌드박스 테스트 결제",
+    planPricePro: "₩12,900/월 · 샌드박스 테스트 결제",
+    planPayUpgrade: "테스트 결제로 업그레이드",
+    planPayLogin: "로그인 후 테스트 결제",
+    planResetFree: "FREE로 초기화 (테스트)",
+    planResetDone: "FREE 플랜으로 초기화했습니다. 테스트 결제를 다시 진행할 수 있습니다.",
+    planResetFail: "FREE 초기화에 실패했습니다.",
+    billingPreparing: "결제창을 여는 중…",
+    billingPrepareFail: "결제창을 열지 못했습니다. 잠시 후 다시 시도하세요.",
+    billingCanceled: "결제를 취소했습니다.",
+    billingPaid: "테스트 결제 승인 완료 — {plan} 플랜으로 업그레이드했습니다.",
+    billingFail: "결제 실패: {msg}",
+    billingHistoryTitle: "테스트 결제 내역",
+    billingHistoryNote: "샌드박스 테스트 결제 기록입니다. 실제 청구·영수증은 없습니다.",
+    billingHistoryEmpty: "아직 테스트 결제 내역이 없습니다.",
+    billingHistoryLoadFail: "결제 내역을 불러오지 못했습니다.",
+    billingStatusDone: "승인 (테스트)",
     planCurrent: "현재 플랜",
     planMine: "사용 중",
     planSwitchTest: "테스트로 전환",
@@ -1347,7 +1385,7 @@ const I18N = {
     planChangeFail: "플랜 전환에 실패했습니다.",
     planNowGuest: "로그인 전에는 FREE 플랜으로 동작합니다. 로그인하면 계정별 플랜이 적용됩니다.",
     planNowSigned: "{email} · {plan} 플랜 · 변경 {at}",
-    planMetaLine: "현재 {plan} 플랜 · 마지막 변경 {at} · 결제 연동 전 테스트 구조",
+    planMetaLine: "현재 {plan} 플랜 · 마지막 변경 {at} · 테스트 결제 구조 (실제 청구 없음)",
     planFreeBenefits: "기본 목록·검색|폴백 코드 2개 모델|Arena 2개 모델 비교|프리셋·계정 동기화|알림 주제 1개",
     planPlusBenefits: "Arena 3~4개 동시 비교|폴백 코드 무제한|Resend 알림 전체 주제|월간 절약 리포트 배지",
     planProBenefits: "Plus 혜택 전체|팀·프록시 API 키 슬롯 (준비 중)|우선 알림 (준비 중)|향후 확장 슬롯",
@@ -1593,9 +1631,27 @@ const I18N = {
     authNaverUser: "Naver user",
     authExpired: "Your session expired. Please sign in again.",
     secPlan: "My plan",
-    secPlanSub: "Per-account subscription structure. Before payments are wired up, you can switch plans for free in test mode to see the feature differences.",
-    planHonest: "Pre-billing plan structure — every switch is a free test. No payment or charge is made.",
+    secPlanSub: "Per-account subscription plan. Sandbox test payments (no real charge) unlock PLUS and PRO, and you can reset to FREE at any time.",
+    planHonest: "Sandbox test payments — nothing is really charged or approved. With Toss Payments test keys configured, the official test payment window opens; otherwise a built-in sandbox checkout runs the same flow.",
     planPriceTest: "Pre-billing · test switch is free",
+    planPriceFree: "₩0 · Basic",
+    planPricePlus: "₩4,900/mo · sandbox test payment",
+    planPricePro: "₩12,900/mo · sandbox test payment",
+    planPayUpgrade: "Upgrade with test payment",
+    planPayLogin: "Sign in to pay (test)",
+    planResetFree: "Reset to FREE (test)",
+    planResetDone: "Reset to the FREE plan. You can run the test payment again.",
+    planResetFail: "Could not reset to FREE.",
+    billingPreparing: "Opening the payment window…",
+    billingPrepareFail: "Could not open the payment window. Please try again.",
+    billingCanceled: "Payment canceled.",
+    billingPaid: "Test payment approved — upgraded to the {plan} plan.",
+    billingFail: "Payment failed: {msg}",
+    billingHistoryTitle: "Test payment history",
+    billingHistoryNote: "Sandbox test payment records. No real charge or receipt exists.",
+    billingHistoryEmpty: "No test payments yet.",
+    billingHistoryLoadFail: "Could not load payment history.",
+    billingStatusDone: "Approved (test)",
     planCurrent: "Current plan",
     planMine: "Active",
     planSwitchTest: "Switch (test)",
@@ -1605,7 +1661,7 @@ const I18N = {
     planChangeFail: "Could not change the plan.",
     planNowGuest: "You are on the FREE plan until you sign in. Sign in to use per-account plans.",
     planNowSigned: "{email} · {plan} plan · updated {at}",
-    planMetaLine: "Current {plan} plan · last changed {at} · pre-billing test structure",
+    planMetaLine: "Current {plan} plan · last changed {at} · test payment structure (no real charge)",
     planFreeBenefits: "Core list & search|Fallback code with 2 models|Arena with 2 models|Presets & account sync|1 alert topic",
     planPlusBenefits: "Arena with 3–4 models|Unlimited fallback code|All Resend alert topics|Monthly savings report badge",
     planProBenefits: "Everything in Plus|Team/proxy API key slots (coming soon)|Priority alerts (coming soon)|Future expansion slots",
@@ -1851,9 +1907,27 @@ const I18N = {
     authNaverUser: "Naver ユーザー",
     authExpired: "ログインの有効期限が切れました。もう一度ログインしてください。",
     secPlan: "マイプラン",
-    secPlanSub: "アカウント別のサブスクリプションプラン構造です。決済連携前のため、無料のテスト切替で機能差を確認できます。",
-    planHonest: "決済連携前のプラン構造 — すべての切替は無料テストで、実際の請求はありません。",
+    secPlanSub: "アカウント別のサブスクリプションプランです。サンドボックス・テスト決済(実際の請求なし)で PLUS·PRO を解放でき、いつでも FREE に戻せます。",
+    planHonest: "サンドボックス・テスト決済 — 実際の請求・承認はありません。Toss Payments のテストキーが設定されていれば公式テスト決済窓が、なければ同じ流れの内蔵サンドボックス決済窓が開きます。",
     planPriceTest: "決済連携前 · テスト切替は無料",
+    planPriceFree: "₩0 · 基本",
+    planPricePlus: "₩4,900/月 · サンドボックス・テスト決済",
+    planPricePro: "₩12,900/月 · サンドボックス・テスト決済",
+    planPayUpgrade: "テスト決済でアップグレード",
+    planPayLogin: "ログイン後にテスト決済",
+    planResetFree: "FREE にリセット (テスト)",
+    planResetDone: "FREE プランにリセットしました。テスト決済を再び実行できます。",
+    planResetFail: "FREE へのリセットに失敗しました。",
+    billingPreparing: "決済窓を開いています…",
+    billingPrepareFail: "決済窓を開けませんでした。しばらくしてから再度お試しください。",
+    billingCanceled: "決済をキャンセルしました。",
+    billingPaid: "テスト決済を承認しました — {plan} プランにアップグレードしました。",
+    billingFail: "決済失敗: {msg}",
+    billingHistoryTitle: "テスト決済履歴",
+    billingHistoryNote: "サンドボックス・テスト決済の記録です。実際の請求・領収書はありません。",
+    billingHistoryEmpty: "テスト決済の履歴はまだありません。",
+    billingHistoryLoadFail: "決済履歴を読み込めませんでした。",
+    billingStatusDone: "承認 (テスト)",
     planCurrent: "現在のプラン",
     planMine: "利用中",
     planSwitchTest: "テストで切替",
@@ -1863,7 +1937,7 @@ const I18N = {
     planChangeFail: "プランの切替に失敗しました。",
     planNowGuest: "ログイン前は FREE プランで動作します。ログインするとアカウント別のプランが適用されます。",
     planNowSigned: "{email} · {plan} プラン · 変更 {at}",
-    planMetaLine: "現在 {plan} プラン · 最終変更 {at} · 決済連携前テスト構造",
+    planMetaLine: "現在 {plan} プラン · 最終変更 {at} · テスト決済構造 (実際の請求なし)",
     planFreeBenefits: "基本リスト·検索|フォールバックコード 2 モデル|Arena 2 モデル比較|プリセット·アカウント同期|通知トピック 1 件",
     planPlusBenefits: "Arena 3〜4 モデル同時比較|フォールバックコード無制限|Resend 通知の全トピック|月間節約レポートバッジ",
     planProBenefits: "Plus の全特典|チーム·プロキシ API キースロット (準備中)|優先通知 (準備中)|今後の拡張スロット",
@@ -3195,6 +3269,7 @@ const PLANS = {
   pro: {id: "pro", label: "PRO", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true}}
 };
 const PLAN_ORDER = ["free", "plus", "pro"];
+const PLAN_PRICES = {plus: 4900, pro: 12900};
 const PICK_HARD_CAP = 16;
 function currentPlanId(){ return (authUser && authUser.plan && PLANS[authUser.plan]) ? authUser.plan : "free"; }
 function currentLimits(){ return PLANS[currentPlanId()].limits; }
@@ -3613,6 +3688,7 @@ function renderPlus(){
 }
 /* ---------- plans: badging, comparison, test switch ---------- */
 let planBusy = false;
+let billingHistory = [];
 function fmtPlanDate(iso){
   const d = new Date(iso);
   if (isNaN(d.getTime())) return "—";
@@ -3623,15 +3699,20 @@ function planBenefits(id){
   const key = "plan" + id.charAt(0).toUpperCase() + id.slice(1) + "Benefits";
   return String(t(key)).split("|").filter(Boolean);
 }
+function planPriceText(id){
+  if (id === "plus" || id === "pro") return t(id === "plus" ? "planPricePlus" : "planPricePro");
+  return t("planPriceFree");
+}
 function planCardHTML(id){
   const def = PLANS[id], cur = currentPlanId();
   const isCur = !!authUser && cur === id;
-  const btn = isCur
-    ? '<button type="button" class="btn sm" disabled>' + esc(t("planCurrent")) + '</button>'
-    : '<button type="button" class="btn sm' + (id === cur ? " ghost" : " primary") + '" data-plan-select="' + id + '">' + esc(t(authUser ? "planSwitchTest" : "planSwitchLogin")) + '</button>';
+  let btn;
+  if (isCur) btn = '<button type="button" class="btn sm" disabled>' + esc(t("planCurrent")) + '</button>';
+  else if (id === "free") btn = '<button type="button" class="btn sm ghost" data-plan-reset="free">' + esc(t("planResetFree")) + '</button>';
+  else btn = '<button type="button" class="btn sm primary" data-plan-pay="' + id + '">' + esc(t(authUser ? "planPayUpgrade" : "planPayLogin")) + '</button>';
   return '<div class="plan-card' + (id === cur ? " current" : "") + '" data-plan="' + id + '">' +
     '<div class="plan-card-head"><span class="plan-card-name">' + esc(def.label) + '</span>' + (isCur ? '<span class="plan-badge plan-' + id + '">' + esc(t("planMine")) + '</span>' : '') + '</div>' +
-    '<div class="plan-card-price">' + esc(t("planPriceTest")) + '</div>' +
+    '<div class="plan-card-price">' + esc(planPriceText(id)) + (PLAN_PRICES[id] ? '<span class="plan-sandbox">SANDBOX</span>' : '') + '</div>' +
     '<ul>' + planBenefits(id).map((b) => '<li>' + esc(b) + '</li>').join("") + '</ul>' + btn + '</div>';
 }
 function renderPlanUI(){
@@ -3653,6 +3734,40 @@ function renderPlanUI(){
   const ae = $("acct-email"); if (ae) ae.textContent = authUser ? authDisplayName(authUser) : "";
   const am = $("acct-plan-meta");
   if (am) am.textContent = authUser ? t("planMetaLine", {plan: def.label, at: authUser.planUpdatedAt ? fmtPlanDate(authUser.planUpdatedAt) : "—"}) : "";
+  renderBillingHistory();
+}
+function renderBillingHistory(){
+  const box = $("acct-billing"), list = $("acct-billing-list"), empty = $("acct-billing-empty");
+  if (!box || !list || !empty) return;
+  const show = !!authUser;
+  box.hidden = !show;
+  if (!show) return;
+  const items = Array.isArray(billingHistory) ? billingHistory : [];
+  list.innerHTML = items.map((h) => {
+    const label = h.planLabel || String(h.plan || "").toUpperCase() || "PLUS";
+    const amt = "₩" + fmtInt(Number(h.amount) || 0);
+    const when = h.approvedAt ? fmtPlanDate(h.approvedAt) : "—";
+    const receipt = h.receiptUrl ? ' · <a href="' + esc(h.receiptUrl) + '" target="_blank" rel="noopener noreferrer">receipt</a>' : "";
+    return '<li class="billing-item" data-order-id="' + esc(h.orderId || "") + '">' +
+      '<div class="billing-item-top"><span>' + esc(label) + ' · ' + esc(amt) + '</span><span class="billing-status">' + esc(t("billingStatusDone")) + '</span></div>' +
+      '<div class="billing-item-meta">' + esc(h.method || "—") + ' · ' + esc(when) + receipt + '</div>' +
+      '<div class="billing-item-id">' + esc(h.orderId || "") + '</div></li>';
+  }).join("");
+  list.hidden = items.length === 0;
+  empty.hidden = items.length !== 0;
+}
+async function loadBillingHistory(){
+  if (!authToken){ billingHistory = []; renderBillingHistory(); return; }
+  const tk = authToken;
+  try {
+    const res = await fetch(NOTIFY_API + "/billing/history", {headers: {"Authorization": "Bearer " + tk}, cache: "no-store"});
+    if (res.status === 401){ if (authToken === tk){ signOutLocal(); toast(t("authExpired")); } return; }
+    const data = await res.json().catch(() => null);
+    if (authToken !== tk) return;
+    if (data && data.ok && Array.isArray(data.history)) billingHistory = data.history;
+    else billingHistory = [];
+  } catch (e) { /* 목록 갱신 실패는 조용히 무시 */ }
+  renderBillingHistory();
 }
 function applyAlertTopicPlan(){
   const boxes = Array.from(document.querySelectorAll("[data-sub-topic]"));
@@ -3688,9 +3803,114 @@ function refreshPlanUI(){
   updateCalc();
   applyAlertTopicPlan();
 }
+/**
+ * 샌드박스 테스트 결제 흐름:
+ *   POST /billing/prepare → 토스 테스트 키가 있으면 공식 SDK 결제창(js.tosspayments.com/v2/standard),
+ *   없으면 Worker 내장 샌드박스 결제창(/billing/checkout)으로 이동
+ *   → successUrl(현재 origin+pathname)로 orderId·paymentKey·amount 복귀
+ *   → handleBillingReturn()이 POST /billing/confirm으로 금액 대조·승인·플랜 자동 업그레이드
+ */
+let checkoutBusy = false;
+let tossSdkPromise = null;
+function loadTossSdk(){
+  if (window.TossPayments) return Promise.resolve(window.TossPayments);
+  if (tossSdkPromise) return tossSdkPromise;
+  tossSdkPromise = new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://js.tosspayments.com/v2/standard";
+    s.async = true;
+    s.onload = () => window.TossPayments ? resolve(window.TossPayments) : reject(new Error("toss_sdk_missing"));
+    s.onerror = () => { tossSdkPromise = null; reject(new Error("toss_sdk_load_failed")); };
+    document.head.appendChild(s);
+  });
+  return tossSdkPromise;
+}
+async function startCheckout(planId){
+  if (!PLAN_PRICES[planId] || checkoutBusy) return;
+  if (!authToken){ openAuth("login"); toast(t("planNeedLogin")); return; }
+  checkoutBusy = true;
+  try {
+    toast(t("billingPreparing"));
+    const returnUrl = location.origin + location.pathname;
+    const res = await fetch(NOTIFY_API + "/billing/prepare", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + authToken},
+      body: JSON.stringify({plan: planId, returnUrl: returnUrl})
+    });
+    const data = await res.json().catch(() => null);
+    if (res.status === 401){ signOutLocal(); toast(t("authExpired")); return; }
+    if (!res.ok || !data || !data.ok){ toast(t("billingPrepareFail")); return; }
+    if (data.provider === "toss" && data.clientKey){
+      try {
+        const TossPayments = await loadTossSdk();
+        const tossPayments = TossPayments(data.clientKey);
+        const payment = tossPayments.payment({customerKey: TossPayments.ANONYMOUS});
+        const email = (authUser && String(authUser.email || "").indexOf("@") > 0) ? authUser.email : undefined;
+        await payment.requestPayment({
+          method: "CARD",
+          amount: {currency: data.currency || "KRW", value: data.amount},
+          orderId: data.orderId,
+          orderName: data.orderName,
+          successUrl: returnUrl,
+          failUrl: returnUrl,
+          customerEmail: email,
+          customerName: authDisplayName(authUser) || undefined
+        });
+      } catch (err) {
+        const code = String((err && (err.code || err.message)) || "");
+        toast(/CANCEL|ABORT/i.test(code) ? t("billingCanceled") : t("billingPrepareFail"));
+      }
+      return;
+    }
+    location.href = NOTIFY_API + "/billing/checkout?orderId=" + encodeURIComponent(data.orderId) + "&lang=" + encodeURIComponent(LANG);
+  } catch (err) {
+    toast(t("billingPrepareFail"));
+  } finally {
+    checkoutBusy = false;
+  }
+}
+async function handleBillingReturn(){
+  const sp = new URLSearchParams(location.search || "");
+  const paymentKey = sp.get("paymentKey"), orderId = sp.get("orderId"), amountRaw = sp.get("amount");
+  const errCode = sp.get("code"), errMsg = sp.get("message");
+  if (paymentKey && orderId && amountRaw) {
+    const clean = () => { try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {} };
+    if (!authToken){ clean(); openAuth("login"); toast(t("planNeedLogin")); return; }
+    clean();
+    try {
+      const res = await fetch(NOTIFY_API + "/billing/confirm", {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Authorization": "Bearer " + authToken},
+        body: JSON.stringify({paymentKey: paymentKey, orderId: orderId, amount: Number(amountRaw)})
+      });
+      const data = await res.json().catch(() => null);
+      if (res.status === 401){ signOutLocal(); toast(t("authExpired")); return; }
+      if (!res.ok || !data || !data.ok){
+        const msg = (data && (data.message || data.code || data.error)) || ("HTTP " + res.status);
+        toast(t("billingFail", {msg: msg}));
+        return;
+      }
+      if (data.user){ authUser = data.user; }
+      refreshPlanUI();
+      updateAuthUI();
+      loadBillingHistory();
+      toast(t("billingPaid", {plan: (data.plan && data.plan.label) || (data.user && data.user.planLabel) || ""}));
+    } catch (err) {
+      toast(t("billingFail", {msg: String((err && err.message) || err)}));
+    }
+    return;
+  }
+  if (errCode && orderId) {
+    const clean = () => { try { history.replaceState(null, "", location.pathname + (location.hash || "")); } catch (e) {} };
+    clean();
+    if (errCode === "PAY_PROCESS_CANCELED" || errCode === "USER_CANCEL") toast(t("billingCanceled"));
+    else toast(t("billingFail", {msg: errMsg || errCode}));
+  }
+}
 async function setPlan(planId){
   if (!PLANS[planId] || planBusy) return;
   if (!authToken){ openAuth("login"); toast(t("planNeedLogin")); return; }
+  if (planId !== "free"){ startCheckout(planId); return; }
   planBusy = true;
   try {
     const res = await fetch(NOTIFY_API + "/user/plan", {
@@ -3700,7 +3920,7 @@ async function setPlan(planId){
     });
     let data = null; try { data = await res.json(); } catch (err) {}
     if (res.status === 401){ signOutLocal(); toast(t("authExpired")); return; }
-    if (!res.ok || !data || !data.ok){ toast(t("planChangeFail")); return; }
+    if (!res.ok || !data || !data.ok){ toast(t("planResetFail")); return; }
     if (data.user){
       authUser = data.user;
     } else if (data.plan && authUser){
@@ -3710,7 +3930,7 @@ async function setPlan(planId){
     }
     refreshPlanUI();
     updateAuthUI();
-    toast(t("planChanged", {plan: data.plan.label}));
+    toast(t("planResetDone"));
   } catch (err) {
     toast(t("authErrNet"));
   } finally {
@@ -3985,6 +4205,7 @@ function openAccount(){
   setAuthMsg("", "");
   renderAuthMode();
   renderPlanUI();
+  loadBillingHistory();
   $("auth-overlay").hidden = false;
 }
 function closeAuth(){ $("auth-overlay").hidden = true; }
@@ -3992,6 +4213,7 @@ function signOutLocal(){
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
   saveAuthToken("");
   authUser = null;
+  billingHistory = [];
   updateAuthUI();
 }
 async function checkGoogleAvailable(){
@@ -4049,6 +4271,7 @@ async function authAfterToken(token){
   authUser = me.user;
   updateAuthUI();
   if (typeof refreshPlanUI === "function") refreshPlanUI();
+  if (typeof loadBillingHistory === "function") loadBillingHistory();
   const state = me.state || {};
   if (Object.keys(state).length){ applyCloudState(state); toast(t("authSynced")); }
   else { pushCloudState(); }
@@ -4083,6 +4306,7 @@ async function initAuth(){
           authUser = d.user;
           updateAuthUI();
           if (typeof refreshPlanUI === "function") refreshPlanUI();
+          if (typeof loadBillingHistory === "function") loadBillingHistory();
           if (d.state && Object.keys(d.state).length) applyCloudState(d.state);
         }
       }
@@ -4163,6 +4387,7 @@ $("auth-form").addEventListener("submit", async (e) => {
     authUser = data.user || {email: data.email, provider: data.provider, plan: "free"};
     updateAuthUI();
     if (typeof refreshPlanUI === "function") refreshPlanUI();
+    if (typeof loadBillingHistory === "function") loadBillingHistory();
     const st = data.state || {};
     if (Object.keys(st).length) applyCloudState(st);
     else pushCloudState();
@@ -4180,7 +4405,12 @@ document.querySelectorAll("[data-sub-topic]").forEach((cb) => cb.addEventListene
 
 /* ========================================================== events */
 document.addEventListener("click", (e) => {
-  /* plan switch (test) */
+  /* plan payment (sandbox test checkout) / reset to FREE */
+  const planPay = e.target.closest("[data-plan-pay]");
+  if (planPay){ startCheckout(planPay.dataset.planPay); return; }
+  const planReset = e.target.closest("[data-plan-reset]");
+  if (planReset){ setPlan("free"); return; }
+  /* plan switch (legacy) */
   const planBtn = e.target.closest("[data-plan-select]");
   if (planBtn){ setPlan(planBtn.dataset.planSelect); return; }
   /* copy buttons */
@@ -4578,7 +4808,8 @@ window.addEventListener("error", (e) => {
   renderTestSelect();
   initPlus();
   refreshPlanUI();
-  initAuth();
+  await initAuth();
+  await handleBillingReturn();
 })();
 </script>
 <script>

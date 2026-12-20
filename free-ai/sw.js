@@ -1,7 +1,7 @@
 /* free-ai Service Worker — 정적 자산 캐시 + API/데이터 네트워크 우선
  * GitHub Pages(/free-ai/)와 Cloudflare Pages(/) 어느 경로에서도 상대 경로로 동작한다.
  */
-const CACHE = "free-ai-static-v1";
+const CACHE = "free-ai-static-v2";
 const OFFLINE_FALLBACK = "./index.html";
 const PRECACHE = [
   "./",

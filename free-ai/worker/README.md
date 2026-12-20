@@ -19,7 +19,12 @@
 | POST | `/auth/login` | — | `{email, password}` 검증 후 세션 토큰 발급 |
 | GET | `/auth/me` | Bearer | 내 계정 정보와 동기화 상태 |
 | PUT | `/user/state` | Bearer | `{state}` 저장 (폴백 선택·언어·테마·Arena·계산기·구독 이메일. AI API 키는 저장 안 함) |
-| POST | `/user/plan` | Bearer | `{plan: "free"\|"plus"\|"pro"}` — 계정 플랜 전환(결제 연동 전 테스트/체험, 과금 없음). 응답에 `plan`·`limits`·`user` 포함 |
+| POST | `/user/plan` | Bearer | `{plan: "free"}` — FREE로 초기화(테스트). plus/pro 업그레이드는 `/billing/*` 테스트 결제로만 가능(400 `use_billing_checkout`). 응답에 `plan`·`limits`·`user` 포함 |
+| POST | `/billing/prepare` | Bearer | `{plan: "plus"\|"pro", returnUrl}` → 서버가 `orderId`·`amount`·`orderName`을 정해 KV `order:<orderId>`(pending, 30분 TTL)에 저장. `provider`는 토스 테스트 키 설정 시 `toss`, 없으면 `sandbox` |
+| GET | `/billing/checkout?orderId=&lang=` | — | Worker 내장 샌드박스 결제창(HTML). 주문 확인 후 테스트 결제수단 선택 → `successUrl`로 `orderId`·`paymentKey`·`amount` 리다이렉트 |
+| POST | `/billing/sandbox/authorize` | — | 샌드박스 결제창 form 제출(결제/취소). pending 주문에만 `paymentKey` 발급 |
+| POST | `/billing/confirm` | Bearer | `{paymentKey, orderId, amount}` → KV 주문의 소유자·금액 대조(10분 만료) → 토스 키 설정 시 `https://api.tosspayments.com/v1/payments/confirm` 승인, 아니면 샌드박스 승인 → 유저 `plan` 자동 업그레이드 + `billingHistory` 저장. 같은 주문 재호출은 idempotent |
+| GET | `/billing/history` | Bearer | 내 테스트 결제 내역(최신순, 최대 20건) |
 | GET | `/auth/google/start` | — | Google OAuth 시작 (`?origin=&path=`로 복귀 대상 지정) |
 | GET | `/auth/google/callback` | — | Google 콜백 → `#auth=<token>`으로 사이트 복귀 |
 | GET | `/auth/github/start` | — | GitHub OAuth 시작 (`?origin=&path=`로 복귀 대상 지정, scope `read:user user:email`) |
@@ -33,12 +38,15 @@
 
 CORS 허용: `https://yjun-free-ai.pages.dev`(Cloudflare Pages 단독 주소), `https://buriburiyj.github.io`(/free-ai/), `https://buriburiyejun.github.io`, `http://localhost:*`, `http://127.0.0.1:*`
 
-## 구독 플랜 구조 (결제 연동 전)
+## 구독 플랜 구조와 샌드박스 테스트 결제
 
 - `free`(기본): 폴백 코드 2개 모델(`fallbackMax: 2`), Arena 2개(`arenaMax: 2`), 알림 주제 1개(`alertTopics: 1`), 프리셋·동기화
-- `plus`: 폴백 코드 무제한(`fallbackMax: null`), Arena 3~4개(`arenaMax: 4`), 알림 주제 3개, 월간 절약 리포트 배지
-- `pro`: Plus 전체 + 팀·프록시 API 키 슬롯(`teamSlots`), 우선 알림(`priorityAlerts`) — 향후 확장 슬롯 표시
-- 사용자 레코드에 `plan`, `planUpdatedAt`, `planHistory`(최근 20건, `mode: "test"`)를 저장하고 `/auth/me`·`/auth/login`·`/auth/signup`·`/user/plan`이 `plan`·`limits`를 돌려준다. 실제 결제 연동은 없다.
+- `plus`(4,900원/월): 폴백 코드 무제한(`fallbackMax: null`), Arena 3~4개(`arenaMax: 4`), 알림 주제 3개, 월간 절약 리포트 배지
+- `pro`(12,900원/월): Plus 전체 + 팀·프록시 API 키 슬롯(`teamSlots`), 우선 알림(`priorityAlerts`) — 향후 확장 슬롯 표시
+- 흐름: `POST /billing/prepare` → 결제창(토스 테스트 키가 있으면 공식 SDK v2 `requestPayment`, 없으면 `/billing/checkout` 샌드박스) → `successUrl` 복귀 → `POST /billing/confirm` → 플랜 자동 업그레이드 + `billingHistory`(최근 20건) 저장. `POST /user/plan {plan:"free"}`로 언제든 FREE 초기화.
+- **모든 결제는 샌드박스 테스트(실제 청구 없음)**. 실제 토스 테스트 키로 돌리려면 `TOSS_CLIENT_KEY`(`test_ck_…`)·`TOSS_SECRET_KEY`(`test_sk_…`)를 시크릿으로 설정하고 재배포한다(키 미설정 시 `provider: "sandbox"`, 설정 시 `provider: "toss"`).
+
+> 2026-12-20 확인: 토스페이먼츠 개발자센터 문서의 문서용 샘플 키(`test_sk_zXLkKEyp…`, `test_sk_D5GePWvy…`)는 `/v1/payments/confirm`에서 401 `UNAUTHORIZED_KEY`였다. 공식 테스트 키는 개발자센터 이메일 가입 후 API 키 메뉴에서 발급된다.
 
 ## 시크릿·변수
 
@@ -61,6 +69,8 @@ CORS 허용: `https://yjun-free-ai.pages.dev`(Cloudflare Pages 단독 주소), `
 | `NAVER_REDIRECT_URI` | Var (선택) | 기본 `<worker origin>/auth/naver/callback` |
 | `RESEND_FROM` | Var (선택) | 기본 `free-ai <onboarding@resend.dev>`. 도메인 인증 후 주소로 변경 권장. |
 | `RESEND_REPLY_TO` | Var (선택) | 답장 받을 주소. |
+| `TOSS_CLIENT_KEY` | Secret (선택) | 토스페이먼츠 테스트 클라이언트 키(`test_ck_…`). `TOSS_SECRET_KEY`와 세트로 설정하면 공식 테스트 결제창 사용, 없으면 내장 샌드박스 |
+| `TOSS_SECRET_KEY` | Secret (선택) | 토스페이먼츠 테스트 시크릿 키(`test_sk_…`). Worker 밖으로 노출 금지 |
 
 `RESEND_FROM`이 검증된 도메인이 아니고 `onboarding@resend.dev`를 쓰면, Resend 테스트 모드에서는 계정 소유자 이메일 외 수신자에게 발송이 거부될 수 있습니다. 실제 구독자에게 보내려면 Resend에서 도메인을 인증한 뒤 `RESEND_FROM`을 그 도메인 주소로 설정하세요.
 

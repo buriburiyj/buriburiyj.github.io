@@ -24,6 +24,13 @@
  *   GET  /auth/naver/start               Naver OAuth 시작 → nid.naver.com/oauth2.0/authorize
  *   GET  /auth/naver/callback            Naver OAuth 콜백 → 사이트로 토큰 전달
  *
+ *   테스트 결제(샌드박스 · 실제 청구 없음)
+ *   POST /billing/prepare   (Bearer)     {plan, returnUrl} → 주문 생성(KV order:<orderId>, pending)
+ *   GET  /billing/checkout               주문 확인 + 샌드박스 테스트 결제창(HTML)
+ *   POST /billing/sandbox/authorize      샌드박스 결제 인증 → successUrl로 리다이렉트(paymentKey·orderId·amount)
+ *   POST /billing/confirm   (Bearer)     {paymentKey, orderId, amount} → 금액 대조 후 토스 승인 API(키 설정 시) 또는 샌드박스 승인 → 플랜 자동 업그레이드 + billingHistory 저장
+ *   GET  /billing/history   (Bearer)     내 테스트 결제 내역
+ *
  * 바인딩·시크릿
  *   KV    SUBS                 구독자 저장소 (key: sub:<email>, user:<email>, oauth_state:<state>)
  *   Secret RESEND_API_KEY      없어도 구독 저장은 정상 동작 (welcome: "pending_no_key")
@@ -43,6 +50,8 @@
  *   Var   NAVER_REDIRECT_URI   선택. 기본 <worker origin>/auth/naver/callback
  *   Var   RESEND_FROM          선택. 기본 "free-ai <onboarding@resend.dev>"
  *   Var   RESEND_REPLY_TO      선택. reply_to 주소
+ *   Secret TOSS_CLIENT_KEY     토스페이먼츠 테스트 클라이언트 키(test_ck_…, 선택). TOSS_SECRET_KEY와 세트로 설정하면 공식 테스트 결제창 사용
+ *   Secret TOSS_SECRET_KEY     토스페이먼츠 테스트 시크릿 키(test_sk_…, 선택). 미설정 시 Worker 내장 샌드박스 결제 흐름
  */
 
 const ALLOWED_ORIGINS = [
@@ -73,7 +82,7 @@ export default {
     try {
       switch (url.pathname) {
         case "/":
-          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/user/plan", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
+          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/user/plan", "/billing/prepare", "/billing/checkout", "/billing/sandbox/authorize", "/billing/confirm", "/billing/history", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
         case "/health":
           return handleHealth(env, cors);
         case "/subscribe":
@@ -101,6 +110,21 @@ export default {
         case "/user/plan":
           if (request.method !== "POST") return methodNotAllowed(cors);
           return await handleSetPlan(request, env, cors);
+        case "/billing/prepare":
+          if (request.method !== "POST") return methodNotAllowed(cors);
+          return await handleBillingPrepare(request, env, cors);
+        case "/billing/checkout":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleBillingCheckout(request, url, env);
+        case "/billing/sandbox/authorize":
+          if (request.method !== "POST") return methodNotAllowed(cors);
+          return await handleSandboxAuthorize(request, env);
+        case "/billing/confirm":
+          if (request.method !== "POST") return methodNotAllowed(cors);
+          return await handleBillingConfirm(request, env, cors);
+        case "/billing/history":
+          if (request.method !== "GET") return methodNotAllowed(cors);
+          return await handleBillingHistory(request, env, cors);
         case "/auth/google/start":
           if (request.method !== "GET") return methodNotAllowed(cors);
           return await handleGoogleStart(request, url, env, cors);
@@ -365,6 +389,9 @@ function handleHealth(env, cors) {
     github_configured: !!(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET),
     kakao_configured: !!(env.KAKAO_CLIENT_ID && env.AUTH_SECRET),
     naver_configured: !!(env.NAVER_CLIENT_ID && env.NAVER_CLIENT_SECRET && env.AUTH_SECRET),
+    toss_configured: tossConfigured(env),
+    toss_client_key: tossConfigured(env) ? env.TOSS_CLIENT_KEY : null,
+    billing_mode: tossConfigured(env) ? "toss_test" : "sandbox",
     time: new Date().toISOString()
   }, 200, cors);
 }
@@ -750,22 +777,22 @@ const PLAN_DEFS = {
 };
 const PLAN_IDS = ["free", "plus", "pro"];
 
-function planOf(user) {
+function planOf(user, env) {
   const id = user && PLAN_IDS.includes(user.plan) ? user.plan : "free";
   const def = PLAN_DEFS[id];
   return {
     id,
     label: def.label,
     updatedAt: (user && user.planUpdatedAt) || null,
-    /* 결제 연동 전 플랜 구조: 전환은 테스트/체험용이며 과금 없음 */
-    billing: "none",
+    /* 샌드박스 테스트 결제 — 실제 청구 없음. 토스 테스트 키가 설정되면 toss_test */
+    billing: tossConfigured(env) ? "toss_test" : "sandbox_test",
     limits: def.limits
   };
 }
 
-function publicUser(user) {
+function publicUser(user, env) {
   const provider = user.provider || (user.hash ? "password" : (user.googleSub ? "google" : (user.githubSub ? "github" : (user.kakaoSub ? "kakao" : (user.naverSub ? "naver" : "password")))));
-  const plan = planOf(user);
+  const plan = planOf(user, env);
   return {
     email: user.email,
     provider,
@@ -879,7 +906,7 @@ async function handleSignup(request, env, cors) {
   };
   await env.SUBS.put(key, JSON.stringify(record));
   const session = await issueSessionToken(env, email, record.pv);
-  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: record.state, user: publicUser(record) }, 200, cors);
+  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: record.state, user: publicUser(record, env) }, 200, cors);
 }
 
 async function handleLogin(request, env, cors) {
@@ -904,7 +931,7 @@ async function handleLogin(request, env, cors) {
   if (!constantTimeEqual(hash, user.hash)) return json({ ok: false, error: "invalid_credentials" }, 401, cors);
 
   const session = await issueSessionToken(env, email, user.pv || 1);
-  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: user.state || {}, user: publicUser(user) }, 200, cors);
+  return json({ ok: true, email, provider: "password", token: session.token, expiresAt: session.expiresAt, state: user.state || {}, user: publicUser(user, env) }, 200, cors);
 }
 
 async function handleAuthMe(request, env, cors) {
@@ -912,7 +939,7 @@ async function handleAuthMe(request, env, cors) {
   if (!env.AUTH_SECRET) return authUnavailable(env, cors);
   const v = await verifySessionToken(env, bearerToken(request));
   if (!v) return json({ ok: false, error: "unauthorized" }, 401, cors);
-  return json({ ok: true, user: publicUser(v.user), state: v.user.state || {} }, 200, cors);
+  return json({ ok: true, user: publicUser(v.user, env), state: v.user.state || {} }, 200, cors);
 }
 
 async function handlePutState(request, env, cors) {
@@ -942,21 +969,399 @@ async function handleSetPlan(request, env, cors) {
   if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, cors);
   const plan = String(parsed.body.plan == null ? "" : parsed.body.plan).trim().toLowerCase();
   if (!PLAN_DEFS[plan]) return json({ ok: false, error: "invalid_plan" }, 400, cors);
+  /* 업그레이드(plus/pro)는 /billing/prepare → /billing/confirm 테스트 결제로만 가능.
+     여기는 FREE로 되돌리기(테스트 초기화)만 허용한다. */
+  if (plan !== "free") return json({ ok: false, error: "use_billing_checkout" }, 400, cors);
 
   const user = v.user;
   const now = new Date().toISOString();
-  const prev = planOf(user).id;
+  const prev = planOf(user, env).id;
   if (prev !== plan) {
     user.plan = plan;
     user.planUpdatedAt = now;
     user.updatedAt = now;
     const hist = Array.isArray(user.planHistory) ? user.planHistory : [];
-    /* 결제 연동 전 테스트/체험 전환 기록 */
-    hist.push({ from: prev, to: plan, at: now, mode: "test" });
+    hist.push({ from: prev, to: plan, at: now, mode: "test_reset" });
     user.planHistory = hist.slice(-20);
     await env.SUBS.put("user:" + user.email, JSON.stringify(user));
   }
-  return json({ ok: true, changed: prev !== plan, previous: prev, plan: planOf(user), user: publicUser(user), billing: "none" }, 200, cors);
+  return json({ ok: true, changed: prev !== plan, previous: prev, plan: planOf(user, env), user: publicUser(user, env), billing: planOf(user, env).billing }, 200, cors);
+}
+
+/* ------------------------------------------------------------------ billing
+ * 샌드박스 테스트 결제 (실제 청구 없음)
+ *   prepare(주문 생성·금액 서버 고정) → checkout(결제창) → successUrl 리다이렉트
+ *   → confirm(금액 대조·승인·플랜 업그레이드·billingHistory 저장)
+ * TOSS_CLIENT_KEY·TOSS_SECRET_KEY가 설정되면 공식 토스페이먼츠 테스트 결제창(SDK v2)과
+ * https://api.tosspayments.com/v1/payments/confirm 승인 API를 사용하고,
+ * 미설정 시 동일한 흐름을 Worker 내장 샌드박스로 처리한다.
+ */
+const BILLING_PLANS = {
+  plus: { id: "plus", amount: 4900, orderName: "free-ai PLUS 월 구독 (테스트 결제)" },
+  pro: { id: "pro", amount: 12900, orderName: "free-ai PRO 월 구독 (테스트 결제)" }
+};
+const TOSS_CONFIRM_ENDPOINT = "https://api.tosspayments.com/v1/payments/confirm";
+const ORDER_TTL_SEC = 1800;
+const ORDER_CONFIRM_WINDOW_MS = 10 * 60 * 1000;
+
+function tossConfigured(env) {
+  return !!(env.TOSS_CLIENT_KEY && env.TOSS_SECRET_KEY);
+}
+
+function billingReturnAllowed(raw) {
+  let u;
+  try { u = new URL(String(raw || "")); } catch (_) { return ""; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return "";
+  const origin = u.origin;
+  if (!allowedOrigin(origin)) return "";
+  const p = u.pathname || "/";
+  if (LOCAL_ORIGIN_RE.test(origin)) return origin + p;
+  if (origin === "https://yjun-free-ai.pages.dev") return (p === "/" || p === "/index.html") ? origin + p : "";
+  if (origin === "https://buriburiyj.github.io" || origin === "https://buriburiyejun.github.io") {
+    return (p === "/free-ai/" || p === "/free-ai" || p === "/free-ai/index.html") ? origin + p : "";
+  }
+  return "";
+}
+
+function withQueryParams(base, params) {
+  const u = new URL(String(base));
+  for (const k of Object.keys(params)) u.searchParams.set(k, String(params[k]));
+  return u.toString();
+}
+
+function billingRedirect(location) {
+  return new Response(null, { status: 302, headers: { Location: location, "Cache-Control": "no-store" } });
+}
+
+function maskEmail(email) {
+  const s = String(email || "");
+  const at = s.indexOf("@");
+  if (at <= 0) return s ? "***" : "";
+  const name = s.slice(0, at);
+  return name.slice(0, Math.min(2, name.length)) + "***" + s.slice(at);
+}
+
+async function handleBillingPrepare(request, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!env.AUTH_SECRET) return authUnavailable(env, cors);
+  const v = await verifySessionToken(env, bearerToken(request));
+  if (!v) return json({ ok: false, error: "unauthorized" }, 401, cors);
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, cors);
+  const planId = String(parsed.body.plan == null ? "" : parsed.body.plan).trim().toLowerCase();
+  const planDef = BILLING_PLANS[planId];
+  if (!planDef) return json({ ok: false, error: "invalid_plan" }, 400, cors);
+  const returnUrl = billingReturnAllowed(parsed.body.returnUrl);
+  if (!returnUrl) return json({ ok: false, error: "invalid_return_url" }, 400, cors);
+
+  const orderId = "fa_" + randomHex(12);
+  const now = new Date().toISOString();
+  const provider = tossConfigured(env) ? "toss" : "sandbox";
+  const order = {
+    orderId,
+    email: v.user.email,
+    plan: planDef.id,
+    amount: planDef.amount,
+    orderName: planDef.orderName,
+    provider,
+    status: "pending",
+    returnUrl,
+    createdAt: now,
+    createdAtMs: Date.now()
+  };
+  await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+  return json({
+    ok: true,
+    provider,
+    test: true,
+    sandbox: provider === "sandbox",
+    orderId,
+    amount: order.amount,
+    currency: "KRW",
+    orderName: order.orderName,
+    plan: planDef.id,
+    planLabel: PLAN_DEFS[planDef.id].label,
+    clientKey: provider === "toss" ? env.TOSS_CLIENT_KEY : null
+  }, 200, cors);
+}
+
+const CHECKOUT_TEXT = {
+  ko: {
+    title: "샌드박스 테스트 결제",
+    badge: "SANDBOX · 실제 청구 없음",
+    note: "토스페이먼츠 공식 테스트 키는 개발자센터 가입(이메일) 후 발급됩니다. 지금은 가입 없이 같은 결제 흐름(주문 생성 → 결제 인증 → 리다이렉트 → 서버 승인)을 샌드박스로 체험합니다. 실제 카드 정보는 입력하지 마세요.",
+    order: "주문",
+    orderName: "상품",
+    orderId: "주문번호",
+    buyer: "구매자",
+    amount: "결제 금액",
+    method: "결제 수단 (테스트)",
+    mCard: "카드",
+    mToss: "토스페이",
+    mTransfer: "계좌이체",
+    pay: "테스트 결제 승인하고 돌아가기",
+    cancel: "취소하고 돌아가기",
+    paid: "이미 승인된 주문입니다.",
+    back: "사이트로 돌아가기",
+    expired: "주문이 만료되었습니다. 사이트에서 다시 시도해 주세요.",
+    missing: "주문을 찾을 수 없습니다.",
+    secure: "이 페이지는 무료 AI API(free-ai) Worker의 내장 샌드박스입니다."
+  },
+  en: {
+    title: "Sandbox test payment",
+    badge: "SANDBOX · no real charge",
+    note: "Official Toss Payments test keys are issued after signing up at the developer center (email). For now this sandbox runs the same flow (create order → authorize → redirect → server confirm) without signup. Never enter real card details.",
+    order: "Order",
+    orderName: "Item",
+    orderId: "Order ID",
+    buyer: "Buyer",
+    amount: "Amount",
+    method: "Payment method (test)",
+    mCard: "Card",
+    mToss: "Toss Pay",
+    mTransfer: "Bank transfer",
+    pay: "Approve test payment and return",
+    cancel: "Cancel and return",
+    paid: "This order was already approved.",
+    back: "Back to site",
+    expired: "This order has expired. Please try again from the site.",
+    missing: "Order not found.",
+    secure: "This page is the built-in sandbox of the free-ai Worker."
+  },
+  ja: {
+    title: "サンドボックス・テスト決済",
+    badge: "SANDBOX · 実際の請求なし",
+    note: "Toss Payments の公式テストキーは開発者センターの登録(メール)後に発行されます。今は登録なしで同じ決済フロー(注文作成 → 決済認証 → リダイレクト → サーバー承認)をサンドボックスで体験します。実際のカード情報は入力しないでください。",
+    order: "注文",
+    orderName: "商品",
+    orderId: "注文番号",
+    buyer: "購入者",
+    amount: "決済金額",
+    method: "決済手段 (テスト)",
+    mCard: "カード",
+    mToss: "Toss Pay",
+    mTransfer: "口座振替",
+    pay: "テスト決済を承認して戻る",
+    cancel: "キャンセルして戻る",
+    paid: "すでに承認済みの注文です。",
+    back: "サイトに戻る",
+    expired: "注文の有効期限が切れました。サイトから再度お試しください。",
+    missing: "注文が見つかりません。",
+    secure: "このページは free-ai Worker 内蔵のサンドボックスです。"
+  }
+};
+
+function billingMessagePage(lang, message, backUrl) {
+  const tx = CHECKOUT_TEXT[lang] || CHECKOUT_TEXT.ko;
+  const back = backUrl ? '<p style="margin-top:16px"><a class="btn ghost" href="' + escHtml(backUrl) + '">' + escHtml(tx.back) + '</a></p>' : "";
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + escHtml(tx.title) + '</title>' +
+    '<style>body{margin:0;background:#f5f6f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#191f28;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}.card{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center}.btn{display:inline-block;padding:11px 16px;border-radius:10px;border:1px solid #d1d6db;color:#191f28;text-decoration:none;font-weight:700;font-size:14px}</style></head><body><div class="card"><p style="font-size:15px;line-height:1.6;margin:0">' + escHtml(message) + '</p>' + back + '</div></body></html>';
+}
+
+function billingCheckoutPage(order, lang) {
+  const tx = CHECKOUT_TEXT[lang] || CHECKOUT_TEXT.ko;
+  const won = "₩" + Number(order.amount || 0).toLocaleString("ko-KR");
+  return '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' + escHtml(tx.title) + ' · free-ai</title>' +
+    '<style>' +
+    '*{box-sizing:border-box}body{margin:0;background:#f2f4f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#191f28;display:flex;min-height:100vh;align-items:flex-start;justify-content:center;padding:20px 14px}' +
+    '.card{background:#fff;border-radius:18px;max-width:430px;width:100%;padding:22px 20px 20px;box-shadow:0 10px 34px rgba(0,0,0,.10)}' +
+    '.badge{display:inline-block;background:#ffe8d6;color:#b54708;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 9px;border-radius:999px;margin-bottom:8px}' +
+    'h1{font-size:20px;margin:0 0 8px;letter-spacing:-.02em}.note{font-size:12px;line-height:1.55;color:#6b7684;background:#f8f9fa;border:1px solid #e5e8eb;border-radius:10px;padding:10px 12px;margin:0 0 14px}' +
+    '.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f2f4f6;font-size:13.5px}.row .k{color:#8b95a1;flex:none}.row .v{font-weight:600;text-align:right;word-break:break-all}' +
+    '.amount{font-size:26px;font-weight:800;margin:14px 0 4px;text-align:right;letter-spacing:-.02em}' +
+    '.lbl{display:block;font-size:12.5px;font-weight:700;color:#4e5968;margin:16px 0 7px}' +
+    '.methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.methods label{border:1px solid #d1d6db;border-radius:10px;padding:10px 4px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;user-select:none}' +
+    '.methods input{position:absolute;opacity:0;pointer-events:none}.methods input:checked + span{color:#3182f6}.methods label:has(input:checked){border-color:#3182f6;background:#f0f7ff;box-shadow:0 0 0 1px #3182f6 inset}' +
+    '.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px;font-family:inherit}' +
+    '.btn.primary{background:#3182f6;color:#fff}.btn.ghost{background:#f2f4f6;color:#4e5968}' +
+    '.foot{font-size:11px;color:#8b95a1;text-align:center;margin:14px 0 0}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#f04452;margin-right:5px;vertical-align:middle}' +
+    '</style></head><body><div class="card">' +
+    '<span class="badge">' + escHtml(tx.badge) + '</span>' +
+    '<h1>' + escHtml(tx.title) + '</h1>' +
+    '<p class="note">' + escHtml(tx.note) + '</p>' +
+    '<div class="row"><span class="k">' + escHtml(tx.orderName) + '</span><span class="v">' + escHtml(order.orderName) + '</span></div>' +
+    '<div class="row"><span class="k">' + escHtml(tx.orderId) + '</span><span class="v">' + escHtml(order.orderId) + '</span></div>' +
+    '<div class="row"><span class="k">' + escHtml(tx.buyer) + '</span><span class="v">' + escHtml(maskEmail(order.email)) + '</span></div>' +
+    '<div class="amount">' + escHtml(won) + '</div>' +
+    '<form method="POST" action="/billing/sandbox/authorize">' +
+    '<input type="hidden" name="orderId" value="' + escHtml(order.orderId) + '">' +
+    '<span class="lbl">' + escHtml(tx.method) + '</span>' +
+    '<div class="methods">' +
+    '<label><input type="radio" name="method" value="card" checked><span>' + escHtml(tx.mCard) + '</span></label>' +
+    '<label><input type="radio" name="method" value="tosspay"><span>' + escHtml(tx.mToss) + '</span></label>' +
+    '<label><input type="radio" name="method" value="transfer"><span>' + escHtml(tx.mTransfer) + '</span></label>' +
+    '</div>' +
+    '<button type="submit" name="action" value="pay" class="btn primary">' + escHtml(tx.pay) + '</button>' +
+    '<button type="submit" name="action" value="cancel" class="btn ghost" formnovalidate>' + escHtml(tx.cancel) + '</button>' +
+    '</form>' +
+    '<p class="foot"><span class="dot"></span>' + escHtml(tx.secure) + '</p>' +
+    '</div></body></html>';
+}
+
+async function handleBillingCheckout(request, url, env) {
+  const lang = (function (v) { const s = String(v || "").toLowerCase(); return s.indexOf("en") === 0 ? "en" : (s.indexOf("ja") === 0 ? "ja" : "ko"); })(url.searchParams.get("lang"));
+  const tx = CHECKOUT_TEXT[lang];
+  if (!env.SUBS) return htmlResponse(billingMessagePage(lang, tx.missing, ""), 500);
+  const orderId = String(url.searchParams.get("orderId") || "").trim();
+  const order = orderId ? await env.SUBS.get("order:" + orderId, "json") : null;
+  if (!order) return htmlResponse(billingMessagePage(lang, tx.missing, ""), 404);
+  if (order.status === "paid") return htmlResponse(billingMessagePage(lang, tx.paid, order.returnUrl), 200);
+  if (order.status !== "pending" || !order.createdAtMs || Date.now() - order.createdAtMs > ORDER_CONFIRM_WINDOW_MS) {
+    return htmlResponse(billingMessagePage(lang, tx.expired, order.returnUrl), 410);
+  }
+  if (order.provider !== "sandbox") return htmlResponse(billingMessagePage(lang, tx.missing, order.returnUrl), 400);
+  return htmlResponse(billingCheckoutPage(order, lang), 200);
+}
+
+async function handleSandboxAuthorize(request, env) {
+  if (!env.SUBS) return htmlResponse(billingMessagePage("ko", "kv_not_bound", ""), 500);
+  let form;
+  try { form = await request.formData(); } catch (_) { return htmlResponse(billingMessagePage("ko", "invalid_form", ""), 400); }
+  const orderId = String(form.get("orderId") || "").trim();
+  const action = String(form.get("action") || "pay");
+  const method = String(form.get("method") || "card");
+  const order = orderId ? await env.SUBS.get("order:" + orderId, "json") : null;
+  if (!order) return htmlResponse(billingMessagePage("ko", CHECKOUT_TEXT.ko.missing, ""), 404);
+  if (order.provider !== "sandbox") return htmlResponse(billingMessagePage("ko", CHECKOUT_TEXT.ko.missing, order.returnUrl), 400);
+
+  if (action === "cancel") {
+    order.status = "canceled";
+    order.canceledAt = new Date().toISOString();
+    await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+    return billingRedirect(withQueryParams(order.returnUrl, { code: "PAY_PROCESS_CANCELED", message: "사용자가 결제를 취소했습니다.", orderId }));
+  }
+  if (order.status !== "pending") {
+    return billingRedirect(withQueryParams(order.returnUrl, { code: "ALREADY_PROCESSED", message: "이미 처리된 주문입니다.", orderId }));
+  }
+  if (!order.createdAtMs || Date.now() - order.createdAtMs > ORDER_CONFIRM_WINDOW_MS) {
+    return billingRedirect(withQueryParams(order.returnUrl, { code: "ORDER_EXPIRED", message: "주문이 만료되었습니다.", orderId }));
+  }
+  const methodLabels = { card: "카드 (샌드박스)", tospay: "토스페이 (샌드박스)", transfer: "계좌이체 (샌드박스)" };
+  const paymentKey = "sbx_" + randomHex(16);
+  order.status = "authorized";
+  order.paymentKey = paymentKey;
+  order.method = methodLabels[method] || methodLabels.card;
+  order.authorizedAt = new Date().toISOString();
+  await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+  return billingRedirect(withQueryParams(order.returnUrl, { orderId, paymentKey, amount: order.amount }));
+}
+
+async function handleBillingConfirm(request, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!env.AUTH_SECRET) return authUnavailable(env, cors);
+  const v = await verifySessionToken(env, bearerToken(request));
+  if (!v) return json({ ok: false, error: "unauthorized" }, 401, cors);
+  const parsed = await readJsonBody(request, 4096);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, cors);
+  const body = parsed.body;
+  const paymentKey = String(body.paymentKey == null ? "" : body.paymentKey).trim();
+  const orderId = String(body.orderId == null ? "" : body.orderId).trim();
+  const amount = Number(body.amount);
+  if (!paymentKey || !orderId || !Number.isFinite(amount) || amount <= 0) return json({ ok: false, error: "invalid_request" }, 400, cors);
+
+  const order = await env.SUBS.get("order:" + orderId, "json");
+  if (!order) return json({ ok: false, error: "order_not_found" }, 404, cors);
+  if (order.email !== v.user.email) return json({ ok: false, error: "order_owner_mismatch" }, 403, cors);
+  if (Number(order.amount) !== amount) {
+    return json({ ok: false, error: "amount_mismatch", message: "결제 금액이 주문 금액과 다릅니다.", expected: order.amount }, 400, cors);
+  }
+  if (order.status === "paid") {
+    const hist = Array.isArray(v.user.billingHistory) ? v.user.billingHistory : [];
+    const existing = hist.find((h) => h && h.orderId === orderId) || null;
+    return json({ ok: true, already: true, plan: planOf(v.user, env), user: publicUser(v.user, env), payment: existing }, 200, cors);
+  }
+  if (order.status === "failed" || order.status === "canceled" || order.status === "expired") {
+    return json({ ok: false, error: "order_closed", status: order.status }, 409, cors);
+  }
+  if (!order.createdAtMs || Date.now() - order.createdAtMs > ORDER_CONFIRM_WINDOW_MS) {
+    order.status = "expired";
+    await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+    return json({ ok: false, error: "order_expired" }, 400, cors);
+  }
+
+  const provider = order.provider === "toss" ? "toss" : "sandbox";
+  let method = "";
+  let approvedAt = "";
+  let receiptUrl = null;
+  if (provider === "toss") {
+    if (!tossConfigured(env)) return json({ ok: false, error: "toss_not_configured" }, 503, cors);
+    let r;
+    let td = null;
+    try {
+      r = await fetch(TOSS_CONFIRM_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Authorization": "Basic " + btoa(env.TOSS_SECRET_KEY + ":"),
+          "Content-Type": "application/json",
+          "Idempotency-Key": orderId
+        },
+        body: JSON.stringify({ paymentKey, orderId, amount })
+      });
+      try { td = await r.json(); } catch (_) { td = null; }
+    } catch (_) {
+      return json({ ok: false, error: "toss_network_error" }, 502, cors);
+    }
+    if (!r.ok || !td || (td.status && td.status !== "DONE")) {
+      order.status = "failed";
+      order.error = (td && td.code) || ("HTTP " + r.status);
+      order.failedAt = new Date().toISOString();
+      await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+      return json({ ok: false, error: "toss_confirm_failed", code: (td && td.code) || null, message: (td && td.message) || "토스 결제 승인에 실패했습니다." }, 402, cors);
+    }
+    method = td.method || "카드";
+    approvedAt = td.approvedAt || new Date().toISOString();
+    receiptUrl = (td.receipt && td.receipt.url) || null;
+  } else {
+    if (order.status !== "authorized" || order.paymentKey !== paymentKey) return json({ ok: false, error: "payment_not_authorized" }, 400, cors);
+    method = order.method || "카드 (샌드박스)";
+    approvedAt = new Date().toISOString();
+    receiptUrl = null;
+  }
+
+  const now = new Date().toISOString();
+  const user = v.user;
+  const prev = planOf(user, env).id;
+  const entry = {
+    paymentKey,
+    orderId,
+    amount: order.amount,
+    plan: order.plan,
+    planLabel: PLAN_DEFS[order.plan] ? PLAN_DEFS[order.plan].label : String(order.plan || "").toUpperCase(),
+    orderName: order.orderName,
+    method,
+    approvedAt,
+    receiptUrl,
+    status: "DONE",
+    provider,
+    mode: provider === "toss" ? "toss_test" : "sandbox_test",
+    test: true
+  };
+  user.plan = order.plan;
+  user.planUpdatedAt = now;
+  user.updatedAt = now;
+  const hist = Array.isArray(user.billingHistory) ? user.billingHistory : [];
+  if (!hist.some((h) => h && h.orderId === orderId)) hist.push(entry);
+  user.billingHistory = hist.slice(-20);
+  const ph = Array.isArray(user.planHistory) ? user.planHistory : [];
+  ph.push({ from: prev, to: order.plan, at: now, mode: entry.mode, orderId, amount: order.amount });
+  user.planHistory = ph.slice(-20);
+  await env.SUBS.put("user:" + user.email, JSON.stringify(user));
+
+  order.status = "paid";
+  order.paidAt = now;
+  order.method = method;
+  order.paymentKey = paymentKey;
+  await env.SUBS.put("order:" + orderId, JSON.stringify(order), { expirationTtl: ORDER_TTL_SEC });
+  return json({ ok: true, already: false, plan: planOf(user, env), user: publicUser(user, env), payment: entry }, 200, cors);
+}
+
+async function handleBillingHistory(request, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  if (!env.AUTH_SECRET) return authUnavailable(env, cors);
+  const v = await verifySessionToken(env, bearerToken(request));
+  if (!v) return json({ ok: false, error: "unauthorized" }, 401, cors);
+  const hist = Array.isArray(v.user.billingHistory) ? v.user.billingHistory.slice().reverse() : [];
+  return json({ ok: true, test: true, mode: tossConfigured(env) ? "toss_test" : "sandbox_test", plan: planOf(v.user, env), count: hist.length, history: hist }, 200, cors);
 }
 
 function googleConfigured(env) {
