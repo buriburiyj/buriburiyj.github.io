@@ -55,6 +55,7 @@
     --primary:#ececea; --primary-ink:#101113;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{-webkit-text-size-adjust:100%}
   html,body{margin:0;padding:0}
   body{
@@ -558,6 +559,30 @@
   #sub-form .f{margin-top:0}
   #sub-status{margin-top:10px}
 
+  /* ---------- beta capture / promo banner ---------- */
+  .beta-tag{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2);white-space:nowrap;flex:none}
+  .plan-badge.plan-beta{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+  .capture{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:14px;margin-top:14px}
+  .capture-main{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .capture-copy{min-width:0;flex:1 1 280px}
+  .capture-title{font-size:14.5px;font-weight:700;margin:0;letter-spacing:-.01em}
+  .capture-sub{font-size:12.5px;color:var(--muted);margin:3px 0 0;line-height:1.5}
+  .capture-form{display:flex;gap:6px;flex:1 1 320px;max-width:430px;min-width:0}
+  .capture-input{flex:1;min-width:0;min-height:38px}
+  .capture-btn{flex:none}
+  .capture-status{margin-top:10px}
+  .capture-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:12px;padding-top:10px;font-size:12px;color:var(--muted)}
+  .capture-foot .btn{flex:none}
+  .promo-wrap{margin-top:26px}
+  .promo-list{display:flex;flex-direction:column;gap:8px}
+  .promo-item{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:9px 12px;display:flex;align-items:center;gap:9px;font-size:12.5px;min-width:0;color:var(--text)}
+  .promo-item:hover{border-color:var(--border-2);text-decoration:none}
+  .promo-tag{display:inline-flex;align-items:center;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:4px;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text-2);white-space:nowrap;flex:none}
+  .promo-title{font-weight:700;color:var(--text);white-space:nowrap;flex:none}
+  .promo-desc{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
+  .promo-cta{color:var(--accent);font-weight:600;white-space:nowrap;flex:none}
+  .promo-item:hover .promo-cta{text-decoration:underline}
+
   /* ---------- responsive ---------- */
   @media (min-width:720px){
     .overlay{align-items:center;padding:24px}
@@ -624,6 +649,12 @@
     .calc-range{height:34px}
     .calc-big .v{font-size:26px}
     .calc-row-top{flex-wrap:wrap}
+    .capture{padding:12px}
+    .capture-form{flex-basis:100%;max-width:none}
+    .capture-btn{min-height:40px}
+  }
+  @media (max-width:560px){
+    .promo-desc{display:none}
   }
   @media (prefers-reduced-motion:reduce){
     *{transition:none !important;animation:none !important}
@@ -637,6 +668,7 @@
     <div class="brand-wrap">
       <a class="brand" href="./">free-ai</a>
       <span class="brand-sub" data-i18n="brandSub">무료 AI API 실측</span>
+      <span class="beta-tag" data-i18n="betaTag">BETA · 전 기능 무료</span>
     </div>
     <div class="top-actions">
       <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="langLabel">
@@ -647,7 +679,7 @@
       <button type="button" class="btn sm" id="theme-btn" data-i18n-title="themeTitle" title="Theme">다크</button>
       <button type="button" class="btn sm" id="auth-open" data-i18n="authLogin">로그인</button>
       <div class="user-chip" id="user-chip" role="button" tabindex="0" data-i18n-title="authAccountTitle" title="내 계정" hidden>
-        <span class="plan-badge plan-free" id="user-plan">FREE</span>
+        <span class="plan-badge plan-beta" id="user-plan">BETA</span>
         <span class="user-email" id="user-email"></span>
         <button type="button" class="user-out" id="auth-logout" data-i18n-title="authLogout" data-i18n-aria="authLogout" title="로그아웃" aria-label="로그아웃">×</button>
       </div>
@@ -673,6 +705,25 @@
       <div class="stat"><div class="v" id="s-own">—</div><div class="k" data-i18n="statOwn"></div></div>
     </div>
   </section>
+
+  <!-- 베타 기간 이메일 수집 동선: 한 줄 구독 + 로그인 동기화 -->
+  <section class="capture" aria-labelledby="capture-title">
+    <div class="capture-main">
+      <div class="capture-copy">
+        <h2 class="capture-title" id="capture-title" data-i18n="captureTitle">무료 모델 변동, 이메일로 받기</h2>
+        <p class="capture-sub" data-i18n="captureSub"></p>
+      </div>
+      <form class="capture-form" id="hero-sub-form" novalidate>
+        <input class="f capture-input" id="hero-sub-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@example.com" data-i18n-ph="subEmailPh" aria-label="Email" />
+        <button type="submit" class="btn primary capture-btn" id="hero-sub-btn" data-i18n="captureBtn">알림 구독</button>
+      </form>
+    </div>
+    <div class="result capture-status" id="hero-sub-status" hidden></div>
+    <div class="capture-foot">
+      <span data-i18n="captureSyncText"></span>
+      <button type="button" class="btn sm" id="hero-login" data-i18n="captureLogin">로그인 · 동기화</button>
+    </div>
+  </section>
 </main>
 
 <div class="toolbar" id="toolbar">
@@ -693,7 +744,7 @@
     <button type="button" class="tab" data-tab="providers" role="tab" aria-selected="false"><span data-i18n="tabProviders">제공사</span> <span class="n" id="n-providers"></span></button>
     <button type="button" class="tab" data-tab="chain" role="tab" aria-selected="false"><span data-i18n="tabChain">조합</span></button>
     <button type="button" class="tab" data-tab="test" role="tab" aria-selected="false"><span data-i18n="tabTest">키 테스트</span></button>
-    <button type="button" class="tab" data-tab="plus" role="tab" aria-selected="false"><span data-i18n="tabPlus">Plus</span></button>
+    <button type="button" class="tab" data-tab="plus" role="tab" aria-selected="false"><span data-i18n="tabPlus">도구</span></button>
   </nav>
 
   <!-- ================= 모델 ================= -->
@@ -845,13 +896,14 @@
   <!-- ================= Plus ================= -->
   <section class="view" id="view-plus" hidden>
     <div class="plus-head">
-      <span class="plus-mark">Plus</span>
-      <h2 data-i18n="plusTitle">Plus — 동시 비교 · 절약 계산 · 알림</h2>
+      <span class="plus-mark" data-i18n="betaMark">BETA</span>
+      <h2 data-i18n="plusTitle">무료 도구 — 동시 비교 · 절약 계산 · 알림</h2>
       <p class="sub" data-i18n="plusSub"></p>
     </div>
 
-    <div class="section-head"><h2 data-i18n="secPlan">내 플랜</h2><p class="sub" data-i18n="secPlanSub"></p></div>
-    <div class="panel" id="plan-panel">
+    <!-- 베타 기간에는 유료 플랜·결제 UI를 숨긴다 (Worker /billing/* 백엔드는 보존) -->
+    <div class="section-head" hidden><h2 data-i18n="secPlan">내 플랜</h2><p class="sub" data-i18n="secPlanSub"></p></div>
+    <div class="panel" id="plan-panel" hidden>
       <div class="plan-now">
         <span class="plan-badge plan-free" id="plus-plan-badge">FREE</span>
         <span class="plan-now-text" id="plus-plan-text"></span>
@@ -958,6 +1010,11 @@
     </div>
   </section>
 </main>
+
+<!-- 채널·스폰서 1줄 배너 슬롯 (PROMO_SLOTS 설정으로 렌더) -->
+<div class="wrap promo-wrap" id="promo-slot" hidden>
+  <aside class="promo-list" id="promo-list" aria-label="채널 · 스폰서" data-i18n-aria="promoAria"></aside>
+</div>
 
 <footer class="footer">
   <div class="wrap">
@@ -1103,12 +1160,12 @@
     </div>
     <div id="account-panel" hidden>
       <div class="acct-top">
-        <span class="plan-badge plan-free" id="acct-plan-badge">FREE</span>
+        <span class="plan-badge plan-beta" id="acct-plan-badge">BETA</span>
         <span class="acct-email" id="acct-email"></span>
       </div>
       <p class="acct-meta" id="acct-plan-meta"></p>
-      <p class="auth-note" data-i18n="planHonest"></p>
-      <div class="plan-grid" id="acct-plan-grid"></div>
+      <p class="auth-note" data-i18n="betaAccountNote"></p>
+      <div class="plan-grid" id="acct-plan-grid" hidden></div>
       <div class="billing-block" id="acct-billing" hidden>
         <h3 class="billing-title" data-i18n="billingHistoryTitle"></h3>
         <p class="billing-note" data-i18n="billingHistoryNote"></p>
@@ -1128,11 +1185,12 @@ const I18N = {
   ko: {
     siteTitle: "무료 AI API — 카드 없이 쓰는 무료 모델·제공사",
     brandSub: "무료 AI API 실측",
+    betaTag: "BETA · 전 기능 무료",
     langLabel: "언어",
     themeTitle: "테마 바꾸기",
     themeToDark: "다크", themeToLight: "라이트",
     heroTitle: "카드 없이 쓰는 무료 AI API",
-    heroLede: "결제수단을 등록하지 않고 지금 쓸 수 있는 모델과 제공사만 모아 6시간마다 실제로 호출해 확인합니다. 모델을 고르면 curl과 Python 코드를 바로 복사할 수 있습니다.",
+    heroLede: "결제수단을 등록하지 않고 지금 쓸 수 있는 모델과 제공사만 모아 6시간마다 실제로 호출해 확인합니다. 베타 기간에는 동시 비교(Arena)·절약 계산기·폴백 체인 등 모든 도구를 무료로 씁니다. 모델을 고르면 curl과 Python 코드를 바로 복사할 수 있습니다.",
     updated: "Actions 실측", autoRefresh: "6시간마다 자동 갱신",
     reprobe: "브라우저 재측정", reprobing: "재측정 중…",
     statModels: "실시간 실측 모델", statProviders: "제공사", statKeyless: "키 없이 지금 응답", statOwn: "내 보유 키",
@@ -1226,9 +1284,9 @@ const I18N = {
     snipNoteKeyless: "키 없이 호출합니다. 브라우저 CORS가 막힐 수 있으니 서버·터미널에서 실행하세요.",
     snipGreeting: "안녕",
     greet: "안녕",
-    tabPlus: "Plus",
-    plusTitle: "Plus — 동시 비교 · 절약 계산 · 알림",
-    plusSub: "무료 API를 실전에서 쓰기 위한 세 가지 도구입니다. 비교와 계산은 브라우저에서만 동작하며 입력한 키를 서버로 보내지 않습니다.",
+    tabPlus: "도구",
+    plusTitle: "무료 도구 — 동시 비교 · 절약 계산 · 알림",
+    plusSub: "무료 API를 실전에서 쓰기 위한 세 가지 도구입니다. 베타 기간에는 모두 무료로 열려 있으며, 비교와 계산은 브라우저에서만 동작하고 입력한 키를 서버로 보내지 않습니다.",
     secArena: "다중 모델 동시 비교 (Arena)",
     secArenaSub: "같은 프롬프트를 2~3개 모델에 동시에 보내 응답 시간(ms)과 답변을 나란히 비교합니다.",
     arenaCountLabel: "비교할 모델 수",
@@ -1300,8 +1358,8 @@ const I18N = {
     quotaNoteKilo: "키 없이 · 시간당 200회 (과거 프로브)",
     quotaNoteOvh: "키 없이 · 익명 2 RPM (과거 프로브)",
     quotaNotePollinations: "키 없이 · 한도 미공개",
-    secSub: "무료 모델 변동 · 신규 0원 혜택 알림",
-    secSubSub: "프로브에서 무료 모델이 추가·중단되거나 새 0원 혜택이 확인되면 이메일로 알려 드립니다. Resend 발송 · 언제든 해지.",
+    secSub: "무료 모델 변동 · 신규 0원 혜택 이메일 구독",
+    secSubSub: "프로브에서 무료 모델이 추가·중단되거나 새 0원 혜택이 확인되면 이메일로 알려 드립니다. Resend 발송 · 광고 없음 · 언제든 해지.",
     subEmailLabel: "이메일 주소",
     subEmailPh: "you@example.com",
     subTopicChanges: "무료 모델 추가·중단",
@@ -1398,17 +1456,30 @@ const I18N = {
     calcReportLocked: "월간 절약 리포트 배지는 Plus 플랜에서 표시됩니다.",
     planResendMark: "Resend 알림",
     subTopicsLocked: "FREE 플랜은 알림 주제 1개(무료 모델 추가·중단)만 고를 수 있습니다. PLUS에서 3개 주제가 모두 열립니다.",
+    betaMark: "BETA",
+    planBadgeBeta: "BETA",
+    betaPlanMeta: "베타 기간 — 모든 기능 무료 개방 중",
+    betaAccountNote: "베타 기간에는 결제 없이 모든 기능을 무료로 씁니다. 로그인하면 폴백 체인·언어·테마·Arena·계산기 설정이 이 계정에 동기화됩니다.",
+    captureTitle: "무료 모델 변동, 이메일로 받기",
+    captureSub: "무료 모델이 추가·중단되거나 새 0원 혜택이 확인되면 이메일로 알려 드립니다. 광고 없이, 언제든 해지할 수 있습니다.",
+    captureBtn: "알림 구독",
+    captureSyncText: "무료 계정으로 로그인하면 폴백 체인·테마·도구 설정이 클라우드에 동기화됩니다.",
+    captureLogin: "로그인 · 동기화",
+    arenaBetaHint: "베타 기간 · Arena 최대 {max}개 무료",
+    billingDisabledBeta: "베타 기간에는 결제 없이 모든 기능을 무료로 씁니다.",
+    promoAria: "채널 · 스폰서",
     authAccountTitle: "내 계정",
-    authPlanGuestNote: "로그인 전에는 FREE 플랜으로 동작합니다."
+    authPlanGuestNote: "베타 기간에는 로그인 없이도 모든 기능을 무료로 씁니다. 로그인하면 설정이 클라우드에 동기화됩니다."
   },
   en: {
     siteTitle: "Free AI APIs — free models and providers with no card",
     brandSub: "Free AI API tracker",
+    betaTag: "BETA · All features free",
     langLabel: "Language",
     themeTitle: "Toggle theme",
     themeToDark: "Dark", themeToLight: "Light",
     heroTitle: "Free AI APIs you can use without a card",
-    heroLede: "Free models and providers you can use right now without adding a payment method, verified by a live call every six hours. Pick a model and copy a ready-to-run curl or Python snippet.",
+    heroLede: "Free models and providers you can use right now without adding a payment method, verified by a live call every six hours. During the beta, every tool — Arena, the savings calculator, fallback chains — is free. Pick a model and copy a ready-to-run curl or Python snippet.",
     updated: "Last probe", autoRefresh: "auto-refreshed every 6h",
     reprobe: "Re-probe", reprobing: "Probing…",
     statModels: "Live-probed models", statProviders: "Providers", statKeyless: "Keyless, responding now", statOwn: "My saved keys",
@@ -1502,9 +1573,9 @@ const I18N = {
     snipNoteKeyless: "Calls without a key. Browser CORS may block it — run it from a server or terminal.",
     snipGreeting: "hello",
     greet: "hello",
-    tabPlus: "Plus",
-    plusTitle: "Plus — Side-by-side Arena · Savings calculator · Alerts",
-    plusSub: "Three practical tools for using free APIs day to day. Arena and the calculator run entirely in your browser; keys are never sent to a server.",
+    tabPlus: "Tools",
+    plusTitle: "Free tools — Arena · Savings calculator · Alerts",
+    plusSub: "Three practical tools for using free APIs day to day. All are free during the beta; Arena and the calculator run entirely in your browser, and keys are never sent to a server.",
     secArena: "Multi-model Arena",
     secArenaSub: "Send one prompt to 2–3 models at once and compare response time (ms) and answers side by side.",
     arenaCountLabel: "Models to compare",
@@ -1576,8 +1647,8 @@ const I18N = {
     quotaNoteKilo: "Keyless · 200/hour (past probe)",
     quotaNoteOvh: "Keyless · anonymous 2 RPM (past probe)",
     quotaNotePollinations: "Keyless · limit not published",
-    secSub: "Free model changes · new $0 offers alerts",
-    secSubSub: "Get an email when free models are added or retired, or when a new $0 offer is confirmed by the probe. Sent via Resend · unsubscribe anytime.",
+    secSub: "Free model changes · new $0 offers by email",
+    secSubSub: "Get an email when free models are added or retired, or when a new $0 offer is confirmed by the probe. Sent via Resend · no ads · unsubscribe anytime.",
     subEmailLabel: "Email address",
     subEmailPh: "you@example.com",
     subTopicChanges: "Free models added/retired",
@@ -1674,17 +1745,30 @@ const I18N = {
     calcReportLocked: "The monthly savings report badge is shown on the Plus plan.",
     planResendMark: "Resend alerts",
     subTopicsLocked: "The FREE plan allows 1 alert topic (free model additions/retirements). PLUS unlocks all 3 topics.",
+    betaMark: "BETA",
+    planBadgeBeta: "BETA",
+    betaPlanMeta: "Beta — every feature is free",
+    betaAccountNote: "During the beta, every feature is free with no payment. Signing in syncs your fallback chain, language, theme, Arena, and calculator settings to this account.",
+    captureTitle: "Get free model changes by email",
+    captureSub: "We'll email you when free models are added or retired, or when a new $0 offer is confirmed. No ads, unsubscribe anytime.",
+    captureBtn: "Subscribe",
+    captureSyncText: "Sign in with a free account to sync your fallback chain, theme, and tool settings to the cloud.",
+    captureLogin: "Sign in · Sync",
+    arenaBetaHint: "Beta · free for up to {max} Arena models",
+    billingDisabledBeta: "During the beta, everything is free — no payment needed.",
+    promoAria: "Channel · Sponsor",
     authAccountTitle: "My account",
-    authPlanGuestNote: "You are on the FREE plan until you sign in."
+    authPlanGuestNote: "During the beta, every feature is free without signing in. Sign in to sync your settings to the cloud."
   },
   ja: {
     siteTitle: "無料AI API — カード不要で使える無料モデル・プロバイダー",
     brandSub: "無料AI API 実測",
+    betaTag: "BETA · 全機能無料",
     langLabel: "言語",
     themeTitle: "テーマ切替",
     themeToDark: "ダーク", themeToLight: "ライト",
     heroTitle: "カードなしで使える無料AI API",
-    heroLede: "支払い方法を登録せずに今使えるモデルとプロバイダーだけを集め、6時間ごとに実際に呼び出して確認します。モデルを選ぶと curl と Python のコードをすぐコピーできます。",
+    heroLede: "支払い方法を登録せずに今使えるモデルとプロバイダーだけを集め、6時間ごとに実際に呼び出して確認します。ベータ期間中は同時比較(Arena)・節約計算機・フォールバックチェーンなど、すべてのツールが無料です。モデルを選ぶと curl と Python のコードをすぐコピーできます。",
     updated: "最終実測", autoRefresh: "6時間ごとに自動更新",
     reprobe: "再測定", reprobing: "再測定中…",
     statModels: "実測モデル", statProviders: "プロバイダー", statKeyless: "キーなしで応答中", statOwn: "保有キー",
@@ -1778,9 +1862,9 @@ const I18N = {
     snipNoteKeyless: "キーなしで呼び出します。ブラウザ CORS で遮断される場合があるためサーバー・ターミナルから実行してください。",
     snipGreeting: "こんにちは",
     greet: "こんにちは",
-    tabPlus: "Plus",
-    plusTitle: "Plus — 同時比較・節約計算・通知",
-    plusSub: "無料 API を実戦で使うための 3 つのツールです。比較と計算はブラウザ内だけで動作し、入力したキーをサーバーに送りません。",
+    tabPlus: "ツール",
+    plusTitle: "無料ツール — 同時比較・節約計算・通知",
+    plusSub: "無料 API を実戦で使うための 3 つのツールです。ベータ期間中はすべて無料で、比較と計算はブラウザ内だけで動作し、入力したキーをサーバーに送りません。",
     secArena: "複数モデル同時比較 (Arena)",
     secArenaSub: "同じプロンプトを 2〜3 モデルに同時に送り、応答時間 (ms) と回答を並べて比較します。",
     arenaCountLabel: "比較するモデル数",
@@ -1852,8 +1936,8 @@ const I18N = {
     quotaNoteKilo: "キー不要 · 1 時間 200 回（過去プローブ）",
     quotaNoteOvh: "キー不要 · 匿名 2 RPM（過去プローブ）",
     quotaNotePollinations: "キー不要 · 上限非公開",
-    secSub: "無料モデル変動・新規 0 円特典の通知",
-    secSubSub: "プローブで無料モデルが追加・終了したり、新しい 0 円特典が確認されたりしたらメールでお知らせします。Resend 配信 · いつでも解除可能。",
+    secSub: "無料モデル変動・新規 0 円特典をメールで購読",
+    secSubSub: "プローブで無料モデルが追加・終了したり、新しい 0 円特典が確認されたりしたらメールでお知らせします。Resend 配信 · 広告なし · いつでも解除可能。",
     subEmailLabel: "メールアドレス",
     subEmailPh: "you@example.com",
     subTopicChanges: "無料モデルの追加・終了",
@@ -1950,8 +2034,20 @@ const I18N = {
     calcReportLocked: "月間節約レポートバッジは Plus プランで表示されます。",
     planResendMark: "Resend 通知",
     subTopicsLocked: "FREE プランは通知トピック 1 件 (無料モデルの追加·終了) のみ選択できます。PLUS で 3 トピックすべてが解放されます。",
+    betaMark: "BETA",
+    planBadgeBeta: "BETA",
+    betaPlanMeta: "ベータ期間 — 全機能を無料開放中",
+    betaAccountNote: "ベータ期間中は決済なしで全機能を無料で使えます。ログインするとフォールバックチェーン・言語・テーマ・Arena・計算機の設定がこのアカウントに同期されます。",
+    captureTitle: "無料モデルの変動をメールで受け取る",
+    captureSub: "無料モデルの追加・終了や新しい 0 円特典が確認されたらメールでお知らせします。広告なし・いつでも解除可能。",
+    captureBtn: "通知を購読",
+    captureSyncText: "無料アカウントでログインすると、フォールバックチェーン・テーマ・ツール設定がクラウドに同期されます。",
+    captureLogin: "ログイン・同期",
+    arenaBetaHint: "ベータ期間 · Arena 最大 {max} モデル無料",
+    billingDisabledBeta: "ベータ期間中は決済なしで全機能を無料で使えます。",
+    promoAria: "チャンネル · スポンサー",
     authAccountTitle: "マイアカウント",
-    authPlanGuestNote: "ログイン前は FREE プランで動作します。"
+    authPlanGuestNote: "ベータ期間中はログインなしでも全機能を無料で使えます。ログインすると設定がクラウドに同期されます。"
   }
 };
 let LANG = "ko";
@@ -1990,6 +2086,46 @@ const OWN_IDS = ["groq", "openrouter", "gemini", "nvidia", "cloudflare", "mistra
 const GRADE_ORDER = {S: 0, A: 1, B: 2, "주의": 3};
 const TAG_KEYS = {"코딩": "tagCoding", "추론": "tagReasoning", "비전": "tagVision", "오디오": "tagAudio", "임베딩": "tagEmbedding"};
 const PAGE_SIZE = 40;
+
+/* ---------- 베타 무료 개방 + 채널/스폰서 배너 슬롯 ---------- */
+/* BETA_FREE=true 인 동안 모든 유료(Plus/Pro) 기능을 전원 무료로 개방하고,
+   월 요금·테스트 결제 등 업그레이드 유도 UI는 프론트에서 숨긴다.
+   Worker 의 /billing/* 백엔드와 아래 PLANS 정의는 나중에 유료 전환할 때 그대로 재사용한다. */
+const BETA_FREE = true;
+const BETA_LIMITS = {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true};
+/* 푸터 위 1줄 배너 슬롯. 지금은 Yjun Lab 채널, 향후 스폰서/파트너 배너는 이 배열에 항목 하나만 추가하면
+   같은 슬롯으로 렌더된다. { id, kind: "channel"|"sponsor", tag, title, desc, href, cta } — tag/desc/cta 는 문자열 또는 {ko,en,ja}. */
+const PROMO_SLOTS = [
+  {
+    id: "yjunlab",
+    kind: "channel",
+    tag: {ko: "채널", en: "CHANNEL", ja: "チャンネル"},
+    title: "Yjun Lab",
+    desc: {ko: "무료 AI API와 개발 도구를 짧게 정리하는 유튜브 채널", en: "A YouTube channel with short takes on free AI APIs and dev tools", ja: "無料AI APIと開発ツールを短くまとめるYouTubeチャンネル"},
+    href: "https://www.youtube.com/@yjunlab_official",
+    cta: {ko: "YouTube에서 보기", en: "Watch on YouTube", ja: "YouTubeで見る"}
+  }
+];
+function promoText(v){
+  if (v == null) return "";
+  if (typeof v === "string") return v;
+  return v[LANG] || v.ko || v.en || "";
+}
+function renderPromo(){
+  const slot = $("promo-slot"), list = $("promo-list");
+  if (!slot || !list) return;
+  const items = (Array.isArray(PROMO_SLOTS) ? PROMO_SLOTS : []).filter((x) => x && x.href && x.title);
+  slot.hidden = items.length === 0;
+  list.innerHTML = items.map((x) => {
+    const cta = promoText(x.cta);
+    return '<a class="promo-item" data-promo="' + esc(x.id || "") + '" href="' + esc(x.href) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span class="promo-tag">' + esc(promoText(x.tag) || String(x.kind || "sponsor").toUpperCase()) + '</span>' +
+      '<span class="promo-title">' + esc(promoText(x.title)) + '</span>' +
+      '<span class="promo-desc">' + esc(promoText(x.desc)) + '</span>' +
+      '<span class="promo-cta">' + esc(cta) + (cta ? ' ↗' : '') + '</span>' +
+    '</a>';
+  }).join("");
+}
 
 const state = {
   data: null,
@@ -3272,7 +3408,7 @@ const PLAN_ORDER = ["free", "plus", "pro"];
 const PLAN_PRICES = {plus: 4900, pro: 12900};
 const PICK_HARD_CAP = 16;
 function currentPlanId(){ return (authUser && authUser.plan && PLANS[authUser.plan]) ? authUser.plan : "free"; }
-function currentLimits(){ return PLANS[currentPlanId()].limits; }
+function currentLimits(){ return BETA_FREE ? BETA_LIMITS : PLANS[currentPlanId()].limits; }
 function pickLimit(){ const m = currentLimits().fallbackMax; return m == null ? PICK_HARD_CAP : m; }
 function arenaMax(){ return currentLimits().arenaMax; }
 const ARENA_ORDER = ["pollinations", "kilo", "ovh", "groq", "openrouter", "gemini", "nvidia", "zai", "cohere", "together", "deepseek", "mistral", "novita", "fireworks", "upstage", "baseten", "routeway", "vercel", "alibaba", "xai", "siliconflow", "modelscope", "huggingface", "inception", "sambanova", "anthropic", "chutes"];
@@ -3380,7 +3516,7 @@ function renderArenaSlots(){
     b.title = n > maxA ? t("arenaPlanLimit", {max: maxA}) : "";
   });
   const hint = $("arena-plan-hint");
-  if (hint) hint.textContent = t("arenaPlanHint", {plan: currentPlanId().toUpperCase(), max: maxA});
+  if (hint) hint.textContent = BETA_FREE ? t("arenaBetaHint", {max: maxA}) : t("arenaPlanHint", {plan: currentPlanId().toUpperCase(), max: maxA});
 }
 function onArenaSlotInput(e){
   const pi = e.target.dataset.arenaProv;
@@ -3653,8 +3789,9 @@ function updateCalc(){
   }).join("");
   const rep = $("calc-report");
   if (rep){
-    if (currentLimits().monthlyReport){
-      rep.innerHTML = '<span class="plan-badge plus">PLUS</span><b>' + esc(t("calcReportTitle")) + '</b> · ' +
+    if (BETA_FREE || currentLimits().monthlyReport){
+      const badge = BETA_FREE ? '<span class="plan-badge plan-beta">' + esc(t("planBadgeBeta")) + '</span>' : '<span class="plan-badge plus">PLUS</span>';
+      rep.innerHTML = badge + '<b>' + esc(t("calcReportTitle")) + '</b> · ' +
         esc(t("calcReportYear", {y: fmtUsd(total * 12), krw: "₩" + fmtInt(total * 12 * USD_KRW)}));
     } else {
       rep.innerHTML = '<span class="plan-badge">PLUS</span>' + esc(t("calcReportLocked"));
@@ -3685,6 +3822,7 @@ function renderPlus(){
   updateCalc();
   applyAlertTopicPlan();
   renderSubStatus();
+  renderHeroSubStatus();
 }
 /* ---------- plans: badging, comparison, test switch ---------- */
 let planBusy = false;
@@ -3717,6 +3855,21 @@ function planCardHTML(id){
 }
 function renderPlanUI(){
   const pid = currentPlanId(), def = PLANS[pid];
+  if (BETA_FREE){
+    /* 베타 기간: 플랜 카드·가격·결제 버튼을 렌더하지 않고 BETA 배지와 안내만 보여준다 */
+    const badge = $("user-plan");
+    if (badge){ badge.textContent = t("planBadgeBeta"); badge.className = "plan-badge plan-beta"; }
+    const pb = $("plus-plan-badge");
+    if (pb){ pb.textContent = t("planBadgeBeta"); pb.className = "plan-badge plan-beta"; }
+    const ab = $("acct-plan-badge");
+    if (ab){ ab.textContent = t("planBadgeBeta"); ab.className = "plan-badge plan-beta"; }
+    const ae = $("acct-email"); if (ae) ae.textContent = authUser ? authDisplayName(authUser) : "";
+    const am = $("acct-plan-meta"); if (am) am.textContent = t("betaPlanMeta");
+    const grid = $("plan-grid"); if (grid) grid.innerHTML = "";
+    const ag = $("acct-plan-grid"); if (ag) ag.innerHTML = "";
+    renderBillingHistory();
+    return;
+  }
   const cards = PLAN_ORDER.map((id) => planCardHTML(id)).join("");
   const grid = $("plan-grid"); if (grid) grid.innerHTML = cards;
   const ag = $("acct-plan-grid"); if (ag) ag.innerHTML = cards;
@@ -3739,6 +3892,7 @@ function renderPlanUI(){
 function renderBillingHistory(){
   const box = $("acct-billing"), list = $("acct-billing-list"), empty = $("acct-billing-empty");
   if (!box || !list || !empty) return;
+  if (BETA_FREE){ box.hidden = true; return; }
   const show = !!authUser;
   box.hidden = !show;
   if (!show) return;
@@ -3757,6 +3911,7 @@ function renderBillingHistory(){
   empty.hidden = items.length !== 0;
 }
 async function loadBillingHistory(){
+  if (BETA_FREE){ billingHistory = []; renderBillingHistory(); return; }
   if (!authToken){ billingHistory = []; renderBillingHistory(); return; }
   const tk = authToken;
   try {
@@ -3826,6 +3981,7 @@ function loadTossSdk(){
   return tossSdkPromise;
 }
 async function startCheckout(planId){
+  if (BETA_FREE){ toast(t("billingDisabledBeta")); return; }
   if (!PLAN_PRICES[planId] || checkoutBusy) return;
   if (!authToken){ openAuth("login"); toast(t("planNeedLogin")); return; }
   checkoutBusy = true;
@@ -3870,6 +4026,12 @@ async function startCheckout(planId){
   }
 }
 async function handleBillingReturn(){
+  if (BETA_FREE){
+    if (/[?&](paymentKey|orderId|code)=/.test(location.search || "")){
+      try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+    }
+    return;
+  }
   const sp = new URLSearchParams(location.search || "");
   const paymentKey = sp.get("paymentKey"), orderId = sp.get("orderId"), amountRaw = sp.get("amount");
   const errCode = sp.get("code"), errMsg = sp.get("message");
@@ -3908,6 +4070,7 @@ async function handleBillingReturn(){
   }
 }
 async function setPlan(planId){
+  if (BETA_FREE){ toast(t("billingDisabledBeta")); return; }
   if (!PLANS[planId] || planBusy) return;
   if (!authToken){ openAuth("login"); toast(t("planNeedLogin")); return; }
   if (planId !== "free"){ startCheckout(planId); return; }
@@ -3945,7 +4108,7 @@ function initPlus(){
   updateCalc();
   try {
     const em = localStorage.getItem("freeai_sub_email");
-    if (em && $("sub-email")) $("sub-email").value = em;
+    if (em) syncSubEmailInputs(em);
   } catch (e) {}
   renderPlus();
 }
@@ -3984,6 +4147,41 @@ document.querySelectorAll("[data-arena-count]").forEach((b) => {
   n.addEventListener("blur", () => { n.value = String(calcState[k]); });
 });
 $("calc-paid").addEventListener("change", (e) => { calcState.plan = e.target.value; updateCalc(); saveCalc(); });
+/* 이메일 구독 공용 호출 — 상단 캡처 폼과 도구 탭 구독 폼이 같이 쓴다 */
+let heroSubStatus = null;
+function setHeroSubStatus(cls, key){
+  heroSubStatus = {cls: cls || "", key: key};
+  renderHeroSubStatus();
+}
+function renderHeroSubStatus(){
+  const el = $("hero-sub-status");
+  if (!el) return;
+  if (!heroSubStatus){ el.hidden = true; el.textContent = ""; el.className = "result capture-status"; return; }
+  el.hidden = false;
+  el.className = "result capture-status" + (heroSubStatus.cls ? " " + heroSubStatus.cls : "");
+  el.textContent = t(heroSubStatus.key);
+}
+async function subscribeEmail(email, topics){
+  const res = await fetch(NOTIFY_API + "/subscribe", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({email: email, topics: topics, lang: LANG})
+  });
+  let data = null;
+  try { data = await res.json(); } catch (err) {}
+  if (!res.ok || !data || !data.ok){
+    const code = data && data.error;
+    return {ok: false, key: code === "invalid_email" ? "subErrEmail" : code === "invalid_topics" ? "subErrTopic" : "subErr"};
+  }
+  try { localStorage.setItem("freeai_sub_email", email); } catch (err) {}
+  if (data.updated) return {ok: true, cls: "ok", key: "subOkUpdated"};
+  if (data.welcome === "sent") return {ok: true, cls: "ok", key: "subOkSent"};
+  if (data.welcome === "failed") return {ok: true, cls: "warn", key: "subOkWelcomeFailed"};
+  return {ok: true, cls: "warn", key: "subOkPending"};
+}
+function syncSubEmailInputs(value){
+  ["hero-sub-email", "sub-email"].forEach((id) => { const el = $(id); if (el && el.value !== value) el.value = value; });
+}
 $("sub-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const emailEl = $("sub-email");
@@ -3995,30 +4193,41 @@ $("sub-form").addEventListener("submit", async (e) => {
   btn.classList.add("busy");
   setSubStatus("", "subSending");
   try {
-    const res = await fetch(NOTIFY_API + "/subscribe", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({email: email, topics: topics, lang: LANG})
-    });
-    let data = null;
-    try { data = await res.json(); } catch (err) {}
-    if (!res.ok || !data || !data.ok){
-      const code = data && data.error;
-      setSubStatus("err", code === "invalid_email" ? "subErrEmail" : code === "invalid_topics" ? "subErrTopic" : "subErr");
-      return;
-    }
-    try { localStorage.setItem("freeai_sub_email", email); } catch (err) {}
+    const r = await subscribeEmail(email, topics);
+    if (!r.ok){ setSubStatus("err", r.key); return; }
+    syncSubEmailInputs(email);
     scheduleCloudSync();
-    if (data.updated) setSubStatus("ok", "subOkUpdated");
-    else if (data.welcome === "sent") setSubStatus("ok", "subOkSent");
-    else if (data.welcome === "failed") setSubStatus("warn", "subOkWelcomeFailed");
-    else setSubStatus("warn", "subOkPending");
+    setSubStatus(r.cls, r.key);
   } catch (err) {
     setSubStatus("err", "subNetErr");
   } finally {
     btn.classList.remove("busy");
   }
 });
+/* 상단 캡처 폼 — 한 줄 이메일 구독 (기본 주제: 무료 모델 변동 + 일일 요약) */
+$("hero-sub-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const emailEl = $("hero-sub-email");
+  const email = emailEl.value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ setHeroSubStatus("err", "subErrEmail"); emailEl.focus(); return; }
+  const checked = Array.from(document.querySelectorAll("[data-sub-topic]:checked")).map((x) => x.dataset.subTopic);
+  const topics = checked.length ? checked : ["changes", "daily"];
+  const btn = $("hero-sub-btn");
+  btn.classList.add("busy");
+  setHeroSubStatus("", "subSending");
+  try {
+    const r = await subscribeEmail(email, topics);
+    if (!r.ok){ setHeroSubStatus("err", r.key); return; }
+    syncSubEmailInputs(email);
+    scheduleCloudSync();
+    setHeroSubStatus(r.cls, r.key);
+  } catch (err) {
+    setHeroSubStatus("err", "subNetErr");
+  } finally {
+    btn.classList.remove("busy");
+  }
+});
+$("hero-login").addEventListener("click", () => { if (authUser) openAccount(); else openAuth("login"); });
 
 /* ========================================================== auth + cloud sync */
 let authToken = "";
@@ -4117,8 +4326,7 @@ function applyCloudState(state){
       updateCalc();
     }
     if (typeof state.subEmail === "string" && state.subEmail){
-      const se = $("sub-email");
-      if (se) se.value = state.subEmail;
+      syncSubEmailInputs(state.subEmail);
       try { localStorage.setItem("freeai_sub_email", state.subEmail); } catch (e) {}
     }
     if (Array.isArray(state.subTopics)){
@@ -4401,6 +4609,13 @@ $("auth-form").addEventListener("submit", async (e) => {
   }
 });
 ["sub-email"].forEach((id) => { const el = $(id); if (el) el.addEventListener("input", scheduleCloudSync); });
+$("hero-sub-email").addEventListener("input", () => {
+  const se = $("sub-email"); if (se && se.value !== $("hero-sub-email").value) se.value = $("hero-sub-email").value;
+  if (heroSubStatus){ heroSubStatus = null; renderHeroSubStatus(); }
+});
+$("sub-email").addEventListener("input", () => {
+  const he = $("hero-sub-email"); if (he && he.value !== $("sub-email").value) he.value = $("sub-email").value;
+});
 document.querySelectorAll("[data-sub-topic]").forEach((cb) => cb.addEventListener("change", scheduleCloudSync));
 
 /* ========================================================== events */
@@ -4758,6 +4973,8 @@ function setLang(lang, persist){
   if (typeof renderAuthMode === "function" && $("auth-overlay") && !$("auth-overlay").hidden) renderAuthMode();
   if (typeof updateGoogleBtn === "function") updateGoogleBtn();
   if (typeof updateGithubBtn === "function") updateGithubBtn();
+  renderPromo();
+  renderHeroSubStatus();
   if (state.data){
     const keepKey = $("tkey").value;
     renderAll();
@@ -4785,6 +5002,7 @@ window.addEventListener("error", (e) => {
   $("lang-select").value = LANG;
   applyStaticI18n();
   updateThemeBtn();
+  renderPromo();
 
   const hash = (location.hash || "").replace("#", "");
   if (["models", "providers", "chain", "test", "plus"].indexOf(hash) >= 0) ui.tab = hash;

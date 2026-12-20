@@ -21,6 +21,6 @@
   ],
   "shortcuts": [
     { "name": "모델 목록", "short_name": "모델", "url": "./#models", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Plus · Arena", "short_name": "Plus", "url": "./#plus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "도구 · Arena", "short_name": "도구", "url": "./#plus", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
