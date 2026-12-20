@@ -1,10 +1,17 @@
 {
   "schema": 1,
-  "generated_kst": "2026-11-30 00:45 KST",
+  "generated_kst": "2026-12-20 15:00 KST",
   "site": "https://buriburiyj.github.io/",
   "hub": "https://buriburiyj.github.io/hub/",
   "note": "허브에 연결된 서비스와 최근 배포 요약. 토큰·개인정보는 담지 않습니다.",
   "items": [
+    {
+      "date": "2026-12-20",
+      "tag": "safekit",
+      "title": "SafeKit 공개 — 생활 안전 키트",
+      "desc": "스미싱·사기 판별, 약관 독소조항 체크, 서버 전송 0% 이미지 압축·EXIF 제거·PDF 합치기.",
+      "href": "https://yjun-safekit.pages.dev/"
+    },
     {
       "date": "2026-11-30",
       "tag": "hub",
