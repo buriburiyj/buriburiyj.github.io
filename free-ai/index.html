@@ -653,8 +653,8 @@
 
   /* ---------- keyless chat ---------- */
   .chat-panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden}
-  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px 7px 13px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-  .chat-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);min-width:0;flex:1 1 auto}
+  .chat-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px 7px 13px;border-bottom:1px solid var(--border);flex-wrap:nowrap}
+  .chat-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);min-width:0;flex:1 1 0}
   .chat-status #chat-status-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .chat-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
   .chat-dot.warn{background:var(--warn)}
@@ -894,7 +894,7 @@
         </div>
         <div class="chat-log" id="chat-log" aria-live="polite"></div>
         <form class="chat-composer" id="chat-form" novalidate>
-          <textarea class="f chat-input" id="chat-input" rows="1" spellcheck="false" placeholder="질문을 입력하세요" data-i18n-ph="chatInputPh" aria-label="Message"></textarea>
+          <textarea class="f chat-input" id="chat-input" rows="1" spellcheck="false" placeholder="무엇이든 질문하세요" data-i18n-ph="chatInputPh" aria-label="Message" title="Enter 전송 · Shift+Enter 줄바꿈"></textarea>
           <button type="submit" class="btn primary chat-send" id="chat-send" data-i18n="chatSend">보내기</button>
         </form>
         <details class="chat-own" id="chat-own">
@@ -1393,7 +1393,7 @@ const I18N = {
     subModels: "모델", subProviders: "제공사", subChain: "폴백 조합", subTest: "키 테스트", subArena: "비교·계산",
     chatEmptyTitle: "무엇이든 물어보세요",
     chatEmptySub: "API 키 없이 바로 대화합니다. 아래 버튼으로 시작해도 돼요.",
-    chatInputPh: "질문을 입력하세요 (Enter 전송 · Shift+Enter 줄바꿈)",
+    chatInputPh: "무엇이든 질문하세요",
     chatSend: "보내기", chatClear: "새 대화", chatClearDone: "대화를 지웠어요",
     chatPending: "{name}에 묻는 중…", chatWaiting: "답변을 기다리는 중…",
     chatOwnTag: "내 키",
@@ -1713,7 +1713,7 @@ const I18N = {
     subModels: "Models", subProviders: "Providers", subChain: "Fallback", subTest: "Key test", subArena: "Arena · Calc",
     chatEmptyTitle: "Ask anything",
     chatEmptySub: "Chat right away with no API key. Or start with one of these:",
-    chatInputPh: "Type a question (Enter to send · Shift+Enter for a new line)",
+    chatInputPh: "Ask anything…",
     chatSend: "Send", chatClear: "New chat", chatClearDone: "Conversation cleared",
     chatPending: "Asking {name}…", chatWaiting: "Waiting for a reply…",
     chatOwnTag: "my key",
@@ -2033,7 +2033,7 @@ const I18N = {
     subModels: "モデル", subProviders: "提供元", subChain: "フォールバック", subTest: "キーテスト", subArena: "比較・計算",
     chatEmptyTitle: "何でも聞いてください",
     chatEmptySub: "APIキーなしですぐ会話できます。下のボタンから始めてもOK。",
-    chatInputPh: "質問を入力 (Enterで送信 · Shift+Enterで改行)",
+    chatInputPh: "何でも聞いてください…",
     chatSend: "送信", chatClear: "新しい会話", chatClearDone: "会話を消去しました",
     chatPending: "{name}に質問中…", chatWaiting: "返信を待っています…",
     chatOwnTag: "自分のキー",
@@ -3798,7 +3798,7 @@ function renderChatStatus(){
   chain.forEach((c) => { if (chatCooldownLeft(c.p) <= 0) anyReady = true; });
   if (dot) dot.className = "chat-dot" + (anyReady ? "" : " warn");
   if (own) el.textContent = t("chatOwnChain", {name: own.name});
-  else if (chain.length) el.textContent = t("chatKeylessChain", {names: chain.map((c) => c.name).join(" → ")});
+  else if (chain.length) el.textContent = t("chatKeylessChain", {names: chain.map((c) => String(c.name).replace(/\s*AI (Endpoints|Gateway)\s*$/i, "")).join(" → ")});
   else el.textContent = t("chatNoProvider");
 }
 function renderChatOwnUI(){
