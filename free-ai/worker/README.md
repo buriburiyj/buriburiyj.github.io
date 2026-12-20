@@ -11,7 +11,8 @@
 | Method | Path | 인증 | 설명 |
 | --- | --- | --- | --- |
 | GET | `/health` | — | 상태, `RESEND_API_KEY`·관리자 토큰 설정 여부 |
-| POST | `/subscribe` | — | `{email, topics[], lang}` → KV 저장, 키가 있으면 환영 메일 발송 |
+| POST | `/subscribe` · `/api/subscribe` | — | `{email, topics[], lang}` → KV 저장, 키가 있으면 환영 메일 발송 |
+| POST | `/sponsor-inquiry` · `/api/sponsor-inquiry` | — | `{company, email, area: "top_slot"\|"plan_partner"\|"other", message, lang?}` → KV `sponsor:<id>` 저장 + `yjunclaude@gmail.com`으로 Resend 알림(키 있을 때). 응답 `{ok, id, stored, notified}` |
 | GET/POST | `/unsubscribe?email=&t=` | 토큰 | 수신 해지 (메일 하단 링크·원클릭 POST) |
 | POST | `/notify` | 관리자 토큰 | `{subject, title, text\|html, topics[]?, dryRun?}` → 선택 유형 구독자에게 Resend 일괄 발송 |
 | GET | `/stats` | 관리자 토큰 | 구독자 수, 유형별 인원, 환영 메일 상태 |
@@ -37,6 +38,8 @@
 `topics`: `changes`(무료 모델 추가·중단) · `daily`(일일 요약) · `deals`(신규 0원 혜택)
 
 CORS 허용: `https://yjun-free-ai.pages.dev`(Cloudflare Pages 단독 주소), `https://buriburiyj.github.io`(/free-ai/), `https://buriburiyejun.github.io`, `http://localhost:*`, `http://127.0.0.1:*`
+
+`https://yjun-free-ai.pages.dev/api/*`는 Pages 고급 모드 Worker(`../_worker.js`)가 이 Worker의 같은 경로(`/api` 접두사 제거)로 프록시한다 — `POST /api/subscribe`, `POST /api/sponsor-inquiry`가 Pages 단독 주소에서 그대로 동작. 스폰서 문의는 UI에서 `mailto:yjunclaude@gmail.com` 폴백 링크도 함께 제공한다.
 
 ## 구독 플랜 구조와 샌드박스 테스트 결제
 

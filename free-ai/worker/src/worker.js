@@ -5,7 +5,8 @@
  *
  * 엔드포인트
  *   GET  /health                         상태·Resend 키 설정 여부
- *   POST /subscribe                      {email, topics[], lang} → KV 저장 + (키 있으면) 환영 메일
+ *   POST /subscribe  · /api/subscribe    {email, topics[], lang} → KV 저장 + (키 있으면) 환영 메일
+ *   POST /sponsor-inquiry · /api/sponsor-inquiry  {company, email, area, message, lang} → KV(sponsor:<id>) 저장 + 담당자 메일 알림
  *   GET  /unsubscribe?email=&t=          수신 해지 (메일 하단 링크)
  *   POST /unsubscribe                    수신 해지 (원클릭 POST, 쿼리 email·t 사용)
  *   POST /notify  (관리자 토큰)          {subject, title, text|html, topics[]?, dryRun?} → 구독자 일괄 발송
@@ -66,6 +67,8 @@ const TOPICS = ["changes", "daily", "deals"];
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 const RESEND_BATCH_ENDPOINT = "https://api.resend.com/emails/batch";
 const SITE_URL = "https://yjun-free-ai.pages.dev/";
+const SPONSOR_INBOX = "yjunclaude@gmail.com";
+const SPONSOR_AREAS = ["top_slot", "plan_partner", "other"];
 const LR = "\r\n";
 
 export default {
@@ -82,12 +85,17 @@ export default {
     try {
       switch (url.pathname) {
         case "/":
-          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/user/plan", "/billing/prepare", "/billing/checkout", "/billing/sandbox/authorize", "/billing/confirm", "/billing/history", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
+          return json({ ok: true, service: "free-ai-notify", endpoints: ["/health", "/subscribe", "/sponsor-inquiry", "/unsubscribe", "/notify", "/stats", "/auth/signup", "/auth/login", "/auth/me", "/user/state", "/user/plan", "/billing/prepare", "/billing/checkout", "/billing/sandbox/authorize", "/billing/confirm", "/billing/history", "/auth/google/start", "/auth/google/callback", "/auth/github/start", "/auth/github/callback", "/auth/kakao/start", "/auth/kakao/callback", "/auth/naver/start", "/auth/naver/callback"] }, 200, cors);
         case "/health":
           return handleHealth(env, cors);
         case "/subscribe":
+        case "/api/subscribe":
           if (request.method !== "POST") return methodNotAllowed(cors);
           return await handleSubscribe(request, env, cors);
+        case "/sponsor-inquiry":
+        case "/api/sponsor-inquiry":
+          if (request.method !== "POST") return methodNotAllowed(cors);
+          return await handleSponsorInquiry(request, env, cors);
         case "/unsubscribe":
           return await handleUnsubscribe(request, url, env, cors);
         case "/notify":
@@ -474,6 +482,74 @@ async function handleSubscribe(request, env, cors) {
   return json(out, 200, cors);
 }
 
+/* 스폰서·제휴 문의: KV(sponsor:<id>) 저장 + Resend 키가 있으면 담당자 메일로 알림 */
+async function handleSponsorInquiry(request, env, cors) {
+  if (!env.SUBS) return json({ ok: false, error: "kv_not_bound" }, 500, cors);
+  const parsed = await readJsonBody(request, 8192);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400, cors);
+  const body = parsed.body;
+
+  /* 허니팟: 채워져 있으면 저장·발송 없이 성공으로 응답 */
+  if (String(body.website || "").trim()) return json({ ok: true, id: null, stored: false, notified: false }, 200, cors);
+
+  const company = String(body.company == null ? "" : body.company).trim();
+  if (company.length < 1 || company.length > 120 || /[\r\n]/.test(company)) return json({ ok: false, error: "invalid_company" }, 400, cors);
+  const email = normalizeEmail(body.email);
+  if (!validEmail(email)) return json({ ok: false, error: "invalid_email" }, 400, cors);
+  const area = String(body.area || "other").trim().toLowerCase();
+  if (!SPONSOR_AREAS.includes(area)) return json({ ok: false, error: "invalid_area" }, 400, cors);
+  const message = String(body.message == null ? "" : body.message).trim();
+  if (message.length < 1 || message.length > 2000) return json({ ok: false, error: "invalid_message" }, 400, cors);
+  const lang = pickLang(body.lang || request.headers.get("Accept-Language"));
+
+  const now = new Date().toISOString();
+  const id = "sp_" + Date.now().toString(36) + "_" + crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+  const record = {
+    id,
+    company,
+    email,
+    area,
+    message,
+    lang,
+    createdAt: now,
+    source: "free-ai",
+    userAgent: String(request.headers.get("User-Agent") || "").slice(0, 200)
+  };
+  await env.SUBS.put("sponsor:" + id, JSON.stringify(record));
+
+  let notified = false;
+  let notifyError = null;
+  if (env.RESEND_API_KEY) {
+    const text = [
+      "[free-ai 스폰서·광고 문의]",
+      "",
+      "기업/서비스: " + company,
+      "담당자 이메일: " + email,
+      "희망 영역: " + area,
+      "언어: " + lang,
+      "접수 시각: " + now,
+      "문의 ID: " + id,
+      "",
+      "메시지:",
+      message
+    ].join("\n");
+    const send = await sendViaResend(env, {
+      to: [SPONSOR_INBOX],
+      subject: "[free-ai 스폰서 문의] " + company,
+      text,
+      reply_to: email
+    });
+    notified = !!send.ok;
+    if (!send.ok) notifyError = String(send.error || ("HTTP " + send.status)).slice(0, 200);
+  } else {
+    notifyError = "resend_not_configured";
+  }
+
+  const out = { ok: true, id, stored: true, notified, inbox: SPONSOR_INBOX };
+  if (notifyError) out.notify_error = notifyError;
+  return json(out, 200, cors);
+}
+
 function unsubPage(lang, ok, email) {
   const T = {
     ko: { title: ok ? "수신 해지 완료" : "해지 링크가 올바르지 않습니다", ok: ok ? email + " 주소의 알림 구독을 해지했습니다." : "이미 해지되었거나 링크가 만료되었습니다.", back: "free-ai로 돌아가기" },
@@ -534,10 +610,16 @@ async function handleStats(request, env, cors) {
   const byTopic = {};
   for (const t of TOPICS) byTopic[t] = 0;
   for (const r of rows) for (const t of (r.topics || [])) if (byTopic[t] != null) byTopic[t]++;
+  let sponsorCount = 0;
+  try {
+    const sp = await env.SUBS.list({ prefix: "sponsor:", limit: 1000 });
+    sponsorCount = (sp.keys || []).length;
+  } catch (_) {}
   return json({
     ok: true,
     subscribers: rows.length,
     by_topic: byTopic,
+    sponsor_inquiries: sponsorCount,
     resend_configured: !!env.RESEND_API_KEY,
     welcome_sent: rows.filter((r) => r.welcome === "sent").length,
     welcome_pending: rows.filter((r) => r.welcome === "pending_no_key").length
