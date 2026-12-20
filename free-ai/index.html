@@ -656,6 +656,105 @@
   .promo-desc{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
   .promo-cta{color:var(--accent);font-weight:600;white-space:nowrap;flex:none}
   .promo-item:hover .promo-cta{text-decoration:underline}
+  /* 네이티브 스폰서/제휴 슬롯 (SPONSORS 배열, 유료 Ad-Free 시 숨김) */
+  .sponsor-card{align-items:center;gap:9px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:7px 12px;margin-top:10px;font-size:12.5px;min-width:0}
+  body[data-group="list"] .sponsor-card:not([hidden]),body[data-group="tools"] .sponsor-card:not([hidden]){display:flex}
+  .sponsor-list{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+  .sponsor-item{display:flex;align-items:center;gap:8px;min-width:0;color:var(--text);padding:3px 0}
+  .sponsor-item:hover{text-decoration:none}
+  .sponsor-item:hover .promo-cta{text-decoration:underline}
+  .sponsor-mark{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);border:1px solid var(--border);border-radius:4px;padding:2px 5px;flex:none}
+  /* 플랜 CTA 한 줄 */
+  .plan-cta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:6px 8px 6px 12px;font-size:12px;color:var(--text-2);min-width:0}
+  .plan-cta-text{min-width:0;line-height:1.4}
+  .plan-cta .btn{flex:none}
+  body[data-tab="chat"] .plan-cta{flex:none;margin-top:8px;padding:5px 6px 5px 10px;font-size:11.5px;background:var(--surface)}
+  #view-chain > .plan-cta{margin:2px 0 4px}
+  .plan-preview-pill{display:none;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.03em;padding:2px 7px;border-radius:999px;border:1px solid var(--warn);background:var(--warn-bg);color:var(--warn);cursor:pointer;white-space:nowrap;flex:none}
+  .plan-preview-pill:not([hidden]){display:inline-flex}
+  .plan-preview-pill:hover{text-decoration:none}
+  /* 실측 벤치마크 보드 */
+  .bench-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 12px}
+  .bench-stat{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:10px 12px;min-width:0}
+  .bench-stat .v{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+  .bench-stat .k{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bench-list{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);overflow:hidden;margin-top:10px}
+  .bench-head,.bench-row{display:grid;grid-template-columns:minmax(0,1.15fr) 96px minmax(110px,.85fr) auto;gap:6px 14px;align-items:center;min-width:0}
+  .bench-head{padding:7px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  .bench-row{padding:10px 14px;border-top:1px solid var(--border)}
+  .bench-head + .bench-row{border-top:none}
+  .bench-row:hover{background:var(--surface-2)}
+  .bench-prov{min-width:0}
+  .bench-name{font-size:13.5px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .bench-sub{font-size:11px;color:var(--faint);font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+  .bench-status{display:flex;gap:4px;flex-wrap:wrap}
+  .bench-lat{min-width:0}
+  .bench-ms{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+  .bench-ms small{font-weight:500;color:var(--muted);font-size:10.5px;margin-left:3px}
+  .bench-bar{height:5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;margin-top:4px;max-width:150px}
+  .bench-bar>i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+  .bench-bar.mid>i{background:var(--warn)}
+  .bench-bar.slow>i{background:var(--bad)}
+  .bench-tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .bench-pro-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .bench-trend{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:10px;overflow-x:auto;min-width:0}
+  .bench-trend svg{display:block;width:100%;height:auto;min-width:280px}
+  .bench-trend-empty{font-size:12px;color:var(--muted);padding:14px 4px;text-align:center;line-height:1.5}
+  .bench-trend-foot{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .bench-webhook{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .bench-webhook-copy{flex:1 1 240px;min-width:0}
+  .bench-webhook-ctl{display:flex;gap:6px;flex:1 1 320px;min-width:0;flex-wrap:wrap}
+  .bench-webhook-ctl .f{flex:1;min-width:170px;font-size:12px;min-height:32px;padding:4px 8px}
+  .bench-webhook-ctl .f:disabled{opacity:.55}
+  .bench-pro.locked .bench-trend{opacity:.94}
+  /* 플랜 비교 시트 */
+  .plans-sheet{max-width:840px}
+  .plans-note{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+  .plans-preview{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .plans-table-wrap{max-height:58vh;overflow:auto;margin-top:0}
+  .plans-table{min-width:640px;font-size:12.5px}
+  .plans-table th,.plans-table td{padding:9px 10px}
+  .plans-table thead th{position:sticky;top:-1px;z-index:1;background:var(--surface);border-bottom:1px solid var(--border);white-space:normal;vertical-align:top}
+  .plans-table thead th:first-child,.plans-table tbody td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;min-width:112px}
+  .plans-table thead th:first-child{z-index:2}
+  .plans-table tbody td:first-child{color:var(--text-2);font-weight:600}
+  .plans-col{min-width:150px}
+  .plans-col.rec,.plans-table td.rec{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+  .plans-col-name{font-size:13.5px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .plans-col-price{font-size:15px;font-weight:700;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+  .plans-col-sub{font-size:11px;color:var(--muted);margin-top:1px;font-weight:400}
+  .plans-col .btn{margin-top:7px;width:100%}
+  .plans-val{font-size:12.5px;line-height:1.45;color:var(--text-2)}
+  .plans-val.yes{color:var(--ok);font-weight:700}
+  .plans-val.no{color:var(--faint)}
+  .plans-val.hot{color:var(--text);font-weight:700}
+  .plans-reco{font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:1px 5px;border-radius:4px;background:var(--accent);color:#fff;white-space:nowrap}
+  .plans-foot{font-size:11px;color:var(--faint);margin:8px 0 0;line-height:1.5}
+  .plans-cards{display:none;flex-direction:column;gap:10px}
+  .plans-card{border:1px solid var(--border);border-radius:8px;background:var(--surface-2);padding:12px;min-width:0}
+  .plans-card.rec{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+  .plans-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .plans-card-price{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+  .plans-card-sub{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
+  .plans-card .btn{width:100%;margin-bottom:8px}
+  .plans-card-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.45}
+  .plans-card-list li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:5px}
+  .plans-card-list li:first-child{border-top:none;padding-top:0}
+  .plans-card-list .k{color:var(--text-2)}
+  .plans-card-list .v{text-align:right;font-weight:600;color:var(--text)}
+  .btn.gate-locked{opacity:.55}
+  .codebox.gated pre.code{filter:blur(3px);user-select:none}
+
+  @media (max-width:640px){
+    .bench-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .bench-head{display:none}
+    .bench-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:10px 12px}
+    .bench-row .bench-status{justify-content:flex-end}
+    .bench-lat{grid-column:1/-1}
+    .bench-tags{justify-content:flex-start;grid-column:1/-1}
+    .plans-table-wrap{display:none}
+    .plans-cards{display:flex}
+  }
 
   /* ---------- group / subnav ---------- */
   .subnav-wrap{display:flex;margin:12px 0 2px}
@@ -720,6 +819,7 @@
   body[data-tab="chat"] .chat-foot{flex:none}
   body[data-tab="chat"] > .promo-wrap,
   body[data-tab="chat"] > .footer{display:none}
+  body[data-tab="chat"] #sponsor-card{display:none}
   :root[data-theme="dark"] body[data-tab="chat"] .chat-panel{box-shadow:none}
 
   /* ---------- free web AI ---------- */
@@ -845,6 +945,7 @@
       <span class="beta-tag" data-i18n="betaTag">BETA · 전 기능 무료</span>
     </div>
     <div class="top-actions">
+      <button type="button" class="plan-preview-pill" id="plan-preview-pill" hidden></button>
       <select id="lang-select" class="lang-select" aria-label="Language" data-i18n-aria="langLabel">
         <option value="ko">한국어</option>
         <option value="en">English</option>
@@ -920,6 +1021,9 @@
     <button type="button" class="tab" data-group="alerts" role="tab" aria-selected="false"><span data-i18n="tabAlerts">알림</span></button>
   </nav>
 
+  <!-- 네이티브 스폰서/제휴 1줄 슬롯: SPONSORS 배열로 렌더, 유료(Ad-Free) 시 자동 숨김 -->
+  <aside class="sponsor-card" id="sponsor-card" aria-label="스폰서 · 제휴" data-i18n-aria="sponsorAria" hidden></aside>
+
   <!-- ================= 바로 쓰기 ================= -->
   <div class="group" id="group-use">
     <div class="subnav-wrap"><div class="seg subnav" id="subnav-use" role="tablist">
@@ -959,6 +1063,10 @@
           </div>
         </details>
       </div>
+      <div class="plan-cta" id="chat-plan-cta">
+        <span class="plan-cta-text" id="chat-plan-text" data-i18n="planCtaChat">베타 무료 개방 중 · 정식 오픈 후 PLUS/PRO 혜택 보기</span>
+        <button type="button" class="btn sm" data-open-plans data-i18n="planCtaBtn">정식 혜택 보기</button>
+      </div>
       <p class="chat-foot" data-i18n="chatFoot"></p>
     </section>
 
@@ -984,6 +1092,7 @@
     <div class="subnav-wrap"><div class="seg subnav" id="subnav-list" role="tablist">
       <button type="button" data-sub="models" aria-selected="true"><span data-i18n="subModels">모델</span></button>
       <button type="button" data-sub="providers" aria-selected="false"><span data-i18n="subProviders">제공사</span> <span class="n" id="n-providers"></span></button>
+      <button type="button" data-sub="bench" aria-selected="false"><span data-i18n="subBench">실측 벤치마크</span></button>
     </div></div>
 
   <!-- ================= 모델 ================= -->
@@ -1046,6 +1155,71 @@
     </div>
   </section>
 
+  <!-- ================= 실측 벤치마크 ================= -->
+  <section class="view" id="view-bench" hidden>
+    <div class="section-head">
+      <h2 data-i18n="benchTitle">실측 속도·안정성 벤치마크</h2>
+      <p class="sub" data-i18n="benchSub"></p>
+    </div>
+    <div class="bench-summary" id="bench-summary"></div>
+    <div class="filters">
+      <div class="chips" id="bench-chips" role="group">
+        <button type="button" class="chip" data-bench="all" aria-pressed="true" data-i18n="benchAll">전체</button>
+        <button type="button" class="chip" data-bench="ok" aria-pressed="false" data-i18n="benchOk">200 성공</button>
+        <button type="button" class="chip" data-bench="limited" aria-pressed="false" data-i18n="benchLimited">429·제한</button>
+        <button type="button" class="chip" data-bench="coding" aria-pressed="false" data-i18n="presetCoding">코딩 특화</button>
+        <button type="button" class="chip" data-bench="korean" aria-pressed="false" data-i18n="benchKorean">한국어</button>
+        <button type="button" class="chip" data-bench="fast" aria-pressed="false" data-i18n="benchFast">초고속</button>
+      </div>
+      <label class="sortsel"><span data-i18n="sortLabel">정렬</span>
+        <select class="f" id="bench-sort" aria-label="정렬">
+          <option value="latency" data-i18n="benchSortLatency">지연 빠른 순</option>
+          <option value="grade" data-i18n="benchSortGrade">신뢰 등급순</option>
+          <option value="name" data-i18n="sortName">이름순</option>
+        </select>
+      </label>
+    </div>
+    <div class="bench-list" id="bench-list"></div>
+    <p class="hint" data-i18n="benchHint"></p>
+
+    <div class="section-head">
+      <h2 data-i18n="benchModelTitle">모델별 채팅 실측</h2>
+      <p class="sub" data-i18n="benchModelSub"></p>
+    </div>
+    <div class="table-scroll">
+      <table class="bench-models" style="min-width:480px">
+        <thead><tr><th data-i18n="calcThProvider">제공사</th><th>Model</th><th>HTTP</th><th data-i18n="logMs">지연</th><th>CORS</th><th data-i18n="logResult">결과</th></tr></thead>
+        <tbody id="bench-models-body"></tbody>
+      </table>
+    </div>
+
+    <!-- PRO 전용 미리보기: 7·30일 안정성 추이 + 장애 Webhook -->
+    <div class="section-head">
+      <h2><span data-i18n="benchProTitle">7일·30일 안정성 추이 & 장애 Webhook</span> <span class="plan-badge plan-pro" data-i18n="planProBadge">PRO</span> <span class="plan-badge" data-i18n="benchProPreview">베타 미리보기</span></h2>
+      <p class="sub" data-i18n="benchProSub"></p>
+    </div>
+    <div class="panel bench-pro locked" id="bench-pro">
+      <div class="bench-pro-head">
+        <div class="seg" role="group" aria-label="Trend range">
+          <button type="button" data-trend="7" aria-selected="true" data-i18n="benchTrend7">7일</button>
+          <button type="button" data-trend="30" aria-selected="false" data-i18n="benchTrend30">30일</button>
+        </div>
+        <span class="faint" id="bench-trend-note" style="font-size:11.5px"></span>
+      </div>
+      <div class="bench-trend" id="bench-trend"></div>
+      <div class="bench-webhook">
+        <div class="bench-webhook-copy">
+          <p class="lbl" data-i18n="benchWebhookTitle">실시간 장애 Webhook (Slack / Discord)</p>
+          <p class="hint" style="margin:4px 0 0" data-i18n="benchWebhookDesc"></p>
+        </div>
+        <div class="bench-webhook-ctl">
+          <input class="f mono" id="bench-webhook-url" placeholder="https://hooks.slack.com/services/…" disabled autocomplete="off" spellcheck="false" aria-label="Webhook URL" />
+          <button type="button" class="btn sm" id="bench-webhook-btn" data-i18n="benchWebhookBtn">PRO에서 활성화</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   </div><!-- /group-list -->
 
   <!-- ================= 도구 ================= -->
@@ -1058,6 +1232,10 @@
 
   <!-- ================= 조합 ================= -->
   <section class="view" id="view-chain" hidden>
+    <div class="plan-cta">
+      <span class="plan-cta-text" data-i18n="planCtaTools">베타 무료 개방 중 · 정식 오픈 후 PLUS/PRO 혜택 보기</span>
+      <button type="button" class="btn sm" data-open-plans data-i18n="planCtaBtn">정식 혜택 보기</button>
+    </div>
     <div class="section-head"><h2 data-i18n="secPicks">추천 루트</h2><p class="sub" data-i18n="secPicksSub"></p></div>
     <div class="pick-grid" id="spotlight"></div>
 
@@ -1076,6 +1254,7 @@
           </div>
           <ol class="chain" id="chain"></ol>
 
+          <p class="plan-lock-note" id="chain-export-lock" hidden></p>
           <p class="lbl" style="margin:14px 0 5px" data-i18n="myEndpointLabel">내 엔드포인트(선택) — OpenAI 호환</p>
           <div class="frow">
             <input class="f" id="my-base" placeholder="http://127.0.0.1:8080/v1" autocomplete="off" />
@@ -1354,6 +1533,35 @@
         <pre class="code" id="fb-code"></pre>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 플랜 비교 시트: FREE · PLUS · PRO 차별 혜택 (BETA_FREE 중엔 미리보기 토글) -->
+<div class="overlay" id="plans-overlay" hidden>
+  <div class="sheet plans-sheet" role="dialog" aria-modal="true" aria-labelledby="plans-title">
+    <div class="sheet-head">
+      <div style="min-width:0">
+        <div class="sheet-prov" data-i18n="plansKicker">FREE · PLUS · PRO</div>
+        <h3 class="auth-title" id="plans-title" data-i18n="plansTitle">정식 오픈 후 혜택 비교</h3>
+      </div>
+      <button type="button" class="btn sm ghost" id="plans-close" data-i18n-aria="closeLabel" aria-label="Close">×</button>
+    </div>
+    <p class="plans-note" id="plans-beta-note" data-i18n="plansBetaNote"></p>
+    <div class="plans-preview" id="plans-preview">
+      <span class="lbl" data-i18n="plansPreviewLabel">플랜 미리보기 (베타 체험)</span>
+      <div class="seg" role="group" id="plans-preview-seg">
+        <button type="button" data-preview="" aria-selected="true" data-i18n="plansPreviewOff">해제</button>
+        <button type="button" data-preview="free" aria-selected="false">FREE</button>
+        <button type="button" data-preview="plus" aria-selected="false">PLUS</button>
+        <button type="button" data-preview="pro" aria-selected="false">PRO</button>
+      </div>
+      <span class="faint" id="plans-preview-state" style="font-size:11.5px"></span>
+    </div>
+    <div class="table-scroll plans-table-wrap">
+      <table class="plans-table" id="plans-table"></table>
+    </div>
+    <div class="plans-cards" id="plans-cards"></div>
+    <p class="plans-foot" data-i18n="plansFoot"></p>
   </div>
 </div>
 
@@ -1723,10 +1931,10 @@ const I18N = {
     planNowGuest: "로그인 전에는 FREE 플랜으로 동작합니다. 로그인하면 계정별 플랜이 적용됩니다.",
     planNowSigned: "{email} · {plan} 플랜 · 변경 {at}",
     planMetaLine: "현재 {plan} 플랜 · 마지막 변경 {at} · 테스트 결제 구조 (실제 청구 없음)",
-    planFreeBenefits: "기본 목록·검색|폴백 코드 2개 모델|Arena 2개 모델 비교|프리셋·계정 동기화|알림 주제 1개",
-    planPlusBenefits: "Arena 3~4개 동시 비교|폴백 코드 무제한|Resend 알림 전체 주제|월간 절약 리포트 배지",
-    planProBenefits: "Plus 혜택 전체|팀·프록시 API 키 슬롯 (준비 중)|우선 알림 (준비 중)|향후 확장 슬롯",
-    planFoot: "FREE는 기본 목록·동기화를 그대로 쓰고, PLUS는 비교·폴백·리포트가 넓어지며, PRO는 팀·프록시 API 키 슬롯과 우선 알림을 위한 향후 확장 자리입니다.",
+    planFreeBenefits: "키리스 채팅 20회/일|폴백 체인 2개 모델|Arena 2슬롯|24시간 벤치마크|광고·스폰서 표시",
+    planPlusBenefits: "광고 완전 제거 (Ad-Free)|키리스 채팅 무제한|폴백 무제한 + Python/JS/cURL 내보내기|Arena 4슬롯|신규 0원 모델 이메일 알림",
+    planProBenefits: "PLUS 혜택 전체|나만의 통합 프록시 URL (One-Key Gateway · 429 자동 우회)|실시간 장애 Webhook (Slack/Discord)|30일 벤치마크 히스토리|커스텀 시스템 프롬프트 클라우드 저장",
+    planFoot: "FREE는 기본 도구와 24시간 벤치마크, PLUS는 Ad-Free·무제한 채팅·코드 내보내기, PRO는 통합 프록시 URL·장애 Webhook·30일 히스토리까지 엽니다.",
     pickMaxFree: "FREE 플랜은 폴백 모델 2개까지 선택할 수 있습니다. PLUS에서 무제한으로 늘릴 수 있어요.",
     arenaPlanHint: "현재 {plan} 플랜 · Arena 최대 {max}개",
     arenaPlanLimit: "Arena {max}개까지는 현재 플랜 범위입니다. PLUS에서 3~4개 동시 비교가 열립니다.",
@@ -1748,7 +1956,63 @@ const I18N = {
     billingDisabledBeta: "베타 기간에는 결제 없이 모든 기능을 무료로 씁니다.",
     promoAria: "채널 · 스폰서",
     authAccountTitle: "내 계정",
-    authPlanGuestNote: "베타 기간에는 로그인 없이도 모든 기능을 무료로 씁니다. 로그인하면 설정이 클라우드에 동기화됩니다."
+    authPlanGuestNote: "베타 기간에는 로그인 없이도 모든 기능을 무료로 씁니다. 로그인하면 설정이 클라우드에 동기화됩니다.",
+    subBench: "실측 벤치마크",
+    tagFast: "초고속", tagKorean: "한국어",
+    sponsorAria: "스폰서 · 제휴", sponsorMark: "스폰서",
+    benchTitle: "실측 속도·안정성 벤치마크",
+    benchSub: "6시간마다 브라우저 밖에서 직접 호출해 기록한 응답속도(latency ms)와 HTTP 상태(200/429)입니다.",
+    benchAll: "전체", benchOk: "200 성공", benchLimited: "429·제한", benchKorean: "한국어", benchFast: "초고속",
+    benchSortLatency: "지연 빠른 순", benchSortGrade: "신뢰 등급순",
+    benchHint: "지연은 제공사별 대표 엔드포인트(채팅 호출 → 카탈로그 → 상태 확인 순)의 단일 실측값이라 시간대·지역에 따라 달라질 수 있습니다. HTTP 401/403은 서버는 살아 있으나 키가 필요하다는 뜻입니다.",
+    benchStatTargets: "실측 대상", benchStatChatOk: "키 없이 채팅 200", benchStatLimited: "429·제한 응답", benchStatAvg: "평균 응답 지연",
+    benchHeadProvider: "제공사 · 측정 모델", benchHeadStatus: "HTTP 상태", benchHeadLatency: "실측 지연", benchHeadUse: "특화 용도",
+    benchKindChat: "채팅 호출", benchKindCatalog: "카탈로그", benchKindStatus: "상태 확인", benchKindNone: "측정 없음",
+    benchSt200: "HTTP 200", benchSt429: "HTTP 429 · 제한", benchStCors: "CORS 차단", benchStKey: "HTTP {status} · 키 필요", benchStOther: "HTTP {status}", benchStNone: "측정 없음",
+    benchModelTitle: "모델별 채팅 실측",
+    benchModelSub: "실제 chat/completions 호출 결과입니다. 429·오류 시 한 번 더 재시도한 값을 기록합니다.",
+    benchModelOk: "응답 OK", benchModelFail: "응답 실패", benchModelEmpty: "모델별 채팅 실측 기록이 없습니다.",
+    benchProTitle: "7일·30일 안정성 추이 & 장애 Webhook", benchProPreview: "베타 미리보기",
+    benchProSub: "PRO 전용 기능을 미리 보여 줍니다. 안정성 추이는 probe 스냅샷이 쌓일수록 채워집니다.",
+    planProBadge: "PRO", benchTrend7: "7일", benchTrend30: "30일",
+    benchTrendNote: "{range}일 창 · 스냅샷 {n}개",
+    benchTrendEmpty: "{days}일 창에 기록된 스냅샷이 아직 없습니다. 다음 실측부터 쌓입니다.",
+    benchTrendAria: "HTTP 200 비율 추이",
+    benchTrendFoot: "스냅샷 {n}개 · 최신 HTTP 200 비율 {rate}% ({ok}/{measured}) · 평균 지연 {avg}",
+    benchWebhookTitle: "실시간 장애 Webhook (Slack / Discord)",
+    benchWebhookDesc: "제공사가 429·5xx로 내려가면 설정한 Webhook으로 즉시 알립니다. 정식 오픈 후 PRO에서 활성화됩니다.",
+    benchWebhookBtn: "PRO에서 활성화", benchWebhookReady: "미리보기 활성 — 정식 오픈 시 연결",
+    benchWebhookSoon: "미리보기 상태입니다. 정식 오픈 후 실제 Webhook 전송이 시작됩니다.",
+    planCtaChat: "베타 무료 개방 중 · 정식 오픈 후 PLUS/PRO 혜택 보기",
+    planCtaTools: "베타 무료 개방 중 · 정식 오픈 후 PLUS/PRO 혜택 보기",
+    planCtaBtn: "정식 혜택 보기",
+    planCtaChatLimit: "플랜 미리보기(FREE) · 오늘 남은 키리스 채팅 {left}/{max}회",
+    planCtaChatLimitFree: "FREE 플랜 · 오늘 남은 키리스 채팅 {left}/{max}회",
+    planCtaChatPreview: "플랜 미리보기({plan}) · 정식 혜택 미리보기 중",
+    planCtaChatPaid: "{plan} 플랜 이용 중 · 혜택 보기",
+    plansKicker: "FREE · PLUS · PRO", plansTitle: "정식 오픈 후 혜택 비교",
+    plansBetaNote: "베타 기간에는 모든 기능을 무료로 씁니다. 정식 오픈 후 아래 플랜 차이가 적용되며, 아래 미리보기로 FREE·PLUS·PRO 화면을 미리 확인할 수 있습니다.",
+    plansPreviewLabel: "플랜 미리보기 (베타 체험)", plansPreviewOff: "해제", plansPreviewOn: "미리보기 중",
+    plansPreviewState: "지금 {plan} 플랜으로 보는 중", plansBetaUsing: "베타 무료 사용 중",
+    plansTryPlus: "PLUS 미리보기", plansTryPro: "PRO 미리보기",
+    plansPreviewToast: "{plan} 플랜을 미리 보는 중입니다. (베타 체험)", plansPreviewCleared: "플랜 미리보기를 껐습니다.",
+    plansFeatureCol: "기능", plansReco: "추천", plansSubFree: "기본 도구", plansSubPlus: "광고 없이 무제한", plansSubPro: "프록시·장애 감지까지",
+    plansFoot: "베타 기간에는 표 외의 기능도 무료로 열려 있으며, 정식 오픈 시 위 플랜별 제한이 그대로 적용됩니다.",
+    planPreviewPill: "미리보기: {plan}",
+    planRowPrice: "월 요금", planPriceFreeShort: "₩0", planPricePlusShort: "₩4,900/월", planPriceProShort: "₩12,900/월",
+    planRowChat: "키리스 채팅", planChatFreeVal: "기본 한도 (20회/일)", planUnlimited: "무제한",
+    planRowFallback: "폴백 체인", planFallbackFreeVal: "2개 모델",
+    planRowExport: "코드 내보내기", planExportFreeVal: "체인 복사만", planExportPaidVal: "Python · JS · cURL",
+    planRowArena: "Arena 동시 비교", planArenaFreeVal: "2슬롯", planArenaPaidVal: "4슬롯",
+    planRowAds: "광고·스폰서", planAdsFreeVal: "표시", planAdsPaidVal: "Ad-Free (완전 제거)",
+    planRowAlerts: "신규 0원 모델 이메일 알림", planAlertsFreeVal: "기본 알림", planAlertsPlusVal: "전체 주제", planAlertsProVal: "전체 주제 + 우선",
+    planRowBench: "실측 벤치마크", planBenchFreeVal: "24시간", planBenchProVal: "30일 히스토리",
+    planRowGateway: "통합 프록시 URL (One-Key Gateway)", planGatewayProVal: "포함 · 429 자동 우회",
+    planRowWebhook: "실시간 장애 Webhook", planWebhookProVal: "포함 · Slack / Discord",
+    planRowPrompt: "커스텀 시스템 프롬프트", planPromptProVal: "클라우드 저장",
+    gateExportLocked: "Python·JS 코드 내보내기는 PLUS 혜택입니다. 베타가 끝나면 FREE에서는 체인 복사만 됩니다.",
+    gateLockedToast: "{feature}은(는) {plan} 플랜 혜택입니다. 베타가 끝나면 적용됩니다.",
+    chatDailyLimit: "플랜 미리보기(FREE)의 하루 키리스 채팅 {max}회를 다 썼습니다. PLUS에서는 무제한입니다."
   },
   en: {
     siteTitle: "Free AI — keyless chat · free web AI · free API list",
@@ -2043,10 +2307,10 @@ const I18N = {
     planNowGuest: "You are on the FREE plan until you sign in. Sign in to use per-account plans.",
     planNowSigned: "{email} · {plan} plan · updated {at}",
     planMetaLine: "Current {plan} plan · last changed {at} · test payment structure (no real charge)",
-    planFreeBenefits: "Core list & search|Fallback code with 2 models|Arena with 2 models|Presets & account sync|1 alert topic",
-    planPlusBenefits: "Arena with 3–4 models|Unlimited fallback code|All Resend alert topics|Monthly savings report badge",
-    planProBenefits: "Everything in Plus|Team/proxy API key slots (coming soon)|Priority alerts (coming soon)|Future expansion slots",
-    planFoot: "FREE keeps the core list and cloud sync. PLUS widens comparison, fallback and reports. PRO is the future expansion slot for team/proxy API keys and priority alerts.",
+    planFreeBenefits: "Keyless chat 20/day|Fallback chain with 2 models|Arena 2 slots|24-hour benchmark|Ads & sponsors shown",
+    planPlusBenefits: "Ad-Free (all ads removed)|Unlimited keyless chat|Unlimited fallback + Python/JS/cURL export|Arena 4 slots|New $0 model email alerts",
+    planProBenefits: "Everything in Plus|Your own unified proxy URL (One-Key Gateway · automatic 429 failover)|Real-time outage webhook (Slack/Discord)|30-day benchmark history|Cloud-saved custom system prompt",
+    planFoot: "FREE covers the core tools and a 24-hour benchmark. PLUS adds Ad-Free, unlimited chat and code export. PRO adds the unified proxy URL, outage webhook and 30-day history.",
     pickMaxFree: "The FREE plan allows up to 2 fallback models. Switch to PLUS for unlimited.",
     arenaPlanHint: "Current {plan} plan · Arena up to {max} models",
     arenaPlanLimit: "Your current plan covers up to {max} Arena models. PLUS unlocks 3–4 side by side.",
@@ -2068,7 +2332,63 @@ const I18N = {
     billingDisabledBeta: "During the beta, everything is free — no payment needed.",
     promoAria: "Channel · Sponsor",
     authAccountTitle: "My account",
-    authPlanGuestNote: "During the beta, every feature is free without signing in. Sign in to sync your settings to the cloud."
+    authPlanGuestNote: "During the beta, every feature is free without signing in. Sign in to sync your settings to the cloud.",
+    subBench: "Live benchmark",
+    tagFast: "Ultra-fast", tagKorean: "Korean",
+    sponsorAria: "Sponsor · Partner", sponsorMark: "SPONSOR",
+    benchTitle: "Measured speed & reliability benchmark",
+    benchSub: "Response latency (ms) and HTTP status (200/429) recorded by real calls every 6 hours, outside your browser.",
+    benchAll: "All", benchOk: "HTTP 200", benchLimited: "429 · limited", benchKorean: "Korean", benchFast: "Ultra-fast",
+    benchSortLatency: "Fastest latency", benchSortGrade: "Reliability grade",
+    benchHint: "Latency is a single measurement per provider's primary endpoint (chat call → catalog → status check), so it varies by time and region. HTTP 401/403 means the server is up but needs a key.",
+    benchStatTargets: "Measured", benchStatChatOk: "Keyless chat 200", benchStatLimited: "429 / limited", benchStatAvg: "Avg latency",
+    benchHeadProvider: "Provider · probe", benchHeadStatus: "HTTP status", benchHeadLatency: "Measured latency", benchHeadUse: "Best for",
+    benchKindChat: "chat call", benchKindCatalog: "catalog", benchKindStatus: "status", benchKindNone: "not measured",
+    benchSt200: "HTTP 200", benchSt429: "HTTP 429 · limited", benchStCors: "CORS blocked", benchStKey: "HTTP {status} · key needed", benchStOther: "HTTP {status}", benchStNone: "Not measured",
+    benchModelTitle: "Per-model chat probes",
+    benchModelSub: "Actual chat/completions calls. Rate-limited or failed calls are retried once.",
+    benchModelOk: "OK", benchModelFail: "Failed", benchModelEmpty: "No per-model chat probes recorded.",
+    benchProTitle: "7-day · 30-day stability trend & outage webhook", benchProPreview: "Beta preview",
+    benchProSub: "A preview of PRO features. The trend fills in as probe snapshots accumulate.",
+    planProBadge: "PRO", benchTrend7: "7 days", benchTrend30: "30 days",
+    benchTrendNote: "{range}-day window · {n} snapshots",
+    benchTrendEmpty: "No snapshots in the {days}-day window yet. They start with the next probe.",
+    benchTrendAria: "HTTP 200 rate trend",
+    benchTrendFoot: "{n} snapshots · latest HTTP 200 rate {rate}% ({ok}/{measured}) · avg latency {avg}",
+    benchWebhookTitle: "Real-time outage webhook (Slack / Discord)",
+    benchWebhookDesc: "Notifies your webhook the moment a provider drops to 429/5xx. Enabled on PRO after launch.",
+    benchWebhookBtn: "Enable on PRO", benchWebhookReady: "Preview active — connects at launch",
+    benchWebhookSoon: "Preview only. Real webhook delivery starts after launch.",
+    planCtaChat: "Free during beta · See PLUS/PRO benefits at launch",
+    planCtaTools: "Free during beta · See PLUS/PRO benefits at launch",
+    planCtaBtn: "Compare plans",
+    planCtaChatLimit: "FREE preview · {left}/{max} keyless chats left today",
+    planCtaChatLimitFree: "FREE plan · {left}/{max} keyless chats left today",
+    planCtaChatPreview: "Plan preview ({plan}) · previewing launch benefits",
+    planCtaChatPaid: "You're on {plan} · View benefits",
+    plansKicker: "FREE · PLUS · PRO", plansTitle: "What you get after launch",
+    plansBetaNote: "Everything is free during beta. After launch the plan differences below apply. Use the preview to see how FREE, PLUS and PRO look.",
+    plansPreviewLabel: "Plan preview (beta)", plansPreviewOff: "Off", plansPreviewOn: "Previewing",
+    plansPreviewState: "Viewing as the {plan} plan", plansBetaUsing: "Free in beta",
+    plansTryPlus: "Preview PLUS", plansTryPro: "Preview PRO",
+    plansPreviewToast: "Previewing the {plan} plan. (beta)", plansPreviewCleared: "Plan preview turned off.",
+    plansFeatureCol: "Feature", plansReco: "Best value", plansSubFree: "Core tools", plansSubPlus: "Unlimited, ad-free", plansSubPro: "Proxy & outage alerts",
+    plansFoot: "During beta, features beyond this table are free too. After launch the plan limits above apply as shown.",
+    planPreviewPill: "Preview: {plan}",
+    planRowPrice: "Monthly price", planPriceFreeShort: "₩0", planPricePlusShort: "₩4,900/mo", planPriceProShort: "₩12,900/mo",
+    planRowChat: "Keyless chat", planChatFreeVal: "Basic limit (20/day)", planUnlimited: "Unlimited",
+    planRowFallback: "Fallback chain", planFallbackFreeVal: "2 models",
+    planRowExport: "Code export", planExportFreeVal: "Chain copy only", planExportPaidVal: "Python · JS · cURL",
+    planRowArena: "Arena side-by-side", planArenaFreeVal: "2 slots", planArenaPaidVal: "4 slots",
+    planRowAds: "Ads & sponsors", planAdsFreeVal: "Shown", planAdsPaidVal: "Ad-Free (removed)",
+    planRowAlerts: "New $0 model email alerts", planAlertsFreeVal: "Basic alerts", planAlertsPlusVal: "All topics", planAlertsProVal: "All topics + priority",
+    planRowBench: "Live benchmark", planBenchFreeVal: "24 hours", planBenchProVal: "30-day history",
+    planRowGateway: "Unified proxy URL (One-Key Gateway)", planGatewayProVal: "Included · auto 429 failover",
+    planRowWebhook: "Real-time outage webhook", planWebhookProVal: "Included · Slack / Discord",
+    planRowPrompt: "Custom system prompt", planPromptProVal: "Cloud-saved",
+    gateExportLocked: "Python·JS code export is a PLUS benefit. After beta, FREE includes chain copy only.",
+    gateLockedToast: "{feature} is a {plan} plan benefit. It applies after beta.",
+    chatDailyLimit: "The FREE preview allows {max} keyless chats per day. PLUS is unlimited."
   },
   ja: {
     siteTitle: "無料AI — キーなしチャット・無料Web AI・無料API実測",
@@ -2363,10 +2683,10 @@ const I18N = {
     planNowGuest: "ログイン前は FREE プランで動作します。ログインするとアカウント別のプランが適用されます。",
     planNowSigned: "{email} · {plan} プラン · 変更 {at}",
     planMetaLine: "現在 {plan} プラン · 最終変更 {at} · テスト決済構造 (実際の請求なし)",
-    planFreeBenefits: "基本リスト·検索|フォールバックコード 2 モデル|Arena 2 モデル比較|プリセット·アカウント同期|通知トピック 1 件",
-    planPlusBenefits: "Arena 3〜4 モデル同時比較|フォールバックコード無制限|Resend 通知の全トピック|月間節約レポートバッジ",
-    planProBenefits: "Plus の全特典|チーム·プロキシ API キースロット (準備中)|優先通知 (準備中)|今後の拡張スロット",
-    planFoot: "FREE は基本リストとクラウド同期をそのまま使え、PLUS は比較·フォールバック·レポートが広がり、PRO はチーム·プロキシ API キーと優先通知のための将来拡張枠です。",
+    planFreeBenefits: "キーなしチャット 1日20回|フォールバックチェーン 2モデル|Arena 2スロット|24時間ベンチマーク|広告·スポンサー表示",
+    planPlusBenefits: "Ad-Free (広告を完全削除)|キーなしチャット無制限|フォールバック無制限 + Python/JS/cURL 書き出し|Arena 4スロット|新規0円モデルのメール通知",
+    planProBenefits: "Plus の全特典|自分専用の統合プロキシURL (One-Key Gateway · 429 自動回避)|リアルタイム障害Webhook (Slack/Discord)|30日ベンチマークヒストリー|カスタムシステムプロンプトのクラウド保存",
+    planFoot: "FREE は基本ツールと24時間ベンチマーク、PLUS は Ad-Free·無制限チャット·コード書き出し、PRO は統合プロキシURL·障害Webhook·30日ヒストリーまで開放します。",
     pickMaxFree: "FREE プランはフォールバックモデルを 2 件まで選択できます。PLUS で無制限になります。",
     arenaPlanHint: "現在 {plan} プラン · Arena 最大 {max} モデル",
     arenaPlanLimit: "Arena {max} モデルまでは現在のプランの範囲です。PLUS で 3〜4 モデル比較が解放されます。",
@@ -2388,7 +2708,63 @@ const I18N = {
     billingDisabledBeta: "ベータ期間中は決済なしで全機能を無料で使えます。",
     promoAria: "チャンネル · スポンサー",
     authAccountTitle: "マイアカウント",
-    authPlanGuestNote: "ベータ期間中はログインなしでも全機能を無料で使えます。ログインすると設定がクラウドに同期されます。"
+    authPlanGuestNote: "ベータ期間中はログインなしでも全機能を無料で使えます。ログインすると設定がクラウドに同期されます。",
+    subBench: "実測ベンチマーク",
+    tagFast: "超高速", tagKorean: "韓国語",
+    sponsorAria: "スポンサー · 提携", sponsorMark: "スポンサー",
+    benchTitle: "実測スピード・安定性ベンチマーク",
+    benchSub: "6時間ごとにブラウザ外から実際に呼び出して記録した応答速度(ms)とHTTPステータス(200/429)です。",
+    benchAll: "すべて", benchOk: "200 成功", benchLimited: "429·制限", benchKorean: "韓国語", benchFast: "超高速",
+    benchSortLatency: "遅延が速い順", benchSortGrade: "信頼グレード順",
+    benchHint: "遅延は提供社ごとの代表エンドポイント(チャット呼び出し → カタログ → ステータス確認の順)の1回実測値のため、時間帯・地域で変わることがあります。HTTP 401/403はサーバーは生きているがキーが必要という意味です。",
+    benchStatTargets: "実測対象", benchStatChatOk: "キーなしチャット 200", benchStatLimited: "429·制限応答", benchStatAvg: "平均応答遅延",
+    benchHeadProvider: "提供社 · 計測モデル", benchHeadStatus: "HTTP 状態", benchHeadLatency: "実測遅延", benchHeadUse: "得意用途",
+    benchKindChat: "チャット呼び出し", benchKindCatalog: "カタログ", benchKindStatus: "ステータス確認", benchKindNone: "未計測",
+    benchSt200: "HTTP 200", benchSt429: "HTTP 429 · 制限", benchStCors: "CORS ブロック", benchStKey: "HTTP {status} · キー必要", benchStOther: "HTTP {status}", benchStNone: "未計測",
+    benchModelTitle: "モデル別チャット実測",
+    benchModelSub: "実際の chat/completions 呼び出し結果です。429·エラー時は1回再試行した値を記録します。",
+    benchModelOk: "応答 OK", benchModelFail: "応答失敗", benchModelEmpty: "モデル別チャット実測の記録がありません。",
+    benchProTitle: "7日·30日安定性推移 & 障害Webhook", benchProPreview: "ベータプレビュー",
+    benchProSub: "PRO専用機能を先に見せています。安定性推移はprobeスナップショットが溜まるほど埋まります。",
+    planProBadge: "PRO", benchTrend7: "7日", benchTrend30: "30日",
+    benchTrendNote: "{range}日枠 · スナップショット {n}件",
+    benchTrendEmpty: "{days}日枠に記録されたスナップショットはまだありません。次の実測から溜まります。",
+    benchTrendAria: "HTTP 200 比率の推移",
+    benchTrendFoot: "スナップショット {n}件 · 最新 HTTP 200 比率 {rate}% ({ok}/{measured}) · 平均遅延 {avg}",
+    benchWebhookTitle: "リアルタイム障害Webhook (Slack / Discord)",
+    benchWebhookDesc: "提供社が429·5xxに落ちたら設定したWebhookへ即時に通知します。正式オープン後にPROで有効になります。",
+    benchWebhookBtn: "PROで有効化", benchWebhookReady: "プレビュー有効 — 正式オープン時に接続",
+    benchWebhookSoon: "プレビュー状態です。正式オープン後に実際のWebhook送信が始まります。",
+    planCtaChat: "ベータ無料開放中 · 正式オープン後のPLUS/PRO特典を見る",
+    planCtaTools: "ベータ無料開放中 · 正式オープン後のPLUS/PRO特典を見る",
+    planCtaBtn: "正式特典を見る",
+    planCtaChatLimit: "プランプレビュー(FREE) · 今日の残りキーなしチャット {left}/{max}回",
+    planCtaChatLimitFree: "FREEプラン · 今日の残りキーなしチャット {left}/{max}回",
+    planCtaChatPreview: "プランプレビュー({plan}) · 正式特典をプレビュー中",
+    planCtaChatPaid: "{plan} プラン利用中 · 特典を見る",
+    plansKicker: "FREE · PLUS · PRO", plansTitle: "正式オープン後の特典比較",
+    plansBetaNote: "ベータ期間中は全機能を無料で使えます。正式オープン後は下のプラン差が適用され、下のプレビューでFREE·PLUS·PROの画面を先に確認できます。",
+    plansPreviewLabel: "プランプレビュー (ベータ体験)", plansPreviewOff: "解除", plansPreviewOn: "プレビュー中",
+    plansPreviewState: "現在 {plan} プランで表示中", plansBetaUsing: "ベータ無料利用中",
+    plansTryPlus: "PLUSをプレビュー", plansTryPro: "PROをプレビュー",
+    plansPreviewToast: "{plan} プランをプレビュー中です。(ベータ体験)", plansPreviewCleared: "プランプレビューをオフにしました。",
+    plansFeatureCol: "機能", plansReco: "おすすめ", plansSubFree: "基本ツール", plansSubPlus: "広告なしで無制限", plansSubPro: "プロキシ·障害検知まで",
+    plansFoot: "ベータ期間中は表以外の機能も無料で開放されており、正式オープン時には上のプラン別制限がそのまま適用されます。",
+    planPreviewPill: "プレビュー: {plan}",
+    planRowPrice: "月額料金", planPriceFreeShort: "₩0", planPricePlusShort: "₩4,900/月", planPriceProShort: "₩12,900/月",
+    planRowChat: "キーなしチャット", planChatFreeVal: "基本上限 (1日20回)", planUnlimited: "無制限",
+    planRowFallback: "フォールバックチェーン", planFallbackFreeVal: "2モデル",
+    planRowExport: "コード書き出し", planExportFreeVal: "チェーンコピーのみ", planExportPaidVal: "Python · JS · cURL",
+    planRowArena: "Arena 同時比較", planArenaFreeVal: "2スロット", planArenaPaidVal: "4スロット",
+    planRowAds: "広告·スポンサー", planAdsFreeVal: "表示", planAdsPaidVal: "Ad-Free (完全削除)",
+    planRowAlerts: "新規0円モデルのメール通知", planAlertsFreeVal: "基本通知", planAlertsPlusVal: "全トピック", planAlertsProVal: "全トピック + 優先",
+    planRowBench: "実測ベンチマーク", planBenchFreeVal: "24時間", planBenchProVal: "30日ヒストリー",
+    planRowGateway: "統合プロキシURL (One-Key Gateway)", planGatewayProVal: "含む · 429自動回避",
+    planRowWebhook: "リアルタイム障害Webhook", planWebhookProVal: "含む · Slack / Discord",
+    planRowPrompt: "カスタムシステムプロンプト", planPromptProVal: "クラウド保存",
+    gateExportLocked: "Python·JSコード書き出しはPLUSの特典です。ベータ終了後、FREEはチェーンコピーのみになります。",
+    gateLockedToast: "{feature}は{plan}プランの特典です。ベータ終了後に適用されます。",
+    chatDailyLimit: "プランプレビュー(FREE)の1日キーなしチャット{max}回を使い切りました。PLUSでは無制限です。"
   }
 };
 let LANG = "ko";
@@ -2425,7 +2801,7 @@ function detectLang(){
 const RAW = "https://raw.githubusercontent.com/buriburiyj/buriburiyj.github.io/main/free-ai/data.json";
 const OWN_IDS = ["groq", "openrouter", "gemini", "nvidia", "cloudflare", "mistral", "kiro"];
 const GRADE_ORDER = {S: 0, A: 1, B: 2, "주의": 3};
-const TAG_KEYS = {"코딩": "tagCoding", "추론": "tagReasoning", "비전": "tagVision", "오디오": "tagAudio", "임베딩": "tagEmbedding"};
+const TAG_KEYS = {"코딩": "tagCoding", "추론": "tagReasoning", "비전": "tagVision", "오디오": "tagAudio", "임베딩": "tagEmbedding", "초고속": "tagFast", "한국어": "tagKorean"};
 const PAGE_SIZE = 40;
 
 /* ---------- 베타 무료 개방 + 채널/스폰서 배너 슬롯 ---------- */
@@ -2433,7 +2809,7 @@ const PAGE_SIZE = 40;
    월 요금·테스트 결제 등 업그레이드 유도 UI는 프론트에서 숨긴다.
    Worker 의 /billing/* 백엔드와 아래 PLANS 정의는 나중에 유료 전환할 때 그대로 재사용한다. */
 const BETA_FREE = true;
-const BETA_LIMITS = {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true};
+const BETA_LIMITS = {fallbackMax: null, arenaMax: 4, alertTopics: 3, chatDaily: null, adFree: false, exportAll: true, newModelEmail: true, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true, gateway: true, webhook: true, benchHistoryDays: 30, customPromptCloud: true};
 /* 푸터 위 1줄 배너 슬롯. 지금은 Yjun Lab 채널, 향후 스폰서/파트너 배너는 이 배열에 항목 하나만 추가하면
    같은 슬롯으로 렌더된다. { id, kind: "channel"|"sponsor", tag, title, desc, href, cta } — tag/desc/cta 는 문자열 또는 {ko,en,ja}. */
 const PROMO_SLOTS = [
@@ -2447,6 +2823,30 @@ const PROMO_SLOTS = [
     cta: {ko: "YouTube에서 보기", en: "Watch on YouTube", ja: "YouTubeで見る"}
   }
 ];
+/* API 목록·도구 상단 1줄 네이티브 스폰서/제휴 카드(#sponsor-card).
+   항목 하나만 추가하면 같은 슬롯에 렌더된다. 유료 PLUS/PRO(Ad-Free)에게는 자동으로 숨겨진다.
+   { id, kind: "channel"|"sister"|"sponsor"|"affiliate", affiliate?: true, tag, title, desc, href, cta }
+   - 외부 호스팅·AI 툴 제휴 링크: kind: "affiliate", affiliate: true 로 넣으면 rel="sponsored" 가 붙는다. */
+const SPONSORS = [
+  {
+    id: "yjunlab",
+    kind: "channel",
+    tag: {ko: "채널", en: "CHANNEL", ja: "チャンネル"},
+    title: "Yjun Lab",
+    desc: {ko: "무료 AI API와 개발 도구를 짧게 정리하는 유튜브 채널", en: "A YouTube channel with short takes on free AI APIs and dev tools", ja: "無料AI APIと開発ツールを短くまとめるYouTubeチャンネル"},
+    href: "https://www.youtube.com/@yjunlab_official",
+    cta: {ko: "보기", en: "Watch", ja: "見る"}
+  },
+  {
+    id: "free-stack",
+    kind: "sister",
+    tag: {ko: "자매 사이트", en: "SISTER SITE", ja: "姉妹サイト"},
+    title: "free-stack",
+    desc: {ko: "카드 없이 호스팅·DB·인증·메일·AI API를 0원으로 조합하는 프리티어 디렉터리", en: "A free-tier directory that assembles hosting, DB, auth, mail and AI APIs at ₩0 without a card", ja: "カードなしでホスティング・DB・認証・メール・AI APIを0円で組み合わせる無料枠ディレクトリ"},
+    href: "https://yjun-free-stack.pages.dev",
+    cta: {ko: "열기", en: "Open", ja: "開く"}
+  }
+];
 function promoText(v){
   if (v == null) return "";
   if (typeof v === "string") return v;
@@ -2455,7 +2855,7 @@ function promoText(v){
 function renderPromo(){
   const slot = $("promo-slot"), list = $("promo-list");
   if (!slot || !list) return;
-  const items = (Array.isArray(PROMO_SLOTS) ? PROMO_SLOTS : []).filter((x) => x && x.href && x.title);
+  const items = isAdFree() ? [] : (Array.isArray(PROMO_SLOTS) ? PROMO_SLOTS : []).filter((x) => x && x.href && x.title);
   slot.hidden = items.length === 0;
   list.innerHTML = items.map((x) => {
     const cta = promoText(x.cta);
@@ -2466,6 +2866,25 @@ function renderPromo(){
       '<span class="promo-cta">' + esc(cta) + (cta ? ' ↗' : '') + '</span>' +
     '</a>';
   }).join("");
+}
+/* 네이티브 스폰서/제휴 슬롯 렌더 — 유료(Ad-Free) 또는 항목 없음이면 숨김 */
+function renderSponsors(){
+  const slot = $("sponsor-card");
+  if (!slot) return;
+  const items = (Array.isArray(SPONSORS) ? SPONSORS : []).filter((x) => x && x.href && x.title);
+  const hide = isAdFree() || items.length === 0;
+  slot.hidden = hide;
+  if (hide){ slot.innerHTML = ""; return; }
+  slot.innerHTML = '<span class="sponsor-mark">' + esc(t("sponsorMark")) + '</span><div class="sponsor-list">' + items.map((x) => {
+    const cta = promoText(x.cta);
+    const rel = "noopener noreferrer" + (x.affiliate ? " sponsored" : "");
+    return '<a class="sponsor-item" data-sponsor="' + esc(x.id || "") + '" data-kind="' + esc(x.kind || "sponsor") + '" href="' + esc(x.href) + '" target="_blank" rel="' + rel + '">' +
+      '<span class="promo-tag">' + esc(promoText(x.tag) || String(x.kind || "sponsor").toUpperCase()) + '</span>' +
+      '<span class="promo-title">' + esc(promoText(x.title)) + '</span>' +
+      '<span class="promo-desc">' + esc(promoText(x.desc)) + '</span>' +
+      '<span class="promo-cta">' + esc(cta) + (cta ? ' ↗' : '') + '</span>' +
+    '</a>';
+  }).join("") + '</div>';
 }
 
 const state = {
@@ -3726,6 +4145,20 @@ const CHAT_ORDER = ["pollinations", "ovh", "kilo"];
 const CHAT_OWN_PROVIDERS = ["groq", "openrouter", "gemini", "nvidia"];
 const CHAT_CD_KEY = "freeai_chat_cd_v1";
 const CHAT_OWN_KEY = "freeai_chat_own_v1";
+const CHAT_DAILY_KEY = "freeai_chat_daily_v1";
+function kstDateKey(){ return new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10); }
+function chatDailyUsed(){
+  try {
+    const j = JSON.parse(localStorage.getItem(CHAT_DAILY_KEY) || "null");
+    return (j && j.date === kstDateKey()) ? Math.max(0, Number(j.count) || 0) : 0;
+  } catch (e) { return 0; }
+}
+function bumpChatDaily(){
+  try { localStorage.setItem(CHAT_DAILY_KEY, JSON.stringify({date: kstDateKey(), count: chatDailyUsed() + 1})); } catch (e) {}
+  if (typeof renderPlanCta === "function") renderPlanCta();
+}
+function chatDailyLimit(){ const m = currentLimits().chatDaily; return m == null ? null : m; }
+function chatDailyLeft(){ const lim = chatDailyLimit(); return lim == null ? null : Math.max(0, lim - chatDailyUsed()); }
 const chatState = {messages: [], busy: false, pending: null, cd: {}, skip: {}, own: null, runId: 0, tick: null};
 
 function chatDefaultModel(p){
@@ -3968,6 +4401,12 @@ function startChatCountdown(){
 async function sendChat(text){
   text = String(text || "").trim();
   if (!text || chatState.busy) return;
+  const _left = chatDailyLeft();
+  if (_left !== null && _left <= 0){
+    toast(t("chatDailyLimit", {max: chatDailyLimit()}));
+    if (typeof openPlans === "function") openPlans();
+    return;
+  }
   if (chatState.tick){ clearInterval(chatState.tick); chatState.tick = null; }
   chatState.busy = true;
   chatState.messages.push({role: "user", content: text});
@@ -3998,7 +4437,7 @@ async function sendChat(text){
       answer = {role: "assistant", content: r.content, meta: {p: entry.p, name: entry.name, ms: r.ms, model: entry.model, own: !!entry.own}};
       delete chatState.cd[entry.p];
       delete chatState.skip[entry.p];
-      if (!entry.own) saveChatCd();
+      if (!entry.own){ saveChatCd(); bumpChatDaily(); }
       break;
     }
     if (r.status === 402 || r.status === 429){
@@ -4038,6 +4477,7 @@ function renderChat(){
   renderChatStatus();
   renderChatOwnUI();
   renderChatLog();
+  if (typeof renderPlanCta === "function") renderPlanCta();
 }
 /* chat events */
 $("chat-form").addEventListener("submit", (e) => {
@@ -4137,18 +4577,22 @@ function renderAll(){
   syncFreeToggle();
   renderSelbar();
   renderPlus();
+  renderBench();
+  renderSponsors();
+  applyPlanGates();
   if (fbOpen) renderFallbackSheet();
 }
 /* 탭 4묶음: 바로 쓰기(chat·webai) / API 목록(models·providers) / 도구(chain·test·arena) / 알림(alerts) */
-const VIEW_GROUP = {chat: "use", webai: "use", models: "list", providers: "list", chain: "tools", test: "tools", arena: "tools", alerts: "alerts"};
+const VIEW_GROUP = {chat: "use", webai: "use", models: "list", providers: "list", bench: "list", chain: "tools", test: "tools", arena: "tools", alerts: "alerts"};
 const VIEW_TABS = Object.keys(VIEW_GROUP);
 const GROUP_TABS = ["use", "list", "tools", "alerts"];
-const TAB_ALIAS = {use: "chat", list: "models", tools: "chain", plus: "arena", chat: "chat", webai: "webai", models: "models", providers: "providers", chain: "chain", test: "test", arena: "arena", alerts: "alerts"};
+const TAB_ALIAS = {use: "chat", list: "models", tools: "chain", plus: "arena", chat: "chat", webai: "webai", models: "models", providers: "providers", bench: "bench", chain: "chain", test: "test", arena: "arena", alerts: "alerts"};
 function renderActiveView(){
   if (ui.tab === "chat") renderChat();
   else if (ui.tab === "webai") renderWebAI();
   else if (ui.tab === "models") renderModels();
   else if (ui.tab === "providers") renderProviders();
+  else if (ui.tab === "bench") renderBench();
   else if (ui.tab === "chain"){ renderSpotlight(); renderOwn(); renderPresets(); renderGenerator(); }
   else if (ui.tab === "arena" || ui.tab === "alerts") renderPlus();
   renderTabCounts();
@@ -4260,20 +4704,352 @@ function syncTestModel(){
 }
 
 
+/* ========================================================== 실측 벤치마크 보드 */
+ui.bench = "all";
+ui.benchSort = "latency";
+ui.trendRange = 7;
+const BENCH_KIND_KEYS = {chat: "benchKindChat", catalog: "benchKindCatalog", status: "benchKindStatus"};
+function benchStatusClass(status){
+  if (status == null) return "none";
+  if (status === 200) return "ok";
+  if (status === 429 || status === 402) return "limited";
+  if (status === 0) return "cors";
+  if (status === 401 || status === 403) return "key";
+  return "other";
+}
+function benchStatusBadge(status){
+  const c = benchStatusClass(status);
+  let cls = "tag outline", label = t("benchStNone");
+  if (c === "ok"){ cls = "tag ok"; label = t("benchSt200"); }
+  else if (c === "limited"){ cls = "tag warn"; label = t("benchSt429"); }
+  else if (c === "cors"){ cls = "tag bad"; label = t("benchStCors"); }
+  else if (c === "key"){ cls = "tag outline"; label = t("benchStKey", {status: status}); }
+  else if (c === "other"){ cls = "tag bad"; label = t("benchStOther", {status: status}); }
+  return '<span class="' + cls + '">' + esc(label) + '</span>';
+}
+function benchRowFor(p){
+  const c = p.chat_probe, pr = p.probe;
+  let kind = "none", status = null, ms = null, target = "";
+  if (c){ kind = "chat"; status = c.status; ms = c.ms; target = c.model || ""; }
+  else if (pr){
+    kind = pr.kind === "catalog" ? "catalog" : "status";
+    status = pr.status; ms = pr.ms;
+    try { target = String(pr.url || "").replace(/^https?:\/\//, "").split("/")[0]; } catch (e) {}
+  }
+  const models = (p.models_live && p.models_live.length) ? p.models_live : (p.models || []);
+  const korean = models.some((m) => isKoreanFamily(m));
+  const tags = (p.tags || []).slice();
+  if (korean && tags.indexOf("한국어") < 0) tags.push("한국어");
+  return {p: p, kind: kind, status: status, ms: ms, target: target, tags: tags, korean: korean,
+    ok: status === 200, limited: status === 429 || status === 402};
+}
+function benchAllRows(){ return (state.providers || []).map(benchRowFor); }
+function benchFilteredRows(){
+  let rows = benchAllRows();
+  const f = ui.bench || "all";
+  if (f === "ok") rows = rows.filter((r) => r.ok);
+  else if (f === "limited") rows = rows.filter((r) => r.limited);
+  else if (f === "coding") rows = rows.filter((r) => r.tags.indexOf("코딩") >= 0);
+  else if (f === "korean") rows = rows.filter((r) => r.korean);
+  else if (f === "fast") rows = rows.filter((r) => r.tags.indexOf("초고속") >= 0);
+  const sort = ui.benchSort || "latency";
+  const msKey = (r) => r.ms == null ? 1e9 : r.ms;
+  rows.sort((a, b) => {
+    if (sort === "name") return String(a.p.name).localeCompare(String(b.p.name));
+    if (sort === "grade"){
+      const ga = GRADE_ORDER[a.p.grade] == null ? 9 : GRADE_ORDER[a.p.grade];
+      const gb = GRADE_ORDER[b.p.grade] == null ? 9 : GRADE_ORDER[b.p.grade];
+      if (ga !== gb) return ga - gb;
+      return msKey(a) - msKey(b);
+    }
+    return msKey(a) - msKey(b);
+  });
+  return rows;
+}
+function renderBench(){
+  if (!state.providers || !state.providers.length) return;
+  const rows = benchAllRows();
+  const measured = rows.filter((r) => r.ms != null);
+  const chatOk = rows.filter((r) => r.kind === "chat" && r.ok).length;
+  const limited = rows.filter((r) => r.limited).length;
+  const avg = measured.length ? Math.round(measured.reduce((s, r) => s + Number(r.ms || 0), 0) / measured.length) : null;
+  const sum = $("bench-summary");
+  if (sum) sum.innerHTML =
+    '<div class="bench-stat"><div class="v">' + measured.length + ' / ' + rows.length + '</div><div class="k">' + esc(t("benchStatTargets")) + '</div></div>' +
+    '<div class="bench-stat"><div class="v">' + chatOk + '</div><div class="k">' + esc(t("benchStatChatOk")) + '</div></div>' +
+    '<div class="bench-stat"><div class="v">' + limited + '</div><div class="k">' + esc(t("benchStatLimited")) + '</div></div>' +
+    '<div class="bench-stat"><div class="v">' + (avg == null ? "—" : avg + '<small style="font-size:12px;font-weight:500;color:var(--muted)"> ms</small>') + '</div><div class="k">' + esc(t("benchStatAvg")) + '</div></div>';
+  const list = $("bench-list");
+  if (list){
+    const view = benchFilteredRows();
+    if (!view.length){
+      list.innerHTML = '<div class="empty" style="border:none">' + esc(t("emptyProviders")) + '</div>';
+    } else {
+      const maxMs = Math.max.apply(null, view.map((r) => r.ms || 0).concat([1]));
+      const head = '<div class="bench-head"><span>' + esc(t("benchHeadProvider")) + '</span><span>' + esc(t("benchHeadStatus")) + '</span><span>' + esc(t("benchHeadLatency")) + '</span><span style="text-align:right">' + esc(t("benchHeadUse")) + '</span></div>';
+      list.innerHTML = head + view.map((r) => {
+        const barCls = r.ms == null ? "" : (r.ms <= 300 ? "" : (r.ms <= 800 ? " mid" : " slow"));
+        const pct = r.ms == null ? 0 : Math.max(6, Math.min(100, Math.round(r.ms / maxMs * 100)));
+        return '<div class="bench-row" data-bench-prov="' + esc(r.p.id) + '">' +
+          '<div class="bench-prov"><div class="bench-name">' + esc(r.p.name) + gradeBadge(r.p.grade) + (r.p.keyless ? '<span class="tag ok">' + esc(t("tagKeyless")) + '</span>' : '') + '</div>' +
+          '<div class="bench-sub">' + esc(t(BENCH_KIND_KEYS[r.kind] || "benchKindNone")) + (r.target ? ' · ' + esc(r.target) : '') + '</div></div>' +
+          '<div class="bench-status">' + benchStatusBadge(r.status) + '</div>' +
+          '<div class="bench-lat"><div class="bench-ms">' + (r.ms == null ? "—" : esc(String(r.ms)) + '<small>ms</small>') + '</div>' +
+          (r.ms == null ? "" : '<div class="bench-bar' + barCls + '"><i style="width:' + pct + '%"></i></div>') + '</div>' +
+          '<div class="bench-tags">' + r.tags.map((tg) => '<span class="tag">' + esc(tagLabel(tg)) + '</span>').join("") + '</div>' +
+        '</div>';
+      }).join("");
+    }
+  }
+  /* 모델별 채팅 실측 (chat_probes) */
+  const mbody = $("bench-models-body");
+  if (mbody){
+    const probes = (state.data && Array.isArray(state.data.chat_probes)) ? state.data.chat_probes : [];
+    if (!probes.length){
+      mbody.innerHTML = '<tr><td colspan="6" class="faint">' + esc(t("benchModelEmpty")) + '</td></tr>';
+    } else {
+      mbody.innerHTML = probes.map((c) => {
+        const p = providerById(c.provider);
+        const res = c.ok ? {cls: "ok", txt: t("benchModelOk")} : {cls: c.status === 429 ? "warn" : "bad", txt: t("benchModelFail")};
+        return '<tr><td>' + esc(p ? p.name : c.provider) + '</td><td><code style="font-family:var(--mono);font-size:11px">' + esc(c.model || "—") + '</code></td>' +
+          '<td>' + esc(String(c.status == null ? "—" : c.status)) + '</td><td class="num">' + esc(c.ms == null ? "—" : c.ms + "ms") + '</td><td>' + esc(c.cors || "—") + '</td>' +
+          '<td><span class="tag ' + res.cls + '">' + esc(res.txt) + '</span></td></tr>';
+      }).join("");
+    }
+  }
+  document.querySelectorAll("#bench-chips .chip").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bench === (ui.bench || "all"))));
+  const sortSel = $("bench-sort"); if (sortSel) sortSel.value = ui.benchSort || "latency";
+  document.querySelectorAll("[data-trend]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.trend) === (ui.trendRange === 30 ? 30 : 7))));
+  renderBenchTrend();
+  applyPlanGates();
+}
+function benchHistory(){
+  const hist = (state.data && Array.isArray(state.data.history)) ? state.data.history : [];
+  return hist.filter((h) => h && h.utc && h.providers).slice().sort((a, b) => String(a.utc).localeCompare(String(b.utc)));
+}
+function renderBenchTrend(){
+  const box = $("bench-trend"), note = $("bench-trend-note");
+  if (!box) return;
+  const days = ui.trendRange === 30 ? 30 : 7;
+  const hist = benchHistory();
+  const cutoff = Date.now() - days * 86400000;
+  const pts = hist.filter((h) => { const tm = Date.parse(h.utc); return !isNaN(tm) && tm >= cutoff; });
+  if (note) note.textContent = t("benchTrendNote", {range: days, n: pts.length});
+  if (!pts.length){
+    box.innerHTML = '<div class="bench-trend-empty">' + esc(t("benchTrendEmpty", {days: days})) + '</div>';
+    return;
+  }
+  const stats = pts.map((h) => {
+    const ids = Object.keys(h.providers || {});
+    let ok = 0, measured = 0, total = 0;
+    ids.forEach((id) => {
+      const v = h.providers[id];
+      const st = Array.isArray(v) ? v[0] : (v && v.status);
+      const ms = Array.isArray(v) ? v[1] : (v && v.ms);
+      if (st == null) return;
+      measured++;
+      if (st === 200){ ok++; if (ms != null) total += Number(ms) || 0; }
+    });
+    return {utc: h.utc, kst: h.kst || "", ok: ok, measured: measured, avg: ok ? Math.round(total / ok) : null,
+      rate: measured ? Math.round(ok / measured * 100) : 0};
+  });
+  const W = 620, H = 132, padL = 32, padR = 8, padB = 22, padT = 8;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const n = stats.length;
+  const step = n > 1 ? plotW / n : plotW;
+  const bw = Math.max(4, Math.min(26, step * 0.62));
+  let bars = "", labels = "";
+  stats.forEach((s, i) => {
+    const x = padL + step * i + (step - bw) / 2;
+    const bh = Math.max(2, Math.round((s.rate / 100) * plotH));
+    const y = padT + plotH - bh;
+    const fill = s.rate >= 60 ? "var(--ok)" : (s.rate >= 30 ? "var(--warn)" : "var(--bad)");
+    const tip = s.kst + " · 200 " + s.rate + "% (" + s.ok + "/" + s.measured + ")" + (s.avg != null ? " · " + s.avg + "ms" : "");
+    bars += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + bw.toFixed(1) + '" height="' + bh + '" rx="2" fill="' + fill + '"><title>' + esc(tip) + '</title></rect>';
+  });
+  const grid = [0, 50, 100].map((v) => {
+    const y = padT + plotH - Math.round(v / 100 * plotH);
+    return '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--border)" stroke-width="1"/>' +
+      '<text x="' + (padL - 5) + '" y="' + (y + 3) + '" text-anchor="end" font-size="9" fill="var(--faint)">' + v + '%</text>';
+  }).join("");
+  const fmtD = (u) => { const d = new Date(u); if (isNaN(d.getTime())) return ""; return (d.getUTCMonth() + 1) + "/" + d.getUTCDate(); };
+  labels += '<text x="' + padL + '" y="' + (H - 6) + '" font-size="9" fill="var(--faint)" text-anchor="start">' + esc(fmtD(stats[0].utc)) + '</text>';
+  if (n > 1) labels += '<text x="' + (W - padR) + '" y="' + (H - 6) + '" font-size="9" fill="var(--faint)" text-anchor="end">' + esc(fmtD(stats[n - 1].utc)) + '</text>';
+  const latest = stats[n - 1];
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t("benchTrendAria")) + '">' + grid + bars + labels + '</svg>' +
+    '<div class="bench-trend-foot">' + esc(t("benchTrendFoot", {n: n, rate: latest.rate, ok: latest.ok, measured: latest.measured, avg: latest.avg == null ? "—" : latest.avg + "ms"})) + '</div>';
+}
+
+/* ========================================================== 플랜 비교 · 미리보기 · 게이트 */
+const PLAN_MATRIX = [
+  {label: "planRowChat", free: "planChatFreeVal", plus: "planUnlimited", pro: "planUnlimited"},
+  {label: "planRowFallback", free: "planFallbackFreeVal", plus: "planUnlimited", pro: "planUnlimited"},
+  {label: "planRowExport", free: "planExportFreeVal", plus: "planExportPaidVal", pro: "planExportPaidVal"},
+  {label: "planRowArena", free: "planArenaFreeVal", plus: "planArenaPaidVal", pro: "planArenaPaidVal"},
+  {label: "planRowAds", free: "planAdsFreeVal", plus: "planAdsPaidVal", pro: "planAdsPaidVal", plusHot: true},
+  {label: "planRowAlerts", free: "planAlertsFreeVal", plus: "planAlertsPlusVal", pro: "planAlertsProVal"},
+  {label: "planRowBench", free: "planBenchFreeVal", plus: "planBenchFreeVal", pro: "planBenchProVal"},
+  {label: "planRowGateway", free: "no", plus: "no", pro: "planGatewayProVal", proHot: true},
+  {label: "planRowWebhook", free: "no", plus: "no", pro: "planWebhookProVal"},
+  {label: "planRowPrompt", free: "no", plus: "no", pro: "planPromptProVal"}
+];
+function planMatrixCell(v, hot){
+  if (v === "no") return '<span class="plans-val no">—</span>';
+  if (v === "yes") return '<span class="plans-val yes">✓</span>';
+  return '<span class="plans-val' + (hot ? " hot" : "") + '">' + esc(t(v)) + '</span>';
+}
+function planColCTA(id){
+  if (BETA_FREE){
+    if (id === "free") return '<button type="button" class="btn sm" disabled>' + esc(t(planPreview === "free" ? "plansPreviewOn" : "plansBetaUsing")) + '</button>';
+    return '<button type="button" class="btn sm' + (id === "plus" ? " primary" : "") + '" data-plan-preview="' + id + '">' + esc(t(planPreview === id ? "plansPreviewOn" : (id === "plus" ? "plansTryPlus" : "plansTryPro"))) + '</button>';
+  }
+  const cur = currentPlanId();
+  if (authUser && cur === id) return '<button type="button" class="btn sm" disabled>' + esc(t("planCurrent")) + '</button>';
+  if (id === "free") return '<button type="button" class="btn sm ghost" data-plan-reset="free">' + esc(t("planResetFree")) + '</button>';
+  return '<button type="button" class="btn sm primary" data-plan-pay="' + id + '">' + esc(t(authUser ? "planPayUpgrade" : "planPayLogin")) + '</button>';
+}
+function planColSub(id){ return t(id === "free" ? "plansSubFree" : (id === "plus" ? "plansSubPlus" : "plansSubPro")); }
+function renderPlansOverlay(){
+  const table = $("plans-table");
+  if (!table) return;
+  const cols = ["free", "plus", "pro"], rec = "plus";
+  let html = '<thead><tr><th>' + esc(t("plansFeatureCol")) + '</th>';
+  cols.forEach((id) => {
+    const def = PLANS[id];
+    const priceKey = id === "free" ? "planPriceFreeShort" : (id === "plus" ? "planPricePlusShort" : "planPriceProShort");
+    html += '<th class="plans-col' + (id === rec ? " rec" : "") + '">' +
+      '<div class="plans-col-name">' + esc(def.label) + (id === rec ? ' <span class="plans-reco">' + esc(t("plansReco")) + '</span>' : '') + '</div>' +
+      '<div class="plans-col-price">' + esc(t(priceKey)) + '</div>' +
+      '<div class="plans-col-sub">' + esc(planColSub(id)) + '</div>' +
+      planColCTA(id) + '</th>';
+  });
+  html += '</tr></thead><tbody>';
+  PLAN_MATRIX.forEach((row) => {
+    html += '<tr><td>' + esc(t(row.label)) + '</td>';
+    cols.forEach((id) => {
+      const hot = (id === "plus" && row.plusHot) || (id === "pro" && row.proHot);
+      html += '<td class="' + (id === rec ? "rec" : "") + '">' + planMatrixCell(row[id], hot) + '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+  /* 모바일: 같은 내용을 플랜별 카드로 세로 배치 */
+  const cards = $("plans-cards");
+  if (cards){
+    cards.innerHTML = cols.map((id) => {
+      const def = PLANS[id];
+      const priceKey = id === "free" ? "planPriceFreeShort" : (id === "plus" ? "planPricePlusShort" : "planPriceProShort");
+      const items = PLAN_MATRIX.filter((row) => row[id] !== "no").map((row) => {
+        const hot = (id === "plus" && row.plusHot) || (id === "pro" && row.proHot);
+        return '<li><span class="k">' + esc(t(row.label)) + '</span><span class="v">' + planMatrixCell(row[id], hot) + '</span></li>';
+      }).join("");
+      return '<div class="plans-card' + (id === rec ? " rec" : "") + '" data-plan-card="' + id + '">' +
+        '<div class="plans-card-head"><div class="plans-col-name">' + esc(def.label) + (id === rec ? ' <span class="plans-reco">' + esc(t("plansReco")) + '</span>' : '') + '</div>' +
+        '<div class="plans-card-price">' + esc(t(priceKey)) + '</div></div>' +
+        '<div class="plans-card-sub">' + esc(planColSub(id)) + '</div>' +
+        planColCTA(id) + '<ul class="plans-card-list">' + items + '</ul></div>';
+    }).join("");
+  }
+  const note = $("plans-beta-note");
+  if (note) note.textContent = BETA_FREE ? t("plansBetaNote") : t("planHonest");
+  const pv = $("plans-preview");
+  if (pv) pv.hidden = !BETA_FREE;
+  document.querySelectorAll("#plans-preview-seg [data-preview]").forEach((b) => b.setAttribute("aria-selected", String((b.dataset.preview || "") === (planPreview || ""))));
+  const st = $("plans-preview-state");
+  if (st) st.textContent = planPreview ? t("plansPreviewState", {plan: PLANS[planPreview].label}) : "";
+}
+function openPlans(){
+  renderPlansOverlay();
+  const ov = $("plans-overlay");
+  if (ov) ov.hidden = false;
+}
+function closePlans(){ const ov = $("plans-overlay"); if (ov) ov.hidden = true; }
+function setPlanPreview(id){
+  if (id && !PLANS[id]) id = "";
+  planPreview = id || "";
+  try { if (planPreview) localStorage.setItem(PLAN_PREVIEW_KEY, planPreview); else localStorage.removeItem(PLAN_PREVIEW_KEY); } catch (e) {}
+  applyPlanGates();
+  renderPlansOverlay();
+  refreshPlanUI();
+  renderSponsors();
+  renderPromo();
+  renderBench();
+  renderChat();
+  toast(planPreview ? t("plansPreviewToast", {plan: PLANS[planPreview].label}) : t("plansPreviewCleared"));
+}
+/* 플랜 게이트 일괄 적용: 미리보기 배지·코드 내보내기·Webhook·채팅 CTA */
+function applyPlanGates(){
+  const betaTag = document.querySelector(".topbar .beta-tag");
+  if (betaTag) betaTag.hidden = !BETA_FREE;
+  const pill = $("plan-preview-pill");
+  if (pill){
+    const show = BETA_FREE && !!planPreview;
+    pill.hidden = !show;
+    if (show) pill.textContent = t("planPreviewPill", {plan: PLANS[planPreview].label});
+  }
+  const exportOk = canExportCode();
+  const lockNote = $("chain-export-lock");
+  if (lockNote){ lockNote.hidden = exportOk; lockNote.textContent = exportOk ? "" : t("gateExportLocked"); }
+  ["copy-py", "copy-js", "sel-copy-py", "sel-copy-js", "fb-copy-py", "fb-copy-js", "sheet-copy-py"].forEach((id) => {
+    const b = $(id); if (b) b.classList.toggle("gate-locked", !exportOk);
+  });
+  document.querySelectorAll("[data-fb-tab=\"python\"], [data-snip-tab=\"python\"]").forEach((b) => b.classList.toggle("gate-locked", !exportOk));
+  ["code-py", "code-js"].forEach((id) => {
+    const el = $(id);
+    if (el && el.closest){ const bx = el.closest(".codebox"); if (bx) bx.classList.toggle("gated", !exportOk); }
+  });
+  const whOk = canUseWebhook();
+  const pro = $("bench-pro");
+  if (pro) pro.classList.toggle("locked", !whOk);
+  const whInput = $("bench-webhook-url");
+  if (whInput) whInput.disabled = !whOk;
+  const whBtn = $("bench-webhook-btn");
+  if (whBtn) whBtn.textContent = whOk ? t("benchWebhookReady") : t("benchWebhookBtn");
+  renderPlanCta();
+}
+function renderPlanCta(){
+  const el = $("chat-plan-text");
+  if (!el) return;
+  const lim = currentLimits().chatDaily;
+  if (lim != null){
+    const left = Math.max(0, lim - chatDailyUsed());
+    el.textContent = t(BETA_FREE ? "planCtaChatLimit" : "planCtaChatLimitFree", {left: left, max: lim});
+  } else if (BETA_FREE && planPreview){
+    el.textContent = t("planCtaChatPreview", {plan: PLANS[planPreview].label});
+  } else if (!BETA_FREE){
+    el.textContent = t("planCtaChatPaid", {plan: PLANS[currentPlanId()].label});
+  } else {
+    el.textContent = t("planCtaChat");
+  }
+}
+
 /* ========================================================== plus: arena / calculator / alerts */
 const NOTIFY_API = "https://free-ai-notify.buriburiyejun.workers.dev";
 const USD_KRW = 1400;
 /* 계정별 구독(플랜) 구조 — 결제 연동 전이라 전환은 무료 테스트(과금 없음) */
 const PLANS = {
-  free: {id: "free", label: "FREE", limits: {fallbackMax: 2, arenaMax: 2, alertTopics: 1, resendAlerts: false, monthlyReport: false, priorityAlerts: false, teamSlots: false}},
-  plus: {id: "plus", label: "PLUS", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: false, teamSlots: false}},
-  pro: {id: "pro", label: "PRO", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true}}
+  free: {id: "free", label: "FREE", limits: {fallbackMax: 2, arenaMax: 2, alertTopics: 1, chatDaily: 20, adFree: false, exportAll: false, newModelEmail: false, resendAlerts: false, monthlyReport: false, priorityAlerts: false, teamSlots: false, gateway: false, webhook: false, benchHistoryDays: 1, customPromptCloud: false}},
+  plus: {id: "plus", label: "PLUS", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, chatDaily: null, adFree: true, exportAll: true, newModelEmail: true, resendAlerts: true, monthlyReport: true, priorityAlerts: false, teamSlots: false, gateway: false, webhook: false, benchHistoryDays: 1, customPromptCloud: false}},
+  pro: {id: "pro", label: "PRO", limits: {fallbackMax: null, arenaMax: 4, alertTopics: 3, chatDaily: null, adFree: true, exportAll: true, newModelEmail: true, resendAlerts: true, monthlyReport: true, priorityAlerts: true, teamSlots: true, gateway: true, webhook: true, benchHistoryDays: 30, customPromptCloud: true}}
 };
 const PLAN_ORDER = ["free", "plus", "pro"];
 const PLAN_PRICES = {plus: 4900, pro: 12900};
 const PICK_HARD_CAP = 16;
+/* 베타 체험용 플랜 미리보기 — BETA_FREE 중에만 effectivePlanId를 덮어써서
+   Ad-Free(광고 숨김)·FREE 제한 등을 실제로 체험해 볼 수 있다. 정식 오픈 시엔 계정 플랜을 그대로 쓴다. */
+const PLAN_PREVIEW_KEY = "freeai_plan_preview";
+let planPreview = "";
+try { const _pv = localStorage.getItem(PLAN_PREVIEW_KEY); if (_pv && PLANS[_pv]) planPreview = _pv; } catch (e) {}
 function currentPlanId(){ return (authUser && authUser.plan && PLANS[authUser.plan]) ? authUser.plan : "free"; }
-function currentLimits(){ return BETA_FREE ? BETA_LIMITS : PLANS[currentPlanId()].limits; }
+function effectivePlanId(){ return (BETA_FREE && planPreview && PLANS[planPreview]) ? planPreview : currentPlanId(); }
+function currentLimits(){ if (BETA_FREE && !planPreview) return BETA_LIMITS; return PLANS[effectivePlanId()].limits; }
+function planFlag(k){ return !!currentLimits()[k]; }
+function isAdFree(){ return planFlag("adFree"); }
+function canExportCode(){ return planFlag("exportAll"); }
+function canUseGateway(){ return planFlag("gateway"); }
+function canUseWebhook(){ return planFlag("webhook"); }
+function canSavePromptCloud(){ return planFlag("customPromptCloud"); }
 function pickLimit(){ const m = currentLimits().fallbackMax; return m == null ? PICK_HARD_CAP : m; }
 function arenaMax(){ return currentLimits().arenaMax; }
 const ARENA_ORDER = ["pollinations", "kilo", "ovh", "groq", "openrouter", "gemini", "nvidia", "zai", "cohere", "together", "deepseek", "mistral", "novita", "fireworks", "upstage", "baseten", "routeway", "vercel", "alibaba", "xai", "siliconflow", "modelscope", "huggingface", "inception", "sambanova", "anthropic", "chutes"];
@@ -4381,7 +5157,7 @@ function renderArenaSlots(){
     b.title = n > maxA ? t("arenaPlanLimit", {max: maxA}) : "";
   });
   const hint = $("arena-plan-hint");
-  if (hint) hint.textContent = BETA_FREE ? t("arenaBetaHint", {max: maxA}) : t("arenaPlanHint", {plan: currentPlanId().toUpperCase(), max: maxA});
+  if (hint) hint.textContent = (BETA_FREE && !planPreview) ? t("arenaBetaHint", {max: maxA}) : t("arenaPlanHint", {plan: effectivePlanId().toUpperCase(), max: maxA});
 }
 function onArenaSlotInput(e){
   const pi = e.target.dataset.arenaProv;
@@ -4822,6 +5598,8 @@ function refreshPlanUI(){
   renderArenaSlots();
   updateCalc();
   applyAlertTopicPlan();
+  if (typeof renderSponsors === "function") renderSponsors();
+  if (typeof applyPlanGates === "function") applyPlanGates();
 }
 /**
  * 샌드박스 테스트 결제 흐름:
@@ -5485,6 +6263,25 @@ document.querySelectorAll("[data-sub-topic]").forEach((cb) => cb.addEventListene
 
 /* ========================================================== events */
 document.addEventListener("click", (e) => {
+  /* 플랜 비교 시트 + 베타 플랜 미리보기 */
+  if (e.target.closest("[data-open-plans], #plan-preview-pill")){ openPlans(); return; }
+  if (e.target.id === "plans-close" || e.target.id === "plans-overlay"){ closePlans(); return; }
+  const prevBtn = e.target.closest("#plans-preview-seg [data-preview], [data-plan-preview]");
+  if (prevBtn){
+    const pv = prevBtn.dataset.preview != null ? prevBtn.dataset.preview : prevBtn.dataset.planPreview;
+    setPlanPreview(pv);
+    return;
+  }
+  /* 벤치마크 필터·추이 기간·Webhook */
+  const benchChip = e.target.closest("#bench-chips .chip");
+  if (benchChip){ ui.bench = benchChip.dataset.bench || "all"; renderBench(); return; }
+  const trendBtn = e.target.closest("[data-trend]");
+  if (trendBtn){ ui.trendRange = Number(trendBtn.dataset.trend) === 30 ? 30 : 7; renderBench(); return; }
+  if (e.target.id === "bench-webhook-btn"){
+    if (!canUseWebhook()){ openPlans(); return; }
+    toast(t("benchWebhookSoon"));
+    return;
+  }
   /* plan payment (sandbox test checkout) / reset to FREE */
   const planPay = e.target.closest("[data-plan-pay]");
   if (planPay){ startCheckout(planPay.dataset.planPay); return; }
@@ -5497,6 +6294,11 @@ document.addEventListener("click", (e) => {
   const copyBtn = e.target.closest("[data-copyid], [data-copy]");
   if (copyBtn){
     e.stopPropagation();
+    if (["copy-py", "copy-js", "sel-copy-py", "sel-copy-js"].indexOf(copyBtn.id) >= 0 && !canExportCode()){
+      toast(t("gateExportLocked"));
+      openPlans();
+      return;
+    }
     const text = copyBtn.dataset.copyid ? COPY[copyBtn.dataset.copyid] : copyBtn.dataset.copy;
     if (text) copyText(text, copyBtn);
     return;
@@ -5628,10 +6430,14 @@ document.addEventListener("click", (e) => {
   }
   /* fallback sheet controls */
   const fbTab = e.target.closest("[data-fb-tab]");
-  if (fbTab){ ui.fbTab = fbTab.dataset.fbTab; renderFallbackSheet(); return; }
-  if (e.target.id === "fb-copy-py" && fbOpen){ copyText(COPY.fbPython, e.target); return; }
-  if (e.target.id === "fb-copy-js" && fbOpen){ copyText(COPY.fbJs, e.target); return; }
+  if (fbTab){
+    if (!canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; }
+    ui.fbTab = fbTab.dataset.fbTab; renderFallbackSheet(); return;
+  }
+  if (e.target.id === "fb-copy-py" && fbOpen){ if (!canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; } copyText(COPY.fbPython, e.target); return; }
+  if (e.target.id === "fb-copy-js" && fbOpen){ if (!canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; } copyText(COPY.fbJs, e.target); return; }
   if (e.target.id === "fb-copy-active" && fbOpen){
+    if (!canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; }
     copyText(ui.fbTab === "js" ? COPY.fbJs : COPY.fbPython, e.target);
     return;
   }
@@ -5640,13 +6446,17 @@ document.addEventListener("click", (e) => {
   /* sheet tabs */
   const snipTab = e.target.closest("[data-snip-tab]");
   if (snipTab && sheetState){
+    if (snipTab.dataset.snipTab === "python" && !canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; }
     sheetState.tab = snipTab.dataset.snipTab;
     renderSheetCode();
     return;
   }
   /* sheet copy buttons */
   if (e.target.id === "sheet-copy-curl" && sheetState && sheetState.snip){ copyText(sheetState.snip.curl, e.target); return; }
-  if (e.target.id === "sheet-copy-py" && sheetState && sheetState.snip){ copyText(sheetState.snip.python, e.target); return; }
+  if (e.target.id === "sheet-copy-py" && sheetState && sheetState.snip){
+    if (!canExportCode()){ toast(t("gateExportLocked")); openPlans(); return; }
+    copyText(sheetState.snip.python, e.target); return;
+  }
   if (e.target.id === "sheet-copy-active" && sheetState && sheetState.snip){
     copyText(sheetState.tab === "curl" ? sheetState.snip.curl : sheetState.snip.python, e.target);
     return;
@@ -5847,6 +6657,10 @@ function setLang(lang, persist){
   if (typeof updateGoogleBtn === "function") updateGoogleBtn();
   if (typeof updateGithubBtn === "function") updateGithubBtn();
   renderPromo();
+  if (typeof renderSponsors === "function") renderSponsors();
+  if (typeof renderBench === "function" && state.data) renderBench();
+  if (typeof renderPlansOverlay === "function") renderPlansOverlay();
+  if (typeof applyPlanGates === "function") applyPlanGates();
   renderHeroSubStatus();
   if (state.data){
     const keepKey = $("tkey").value;
@@ -5859,6 +6673,8 @@ function setLang(lang, persist){
   }
 }
 $("lang-select").addEventListener("change", (e) => { setLang(e.target.value, true); });
+const _benchSortEl = $("bench-sort");
+if (_benchSortEl) _benchSortEl.addEventListener("change", (e) => { ui.benchSort = e.target.value || "latency"; renderBench(); });
 
 /* ---------- boot ---------- */
 window.addEventListener("error", (e) => {

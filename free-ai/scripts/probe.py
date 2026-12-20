@@ -613,8 +613,50 @@ def _live_note(item):
     return " · ".join(notes)
 
 
+HISTORY_MAX_AGE_DAYS = 30
+
+
+def load_history():
+    """직전 data.json의 history를 이어받는다. 없거나 깨졌으면 빈 목록."""
+    try:
+        with open(OUT, "r", encoding="utf-8") as handle:
+            prev = json.load(handle)
+        hist = prev.get("history")
+        return hist if isinstance(hist, list) else []
+    except Exception:
+        return []
+
+
+def snapshot_from(data):
+    """추이 그래프용 압축 스냅샷: 제공사별 [HTTP 상태, 지연 ms, 측정 종류]."""
+    prov = {}
+    for p in data["providers"]:
+        chat = p.get("chat_probe")
+        probe = p.get("probe")
+        if chat:
+            prov[p["id"]] = {"status": chat.get("status"), "ms": chat.get("ms"), "kind": "chat"}
+        elif probe:
+            prov[p["id"]] = {"status": probe.get("status"), "ms": probe.get("ms"),
+                               "kind": "catalog" if probe.get("kind") == "catalog" else "status"}
+    return {"utc": data["generated_utc"], "kst": data["generated_kst"],
+            "total": len(data["providers"]), "providers": prov}
+
+
+def attach_history(data):
+    """30일 창의 스냅샷을 누적한다(6시간 주기 → 최대 약 120개)."""
+    hist = load_history()
+    snap = snapshot_from(data)
+    hist = [h for h in hist if isinstance(h, dict) and h.get("utc") != snap["utc"]]
+    hist.append(snap)
+    cutoff = (datetime.datetime.now(datetime.timezone.utc)
+              - datetime.timedelta(days=HISTORY_MAX_AGE_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    hist = [h for h in hist if str(h.get("utc", "")) >= cutoff]
+    data["history"] = hist
+    return data
+
+
 def main():
-    data = build()
+    data = attach_history(build())
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     if "--stdout" in sys.argv:
         sys.stdout.write(blob)
