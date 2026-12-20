@@ -434,6 +434,15 @@
   .log .table-scroll{margin-top:8px}
   .log td{font-size:11.5px}
 
+  /* ---------- cross promo (Yjun Lab 서비스 칩) ---------- */
+  .cross-promo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 12px}
+  .cross-promo-label{font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--muted);white-space:nowrap}
+  .cross-promo-chips{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+  .cross-chip{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--text-2);font-size:12px;font-weight:600;line-height:1.15;white-space:nowrap;text-decoration:none;transition:border-color .15s,color .15s}
+  .cross-chip:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+  .cross-promo-mini{justify-content:center;margin:6px 0 0;flex:none}
+  @media (max-width:520px){.cross-promo-label{flex-basis:100%}.cross-chip{padding:5px 9px;font-size:11.5px}}
+
   /* ---------- sheet ---------- */
   .overlay{position:fixed;inset:0;background:rgba(10,12,16,.48);z-index:100;display:flex;align-items:flex-end;justify-content:center}
   .overlay[hidden]{display:none}
@@ -1088,6 +1097,14 @@
         <button type="button" class="btn sm" data-open-plans data-i18n="planCtaBtn">정식 혜택 보기</button>
       </div>
       <p class="chat-foot" data-i18n="chatFoot"></p>
+      <nav class="cross-promo cross-promo-mini" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="moreServices">
+        <div class="cross-promo-chips">
+          <a class="cross-chip" href="https://yjun-free-stack.pages.dev/" target="_blank" rel="noopener">free-stack</a>
+          <a class="cross-chip" href="https://yjun-safekit.pages.dev/" target="_blank" rel="noopener">SafeKit</a>
+          <a class="cross-chip" href="https://yjun-play.pages.dev/" target="_blank" rel="noopener">Yjun Play</a>
+          <a class="cross-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener">▶ Yjun Lab</a>
+        </div>
+      </nav>
     </section>
 
     <!-- 무료 웹 AI -->
@@ -1474,10 +1491,18 @@
 
 <footer class="footer">
   <div class="wrap">
+    <nav class="cross-promo" aria-label="Yjun Lab의 다른 서비스" data-i18n-aria="moreServices">
+      <span class="cross-promo-label" data-i18n="moreServices">Yjun Lab의 다른 서비스</span>
+      <div class="cross-promo-chips">
+        <a class="cross-chip" href="https://yjun-free-stack.pages.dev/" target="_blank" rel="noopener">free-stack</a>
+        <a class="cross-chip" href="https://yjun-safekit.pages.dev/" target="_blank" rel="noopener">SafeKit</a>
+        <a class="cross-chip" href="https://yjun-play.pages.dev/" target="_blank" rel="noopener">Yjun Play</a>
+        <a class="cross-chip" href="https://www.youtube.com/@yjunlab_official" target="_blank" rel="noopener">▶ Yjun Lab</a>
+      </div>
+    </nav>
     <p data-i18n="footRule"></p>
     <p data-i18n="footUpdate"></p>
     <p class="foot-links"><a href="privacy.html" data-i18n="footPrivacy">개인정보처리방침</a> · <a href="terms.html" data-i18n="footTerms">이용약관</a> · <button type="button" class="foot-linkbtn" data-open-sponsor data-i18n="sponsorAsk">스폰서·광고 문의</button></p>
-    <p class="foot-links">Yjun 서비스: <a href="https://yjun-safekit.pages.dev/" target="_blank" rel="noopener">SafeKit ↗</a> · <a href="https://yjun-play.pages.dev/" target="_blank" rel="noopener">Yjun Play ↗</a> · <a href="https://yjun-free-stack.pages.dev/" target="_blank" rel="noopener">free-stack ↗</a></p>
     <details class="log">
       <summary data-i18n="logSummary">실시간 프로브 로그 (카탈로그 · 채팅 호출 원본)</summary>
       <div class="table-scroll">
@@ -1831,6 +1856,7 @@ const I18N = {
     presetAll: "전체", presetCardfree: "카드 불필요", presetKorean: "한국어 잘됨", presetCoding: "코딩 특화",
     presetReasoning: "추론", presetLong: "긴 컨텍스트", presetKeyless: "키 없이 즉시", presetVision: "비전",
     chipAll: "전체", chipCoding: "코딩", chipReasoning: "추론", chipVision: "비전", chipKeyless: "키 없이", chip1m: "1M+ 컨텍스트", chipExtra: "오디오·임베딩 포함",
+    moreServices: "Yjun Lab의 다른 서비스",
     footRule: "무료 판정은 각 카탈로그의 가격 필드가 0인 모델만. 가격 정보가 없으면 무료로 단정하지 않습니다. 키 없이 200은 실제 chat/completions 호출이 200을 반환한 경우에만 표시합니다.",
     footUpdate: "갱신: GitHub Actions가 6시간마다 free-ai/data.json을 다시 만듭니다. 이 페이지는 그 파일과 브라우저 직접 호출 두 경로로 읽습니다.",
     footPrivacy: "개인정보처리방침", footTerms: "이용약관",
@@ -2235,6 +2261,7 @@ const I18N = {
     presetAll: "All", presetCardfree: "No card needed", presetKorean: "Korean-friendly", presetCoding: "Coding-focused",
     presetReasoning: "Reasoning", presetLong: "Long context", presetKeyless: "Keyless now", presetVision: "Vision",
     chipAll: "All", chipCoding: "Coding", chipReasoning: "Reasoning", chipVision: "Vision", chipKeyless: "Keyless", chip1m: "1M+ context", chipExtra: "Include audio/embedding",
+    moreServices: "More from Yjun Lab",
     footRule: "A model counts as free only when its catalog pricing field is 0. Missing pricing is never treated as free. Keyless 200 is shown only when a real chat/completions call returned 200.",
     footUpdate: "Updates: GitHub Actions regenerates free-ai/data.json every 6 hours. This page reads that file plus a direct browser fetch fallback.",
     footPrivacy: "Privacy Policy", footTerms: "Terms of Service",
@@ -2639,6 +2666,7 @@ const I18N = {
     presetAll: "すべて", presetCardfree: "カード不要", presetKorean: "韓国語が得意", presetCoding: "コーディング特化",
     presetReasoning: "推論", presetLong: "長いコンテキスト", presetKeyless: "キーなしですぐ", presetVision: "ビジョン",
     chipAll: "すべて", chipCoding: "コーディング", chipReasoning: "推論", chipVision: "ビジョン", chipKeyless: "キー不要", chip1m: "1M+ コンテキスト", chipExtra: "音声・埋め込みを含む",
+    moreServices: "Yjun Lab の他のサービス",
     footRule: "無料判定は各カタログの価格フィールドが 0 のモデルのみ。価格情報がない場合は無料と断定しません。キーなし 200 は実際の chat/completions 呼び出しが 200 を返した場合のみ表示します。",
     footUpdate: "更新: GitHub Actions が 6 時間ごとに free-ai/data.json を再生成します。このページはそのファイルとブラウザ直接取得の 2 経路で読み込みます。",
     footPrivacy: "プライバシーポリシー", footTerms: "利用規約",
