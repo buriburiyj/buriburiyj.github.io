@@ -33,7 +33,7 @@
 ├── about.md
 ├── _config.yml         # Jekyll 설정 (minima, jekyll-feed/seo/sitemap)
 ├── _posts/             # 블로그 글
-├── free-ai/            # 실시간 프로버 (index.html, data.json, scripts/probe.py)
+├── free-ai/            # 실시간 프로버 (index.html, data.json, og-image.png, robots.txt, sitemap.xml, scripts/probe.py·make_og.py)
 ├── free-cli/           # 무료 CLI 목록 (data.json, scripts/fetch_cli.py)
 ├── free-deals/         # 프로모션 보드 (data.json, live.json, scripts/fetch_deals.py)
 ├── ai-terminal/        # 무료 AI 터미널
@@ -46,3 +46,6 @@
 `main` 브랜치에 푸시하면 GitHub Pages가 그대로 빌드합니다. 별도 빌드 명령은 없습니다.
 
 - `free-ai/scripts/probe.py` — 표준 라이브러리만으로 무료 AI 엔드포인트를 실측하고 `free-ai/data.json`을 갱신합니다. GitHub Actions(`update-free-ai.yml`)가 6시간마다 실행하며, 키는 저장소 Secrets에서만 읽습니다.
+- `free-ai/scripts/make_og.py` — `data.json` 숫자를 읽어 1200×630 OG 공유 이미지(`free-ai/og-image.png`)를 다시 만듭니다. `python3 free-ai/scripts/make_og.py`.
+- 루트 `sitemap.xml`·`feed.xml`은 `jekyll-sitemap`·`jekyll-feed` 플러그인이 빌드 때마다 새 글을 포함해 자동 생성합니다. 루트 `robots.txt`와 `free-ai/robots.txt`·`free-ai/sitemap.xml`은 저장소 정적 파일입니다.
+- Cloudflare Pages(`yjun-free-ai.pages.dev`)는 `free-ai/` 폴더를 그대로 배포합니다: `wrangler pages deploy free-ai --project-name yjun-free-ai --branch main`
