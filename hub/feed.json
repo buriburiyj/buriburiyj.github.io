@@ -1,10 +1,31 @@
 {
   "schema": 1,
-  "generated_kst": "2026-12-20 21:00 KST",
+  "generated_kst": "2026-12-22 09:15 KST",
   "site": "https://buriburiyj.github.io/",
   "hub": "https://buriburiyj.github.io/hub/",
   "note": "허브에 연결된 서비스와 최근 배포 요약. 토큰·개인정보는 담지 않습니다.",
   "items": [
+    {
+      "date": "2026-12-22",
+      "tag": "hooklab",
+      "title": "HookLab 공개 — 3초 훅 & 리텐션 쇼츠 스튜디오",
+      "desc": "3초 오프닝 훅 5가지와 초단위 컷 대본, 리텐션 닥터. 게스트 2회 무료 체험 후 로그인.",
+      "href": "https://yjun-hooklab.pages.dev/"
+    },
+    {
+      "date": "2026-12-21",
+      "tag": "namecraft",
+      "title": "NameCraft 공개 — AI 네이밍 스튜디오",
+      "desc": "6가지 스타일·1회 10개 이름 추천, 중복 확인·찜 보관함. 게스트 2회 무료 체험 후 로그인.",
+      "href": "https://yjun-namecraft.pages.dev/"
+    },
+    {
+      "date": "2026-12-22",
+      "tag": "web6",
+      "title": "웹 6종 부분 로그인 게이트 적용",
+      "desc": "free-ai·free-stack·SafeKit·Yjun Play·NameCraft·HookLab 모두 핵심 기능은 로그인 없이 체험(2회 무료)하고, 저장·무제한·랭킹은 무료 로그인.",
+      "href": "https://buriburiyj.github.io/hub/"
+    },
     {
       "date": "2026-12-20",
       "tag": "yjun-play",
