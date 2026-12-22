@@ -212,20 +212,20 @@
 
   <!-- ========================= 서버 ========================= -->
   <section class="view" id="view-servers" aria-label="서버 현황">
-    <p class="lead">확보한 무료 서버 <b>9대</b>의 스펙·유지 조건·접속 정보. SSH 명령은 <b>토큰을 연결하면</b> 열립니다(공개 페이지라 접속 정보는 잠가 둡니다).</p>
+    <p class="lead">확보한 무료 서버 <b>10대</b>의 스펙·유지 조건·접속 정보. SSH 명령은 <b>토큰을 연결하면</b> 열립니다(공개 페이지라 접속 정보는 잠가 둡니다).</p>
 
     <div class="grid2">
-      <div class="stat a"><div class="v" id="s-total">9</div><div class="k">관리 중인 서버</div></div>
-      <div class="stat b"><div class="v" id="s-ssh">4</div><div class="k">SSH 붙는 곳</div></div>
+      <div class="stat a"><div class="v" id="s-total">10</div><div class="k">관리 중인 서버</div></div>
+      <div class="stat b"><div class="v" id="s-ssh">5</div><div class="k">SSH 붙는 곳</div></div>
       <div class="stat c"><div class="v">1</div><div class="k">API 서버 (24h)</div></div>
-      <div class="stat d"><div class="v" id="s-wait">2</div><div class="k">세팅 대기</div></div>
+      <div class="stat d"><div class="v" id="s-wait">3</div><div class="k">정지·만료</div></div>
     </div>
 
     <a class="card" href="./instabox.html" style="display:flex;align-items:center;gap:12px;margin:12px 0 0;color:inherit;border-color:rgba(124,245,200,.35);background:linear-gradient(180deg,rgba(124,245,200,.10),rgba(124,245,200,.03))">
       <span style="font-size:26px;line-height:1">🎛️</span>
       <span style="flex:1 1 auto;min-width:0">
         <b style="display:block;font-size:14px">InstaBox 원클릭 리모컨</b>
-        <span style="display:block;color:var(--dim);font-size:11.5px">quiet-breeze-6494 켜기·끄기 · Chrome 원격 데스크톱 · LinuxONE 5분 keep-alive 가동 중</span>
+        <span style="display:block;color:var(--dim);font-size:11.5px">quiet-breeze-6494 켜기·끄기 · Chrome 원격 데스크톱(active) · keep-alive 중단·8080 404 · 유휴 시 자동 일시정지</span>
       </span>
       <span style="color:var(--accent);font-weight:800">›</span>
     </a>
@@ -486,15 +486,26 @@
   /* --------------------------------------------------------------- 서버 데이터 */
   var SERVERS = [
     {
-      id:"linuxone", name:"IBM LinuxONE", tag:"yjlinuxone01", role:"상시 VM · 120일 체험 · InstaBox keep-alive",
+      id:"lightning", name:"Lightning AI Studio", tag:"scratch-studio-devbox", role:"온디맨드 CPU Studio · 4h 재시작",
+      state:"warn", stateText:"온디맨드 · 절전",
+      checked:"12-22 23:53 KST 생성·실측 확인 · 4시간마다 재시작 · 비활성 10분 후 절전(파일 유지)",
+      spec:[["CPU","4코어 (Xeon 8488C)"],["RAM","15 GiB (+Swap 9G)"],["디스크","387 GB (360G 여유)"],["OS","Ubuntu 24.04.5 LTS"]],
+      access:[["호스트","ssh.lightning.ai"],["계정","vault lightning.ai (이메일 매직링크)"],["플랜","Free $0 · 카드 없음"],["크레딧","조직 15.00"],["Studio","scratch-studio-devbox (yjunclaude-org)"]],
+      ssh:"curl -fsSL https://platform.lightning.ai/ssh-setup.sh | sh -s -- ssh.lightning.ai",
+      panel:{label:"Studio 열기", href:"https://platform.lightning.ai/yjunclaude-org/default-project/studios/scratch-studio-devbox/code"},
+      keep:["상시 서버 아님 — 온디맨드(4시간마다 재시작 · 비활성 10분 후 자동 절전, 파일은 유지)","Free $0 플랜 · 카드 미등록 · 조직 잔여 크레딧 15.00 · Studio 1개 활성","영구 저장 200 GB 한도 · SSH 키 등록은 아직 안 함(위 설정 명령 실행 후 접속)"],
+      note:"12-22 23:53 KST 신규 개통. 무료 플랜도 4코어·15GiB·387GB로 보유 서버 중 최고 스펙이지만 상시 가동은 불가 — 필요할 때 켜서 쓰는 작업실입니다."
+    },
+    {
+      id:"linuxone", name:"IBM LinuxONE", tag:"yjlinuxone01", role:"상시 VM · 120일 체험",
       state:"ok", stateText:"가동 · 세팅 완료",
-      checked:"12-22 01:40 KST SSH 접속 확인 · tmux·jq·curl 사전 설치 · cron active · keep-alive 수동 200·cron 자동 16:40Z 200 OK",
+      checked:"12-23 00:15 KST SSH 포트 22 OPEN(211ms) · 12-22 01:40 SSH 접속 세팅 완료 · tmux·jq·curl 사전 설치",
       spec:[["CPU","2 vCPU (s390x)"],["RAM","3.9 GiB"],["디스크","50 GB (3% 사용)"],["OS","Ubuntu 24.04.5"]],
       access:[["IP","148.100.77.44"],["계정","linux1"],["키","~/.ssh/yjun_linuxone_ed25519"],["방식","VM · systemd · sudo"]],
       ssh:"ssh linux1@148.100.77.44 -i ~/.ssh/yjun_linuxone_ed25519",
       panel:{label:"LinuxONE 콘솔", href:"https://linuxone.cloud.marist.edu"},
-      keep:["120일 체험(60일째 연장 메일) — 만료 시 데이터 삭제","s390x 아키텍처 — x86 전용 Docker 이미지·바이너리 못 돌림 (docker.io 29.1.3 s390x 설치 가능)","인스턴스 1대/계정 · 유휴 정지 없음(상시)"],
-      note:"12-22 새로 개통. 5분마다 crontab에서 InstaBox 공개 포트(8080)를 핑해 30분 유휴 정지를 막는다. InstaBox 무료 런 상한(최대 8시간) 뒤 쿨다운 공백은 남음."
+      keep:["120일 체험(60+60일, 60일째 연장 메일) — 만료 시 데이터 삭제","s390x 아키텍처 — x86 전용 Docker 이미지·바이너리 못 돌림 (docker.io 29.1.3 s390x 설치 가능)","인스턴스 1대/계정 · 유휴 정지 없음(상시)"],
+      note:"12-22 새로 개통. InstaBox 쪽 약관 요청(12-22 Appeals)으로 InstaBox keep-alive 크론·스크립트를 모두 제거해 crontab은 비어 있습니다."
     },
     {
       id:"altare1", name:"Altare 1호기", tag:"yjun-ubuntu-26", role:"지휘관 · CLI·스케줄·분배",
@@ -508,20 +519,20 @@
       note:"Xvnc + openbox + noVNC 웹 데스크톱 가동 중. 24시간 root CLI를 통째로 맡길 수 있는 유일한 곳."
     },
     {
-      id:"altare2", name:"Altare 2호기", tag:"yjun-ubuntu-26-2", role:"분산 실행 · 1호기와 동일 스펙",
-      state:"warn", stateText:"중지 위험",
-      checked:"12-21 00:15 SSH 열림 확인 · 만료 예정 12-23 무렵",
+      id:"altare2", name:"Altare 2호기", tag:"yjun-ubuntu-26-2", role:"분산 실행 · 1호기와 동일 스펙 · 폐기 확정",
+      state:"off", stateText:"폐기 · 만료 예정",
+      checked:"12-22 사용자 폐기(버리기) 확정 · 구글 계정 12-23 23:44 KST 만료 예정 · 12-21 00:15 SSH 열림 확인",
       spec:[["CPU","1.25 vCPU"],["RAM","4 GiB"],["디스크","15 GiB"],["OS","Ubuntu 26.04"]],
       access:[["호스트","sg-sgp06.altare.global"],["포트","25459"],["계정","root"],["방식","proot · systemd 없음"]],
       ssh:"ssh root@sg-sgp06.altare.global -p 25459",
       panel:{label:"Altare 콘솔", href:"https://altare.global"},
-      keep:["이 계정은 Google 14일 연령 확인에 걸려 12-23 무렵 사용 중지 → 2호기도 함께 끊길 수 있음","Discord 연동(미인증 계정) 상태 확인 필요"],
-      note:"같은 계정으로 앱을 더 만들 수 없습니다(계정당 1개). 서버 안 Docker·포트 분할로 역할을 나눕니다."
+      keep:["구글 계정(14일 나이 확인 미통과)이 12-23 23:44 KST 만료 예정 → 이후 사용 중지, 30일 뒤 삭제","2026-12-22 예준이 포기(버리기) 확정 — 추가 작업 없음, 따로 돌리는 서비스 없음"],
+      note:"Altare 콘솔 전원 Start/Stop에 아이폰 Safari 패스키가 필요해 손대지 않았습니다. 만료되면 함께 끊깁니다."
     },
     {
       id:"alwaysdata", name:"Alwaysdata", tag:"yjunserver", role:"웹·DB·Cron · 평생 무료",
       state:"ok", stateText:"정상",
-      checked:"12-21 00:15 SSH 로그인·웹 200·Python 3.14.11 확인",
+      checked:"12-23 00:14 KST 웹 200 확인 · 12-21 00:15 SSH 로그인·Python 3.14.11 확인",
       spec:[["CPU","0.25 CPU"],["RAM","256 MB"],["디스크","1 GB"],["스택","Python·Node·PHP·MySQL"]],
       access:[["호스트","ssh-yjunserver.alwaysdata.net"],["계정","yjunserver"],["웹","https://yjunserver.alwaysdata.net"],["패널","admin.alwaysdata.com"]],
       ssh:"ssh yjunserver@ssh-yjunserver.alwaysdata.net",
@@ -531,14 +542,14 @@
     },
     {
       id:"wispbyte", name:"Wispbyte", tag:"yjun-bot-server", role:"Python 봇 · 슬립 없음",
-      state:"off", stateText:"응답 없음",
-      checked:"12-21 00:15 포트 9483 응답 없음 (12-15부터 계속)",
+      state:"off", stateText:"일시정지",
+      checked:"12-22 01:26 KST 14일 미접속으로 정지(파일 보존) · 대시보드에서 재시작 필요",
       spec:[["CPU","35%"],["RAM","512 MB"],["디스크","1 GB"],["런타임","Python 3.11"]],
       access:[["주소","78.154.103.51:9483"],["서버 ID","d1bb6974"],["콘솔","wispbyte.com/client/servers/d1bb6974/console"]],
       ssh:null,
       panel:{label:"콘솔 열기", href:"https://wispbyte.com/client/servers/d1bb6974/console"},
-      keep:["14일마다 1회 로그인 필요","주간 유지 로그인 스케줄은 12-09 일시정지 → 미접속 만료가 다가옴"],
-      note:"SSH는 없고 웹 콘솔에서 파일·명령을 다룹니다. 대기 루프 main.py가 돌고 있었음."
+      keep:["14일 미접속으로 일시정지 — 대시보드에서 Start를 누르면 즉시 복구","30일 이상 미접속 시 서버 파일이 보관(storage)으로 이동 — 삭제 아님, 대시보드에서 복원 가능","주간 유지 로그인 스케줄은 12-09 일시정지 상태(자동 로그인 없음)"],
+      note:"SSH는 없고 웹 콘솔에서 파일·명령을 다룹니다. 정지 전까지 대기 루프 main.py가 돌고 있었습니다."
     },
     {
       id:"katabump", name:"KataBump", tag:"yjun-python-bot", role:"Python 봇 · 프랑스",
@@ -554,7 +565,7 @@
     {
       id:"render", name:"Render", tag:"yjun-ping-node", role:"무료 Web Service · 24시간(슬립 있음)",
       state:"ok", stateText:"가동 중",
-      checked:"12-21 00:43 무료 배포 완료 · https://yjun-ping-node.onrender.com",
+      checked:"12-23 00:14 KST HTTP 200 확인 · 12-21 00:43 무료 배포 완료 · https://yjun-ping-node.onrender.com",
       spec:[["CPU","0.1 CPU"],["RAM","512 MB"],["월 시간","750 h"],["슬립","15분 미사용"]],
       access:[["주소","yjun-ping-node.onrender.com"],["대시보드","dashboard.render.com"],["배포","Web Service 1개"],["카드","불필요"]],
       ssh:null,
@@ -565,7 +576,7 @@
     {
       id:"railway", name:"Railway", tag:"whoami", role:"무료 컨테이너 · 월 $5 크레딧",
       state:"ok", stateText:"가동 중",
-      checked:"12-21 00:40 Docker 이미지 배포 완료 · whoami-production-5fac6db3.up.railway.app",
+      checked:"12-23 00:14 KST HTTP 200 확인 · 12-21 00:40 Docker 이미지 배포 완료 · whoami-production-5fac6db3.up.railway.app",
       spec:[["CPU","1 vCPU"],["RAM","0.5 GB"],["무료","매월 $5 크레딧"],["슬립","5~10분"]],
       access:[["주소","whoami-production-5fac6db3.up.railway.app"],["대시보드","railway.com"],["서비스","whoami (Docker)"],["카드","불필요"]],
       ssh:null,
@@ -576,7 +587,7 @@
     {
       id:"strawberry", name:"strawberry-server", tag:"Cloudflare Workers + D1", role:"내 API 서버 · 24시간", openAccess:true,
       state:"ok", stateText:"정상",
-      checked:"12-21 00:15 /health 200 OK",
+      checked:"12-23 00:14 KST /health 200 OK",
       spec:[["요청","10만/일"],["저장","D1 5 GB"],["DB","kv·notes·logs·files"],["버전","v1.1.0 라이브"]],
       access:[["주소","strawberry-server.buriburiyejun.workers.dev"],["인증","Bearer API_TOKEN"],["실행","/exec → strawberry-runner"],["시험","v1.2.0 미배포"]],
       ssh:null,
@@ -1028,7 +1039,7 @@
   /* ------------------------------------------------------------- handoff */
   function handoffText(){
     var lines = [];
-    lines.push("[내 서버 요약 · 2026-12-15 기준 · 비밀번호·토큰·이메일 제외]");
+    lines.push("[내 서버 요약 · 2026-12-23 기준 · 비밀번호·토큰·이메일 제외]");
     lines.push("모두 카드 등록 없는 무료 티어. 작업 설계·배포 명령을 이 스펙에 맞춰 주세요.");
     lines.push("");
     SERVERS.forEach(function(s, i){
@@ -1047,7 +1058,7 @@
     lines.push("  GET /health (공개) · GET /stats · GET/PUT/DELETE /kv/:key · GET/POST /notes · GET /logs");
     lines.push("  POST /exec {mode:'shell_cmd'|'python_script', cmd|script} → GET /exec/:task_id 로 결과(완료까지 10~40초)");
     lines.push("  실행은 GitHub Actions(strawberry-runner, Ubuntu)에서 돌고 출력은 16KB까지 저장");
-    lines.push("제약: Wispbyte 512MB / KataBump 308MB / Alwaysdata 256MB — 무거운 브라우저·크롤링은 Altare 1·2호기(4GiB)로");
+    lines.push("제약: Alwaysdata 256MB / Wispbyte 512MB(일시정지) / KataBump 308MB(만료 추정) — 무거운 작업은 Lightning AI Studio(4코어·15GiB, 온디맨드) 또는 InstaBox(8GiB, 유휴 시 자동 정지), 24시간 상시는 Altare 1호기·IBM LinuxONE(120일)로");
     lines.push("금지: 비밀번호·토큰을 코드나 저장소에 하드코딩하지 말 것");
     return lines.join("\n");
   }
