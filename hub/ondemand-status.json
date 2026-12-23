@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-12-23T11:33:04Z",
+  "commander": {
+    "ok": true,
+    "ms": 5027,
+    "host": "8a2e590c-48a0-4420-aaae-01893e0399a8",
+    "rc": 0,
+    "error": null
+  },
+  "worker": {
+    "ok": true,
+    "ms": 3047,
+    "studio": "ondemand-worker",
+    "status": "Stopped",
+    "machine": null,
+    "auto_sleep": true,
+    "error": null
+  }
+}

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a0d12" media="(prefers-color-scheme: dark)" />
+<meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+<meta name="color-scheme" content="dark light" />
+<title>온디맨드 오케스트레이터 · 상시 지휘관 + 고성능 워커</title>
+<meta name="description" content="Altare 1호기(상시 지휘관)와 Lightning AI(온디맨드 워커)의 상태를 한 화면에서 보고, 깨우기·재우기·무거운 작업 보내기 명령을 복사하는 경량 컨트롤 패널." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>" />
+<style>
+  :root{
+    --bg:#0a0d12; --card:#121924; --card2:#16202d;
+    --line:#22303f; --line2:#2c3d50; --txt:#e8eef6; --dim:#93a4b8; --dim2:#6b7d90;
+    --accent:#7cf5c8; --accent2:#6aa9ff; --warn:#ffb86b; --bad:#ff7a85;
+    --radius:15px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --card2:#eef3f9;
+      --line:#d7e0ea; --line2:#c3d0de; --txt:#0f1722; --dim:#4a5a6b; --dim2:#7c8b9b;
+      --accent:#0c8a63; --accent2:#2b6fd6; --warn:#a35a00; --bad:#c0384a;
+    }
+    body{background:radial-gradient(900px 420px at 80% -12%, #dceaf7 0%, transparent 62%),
+                    radial-gradient(700px 380px at -12% 6%, #e3e9f7 0%, transparent 58%), var(--bg)}
+    .topbar{background:rgba(244,247,251,.88)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(246,250,255,.96))}
+    .specs div, .cmdbox, .job-input, select{background:rgba(15,23,34,.04)}
+    .state{background:rgba(15,23,34,.05)}
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(900px 420px at 80% -12%, #16303f 0%, transparent 62%),
+               radial-gradient(700px 380px at -12% 6%, #1a2740 0%, transparent 58%), var(--bg);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.5;
+    font-size:14px; padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  }
+  a{color:var(--accent2);text-decoration:none}
+  code,pre{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:560px;margin:0 auto;padding:0 13px}
+
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    background:rgba(10,13,18,.86);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .topbar .row{display:flex;align-items:center;gap:9px;min-height:52px}
+  .brand{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .brand b{font-size:15px;letter-spacing:-.01em}
+  .brand span{font-size:11px;color:var(--dim2)}
+  .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
+    padding:5px 9px;font-size:11px;font-weight:700;color:var(--dim);background:rgba(22,32,45,.8);white-space:nowrap}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
+  .chip.ok{color:var(--accent);border-color:rgba(124,245,200,.35);background:rgba(124,245,200,.08)}
+  .chip.ok .dot{background:var(--accent);box-shadow:0 0 8px rgba(124,245,200,.7)}
+  .chip.bad{color:var(--bad);border-color:rgba(255,122,133,.35);background:rgba(255,122,133,.08)}
+  .chip.bad .dot{background:var(--bad)}
+  .chip.warn{color:var(--warn);border-color:rgba(255,184,107,.35);background:rgba(255,184,107,.08)}
+  .chip.warn .dot{background:var(--warn)}
+
+  .view{padding-top:14px}
+  .lead{font-size:12.5px;color:var(--dim);margin:0 0 12px}
+  .lead b{color:var(--txt)}
+
+  .card{background:linear-gradient(180deg,rgba(22,32,45,.92),rgba(18,25,36,.92));border:1px solid var(--line);
+    border-radius:var(--radius);padding:13px;margin-bottom:11px}
+  .card h3{font-size:14.5px;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+  .card .sub{font-size:11.5px;color:var(--dim2);margin:3px 0 0}
+  .card .body{margin-top:10px}
+
+  .srv{position:relative;overflow:hidden}
+  .srv::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--top,var(--dim2))}
+  .srv[data-state="ok"]::before{--top:var(--accent)}
+  .srv[data-state="warn"]::before{--top:var(--warn)}
+  .srv[data-state="off"]::before{--top:var(--dim2)}
+  .srv-head{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .srv-head .ttl{flex:1 1 auto;min-width:0}
+  .srv-head .ttl h3{font-size:14.5px}
+  .srv-head .role{font-size:11px;color:var(--dim2);margin-top:2px}
+  .state{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;white-space:nowrap;
+    border:1px solid var(--line2);color:var(--dim);background:rgba(10,13,18,.6)}
+  .state.ok{color:var(--accent);border-color:rgba(124,245,200,.35)}
+  .state.warn{color:var(--warn);border-color:rgba(255,184,107,.35)}
+  .state.off{color:var(--dim2)}
+
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:11px}
+  .specs div{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:9px;padding:6px 8px;min-width:0}
+  .specs .k{font-size:10px;color:var(--dim2);display:block}
+  .specs .v{font-size:12px;font-weight:700;overflow-wrap:anywhere}
+
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .btn{background:rgba(124,245,200,.12);border:1px solid rgba(124,245,200,.35);color:var(--accent);
+    border-radius:11px;padding:11px 12px;font-size:13px;font-weight:800;min-height:46px;display:flex;align-items:center;
+    justify-content:center;gap:6px;cursor:pointer;flex:1 1 100%}
+  .btn:active{transform:scale(.985)}
+  .btn.blue{background:rgba(106,169,255,.13);border-color:rgba(106,169,255,.4);color:var(--accent2)}
+  .btn.ghost{background:transparent;border-color:var(--line2);color:var(--dim)}
+  .btn.warn{background:rgba(255,184,107,.12);border-color:rgba(255,184,107,.4);color:var(--warn)}
+  .btn.small{min-height:38px;padding:8px 10px;font-size:12px;flex:0 1 auto}
+  .btn.grow{flex:1 1 auto}
+  .btn:disabled{opacity:.45;cursor:default}
+
+  label.fld{display:block;font-size:11px;color:var(--dim2);margin:10px 0 4px}
+  .job-input{width:100%;min-height:74px;resize:vertical;border:1px solid var(--line2);border-radius:10px;
+    background:rgba(10,13,18,.5);color:var(--txt);padding:9px 10px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+  .row2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  select{background:rgba(10,13,18,.5);color:var(--txt);border:1px solid var(--line2);border-radius:9px;
+    padding:8px 9px;font-size:12px;font-weight:700}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+
+  .cmdbox{margin-top:10px;background:rgba(10,13,18,.55);border:1px dashed var(--line2);border-radius:11px;
+    padding:10px 11px;font-size:12px;white-space:pre-wrap;word-break:break-all;color:var(--txt);min-height:44px}
+  .cmdbox:empty::before{content:"명령이 여기에 만들어져요";color:var(--dim2)}
+  .hint{font-size:11px;color:var(--dim2);margin-top:7px}
+  .kbd{font-family:ui-monospace,Menlo,monospace;background:rgba(106,169,255,.12);color:var(--accent2);
+    border-radius:5px;padding:1px 5px;font-size:11px}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));
+    background:rgba(22,32,45,.96);border:1px solid rgba(124,245,200,.4);color:var(--accent);
+    padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;
+    transition:opacity .18s ease;z-index:50;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .toast.show{opacity:1}
+  .toast.bad{background:rgba(255,122,133,.16);border-color:rgba(255,122,133,.4);color:var(--bad)}
+
+  footer{font-size:11px;color:var(--dim2);margin-top:14px;line-height:1.7}
+  footer code{color:var(--dim)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap row">
+    <div class="brand">
+      <b>⚡ 온디맨드 오케스트레이터</b>
+      <span>상시 지휘관 Altare 1호기 + 온디맨드 워커 Lightning AI</span>
+    </div>
+    <span class="chip" id="stampChip"><span class="dot"></span><span id="stampTxt">상태 확인 중…</span></span>
+  </div>
+</header>
+
+<main class="wrap view">
+  <p class="lead"><b>진짜 작업이 들어올 때만</b> 공식 SDK로 워커를 깨우고, 끝나면 바로 재워요. (keep-alive 없음)</p>
+  <p class="hint" style="margin:-6px 0 12px">📄 GitHub Pages 정적 배포본 — 상태는 마지막 발행 스냅숏이고, 버튼은 <b>명령을 복사</b>만 해요(서버 실행 없음). 복사한 명령을 Mac 터미널이나 딸기 채팅에 붙여넣으면 돼요.</p>
+
+  <!-- ① 상태 카드 -->
+  <section class="card srv" id="cmdCard" data-state="off">
+    <div class="srv-head">
+      <div class="ttl">
+        <h3>🛰️ Altare 1호기 <span style="font-weight:500;color:var(--dim2);font-size:11.5px">상시 지휘관</span></h3>
+        <div class="role">가벼운 일 · 상태 점검 · 작업 분배 · 24시간 상시</div>
+      </div>
+      <span class="state off" id="cmdState">확인 중</span>
+    </div>
+    <div class="specs">
+      <div><span class="k">사양</span><span class="v">4 GiB · 1.25 vCPU · 15 GiB</span></div>
+      <div><span class="k">접속</span><span class="v">Alwaysdata 점프 → SSH</span></div>
+      <div><span class="k">응답</span><span class="v" id="cmdMs">—</span></div>
+      <div><span class="k">호스트</span><span class="v" id="cmdHost">—</span></div>
+    </div>
+  </section>
+
+  <section class="card srv" id="wrkCard" data-state="off">
+    <div class="srv-head">
+      <div class="ttl">
+        <h3>⚡ Lightning AI <span style="font-weight:500;color:var(--dim2);font-size:11.5px">온디맨드 워커</span></h3>
+        <div class="role"><code>ondemand-worker</code> · 무거운 렌더·빌드·크롤링</div>
+      </div>
+      <span class="state off" id="wrkState">확인 중</span>
+    </div>
+    <div class="specs">
+      <div><span class="k">사양</span><span class="v">4 vCPU · 15 GiB · 387 GB</span></div>
+      <div><span class="k">과금</span><span class="v">Free Studio ($0)</span></div>
+      <div><span class="k">절전</span><span class="v">10분 유휴 auto sleep</span></div>
+      <div><span class="k">기동 시간</span><span class="v">~2분 (실측 116초)</span></div>
+    </div>
+  </section>
+
+  <div class="btnrow">
+    <button class="btn ghost small grow" id="btnStatus" type="button">🔄 상태 새로고침</button>
+  </div>
+  <p class="hint">새로고침은 상태 파일(<code>ondemand-status.json</code> · 로컬은 <code>status.json</code>)을 다시 읽어요. 최신 상태는 Mac에서 <span class="kbd">python3 work/ondemand-orchestrator/dispatch.py status</span> 실행 후 다시 배포하면 갱신돼요.</p>
+
+  <!-- ② 컨트롤 -->
+  <section class="card" style="margin-top:12px">
+    <h3>🎛️ 빠른 동작</h3>
+    <div class="sub">버튼을 누르면 실행 명령이 아래 상자에 만들어지고 클립보드에 복사돼요.</div>
+    <div class="body">
+      <div class="btnrow">
+        <button class="btn" id="btnWake" type="button">⚡ 깨우기 — Studio.start()</button>
+      </div>
+      <div class="btnrow">
+        <button class="btn warn" id="btnSleep" type="button">😴 재우기 — Studio.stop()</button>
+      </div>
+
+      <label class="fld" for="jobCmd">무거운 작업 보내기 — 할 일(명령)</label>
+      <textarea class="job-input" id="jobCmd" placeholder="예: ffmpeg -y -f lavfi -i testsrc=size=1080x1920:rate=30 -t 3 -c:v libx264 -preset veryfast -crf 20 /tmp/probe.mp4"></textarea>
+      <div class="row2">
+        <label class="sr" for="jobWeight">분류</label>
+        <select id="jobWeight">
+          <option value="heavy">heavy — 워커로</option>
+          <option value="auto" selected>auto — 자동 분류</option>
+          <option value="light">light — 지휘관에서</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="jobDry" /> DRY_RUN (깨우지 않고 흐름만)</label>
+      </div>
+      <div class="btnrow" style="margin-top:10px">
+        <button class="btn blue" id="btnDispatch" type="button">🔥 무거운 작업 보내기</button>
+      </div>
+
+      <div class="cmdbox" id="cmdOut" role="status" aria-live="polite"></div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="btn ghost small grow" id="btnCopy" type="button">📋 명령 복사</button>
+        <button class="btn ghost small" id="btnClear" type="button">지우기</button>
+      </div>
+      <p class="hint">복사한 명령은 Mac 터미널, 또는 딸기 채팅에 그대로 붙여넣으면 실행돼요. 정적 페이지에서는 복사만 되고, 실행은 터미널·딸기가 해요.
+        비밀값(키·비밀번호)은 이 화면과 명령에 들어가지 않아요 — 실행 환경의 <code>vault</code>가 이름으로 주입해요.</p>
+    </div>
+  </section>
+
+  <footer>
+    <a href="./">← 딸기 통합 허브</a> · <a href="./servers.html">🖥️ 서버 콘솔</a><br />
+    <b>Mac에서 로컬로 열기</b>: <code>python3 work/ondemand-orchestrator/web/serve.py</code> (아이폰은 <code>--lan</code>)<br />
+    상태 파일: <code>hub/ondemand-status.json</code> (= <code>work/ondemand-orchestrator/web/status.json</code>) · 로그: <code>work/ondemand-orchestrator/logs/</code>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  function toast(msg, bad){
+    var t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (bad ? " bad" : "");
+    clearTimeout(t._tm);
+    t._tm = setTimeout(function(){ t.className = "toast"; }, 1800);
+  }
+
+  function copyText(txt){
+    if(!txt){ toast("먼저 명령을 만들어요", true); return; }
+    var done = function(){ toast("명령을 복사했어요 ✓"); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+    } else { fallbackCopy(txt, done); }
+  }
+  function fallbackCopy(txt, done){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    try { document.execCommand("copy"); done(); } catch(e){ toast("복사가 막혔어요 — 길게 눌러 복사하세요", true); }
+    document.body.removeChild(ta);
+  }
+  function shellQuote(s){
+    return "'" + String(s).replace(/'/g, "'\\''") + "'";
+  }
+
+  // ── 상태 렌더 ─────────────────────────────────────────────
+  var STATIC = false;   // 허브 정적 배포본(ondemand-status.json)에서 읽었는지
+  function setState(cardId, stateId, txt, cls, detail){
+    var card = $(cardId), st = $(stateId);
+    card.setAttribute("data-state", cls === "ok" ? "ok" : (cls === "warn" ? "warn" : "off"));
+    st.className = "state " + (cls || "off");
+    st.textContent = txt || "—";
+    if(detail) detail();
+  }
+
+  function renderStatus(s){
+    var c = (s && s.commander) || {}, w = (s && s.worker) || {};
+    // 지휘관
+    if(c.ok){
+      setState("cmdCard","cmdState","온라인","ok");
+      $("cmdMs").textContent = (c.ms != null ? c.ms + " ms" : "—");
+      $("cmdHost").textContent = c.host ? String(c.host).slice(0,18) : "—";
+    } else {
+      setState("cmdCard","cmdState","응답 없음","bad");
+      $("cmdMs").textContent = "—"; $("cmdHost").textContent = "—";
+    }
+    // 워커
+    var ws = String(w.status || "").toLowerCase();
+    if(!w.ok || !w.status){
+      setState("wrkCard","wrkState","확인 불가","bad");
+    } else if(ws === "running"){
+      setState("wrkCard","wrkState","실행 중 · Running","ok");
+    } else if(ws === "pending" || ws === "starting"){
+      setState("wrkCard","wrkState","깨우는 중 · Pending","warn");
+    } else if(ws === "stopping"){
+      setState("wrkCard","wrkState","재우는 중 · Stopping","warn");
+    } else if(ws === "stopped"){
+      setState("wrkCard","wrkState","절전 · Stopped","off");
+    } else {
+      setState("wrkCard","wrkState", w.status, "off");
+    }
+    // 시각
+    if(s && s.generated_at){
+      var d = new Date(s.generated_at);
+      var k = isNaN(d) ? s.generated_at : d.toLocaleString("ko-KR", {hour12:false});
+      $("stampTxt").textContent = "마지막 갱신 " + k + (STATIC ? " · 발행 스냅숏" : "");
+      $("stampChip").className = "chip ok";
+    } else {
+      $("stampTxt").textContent = "상태 없음";
+    }
+  }
+
+  function loadStatus(){
+    // 허브 정적 배포본은 ondemand-status.json, 로컬 serve.py 는 status.json → 순서대로 시도
+    var urls = ["./ondemand-status.json?t=" + Date.now(), "./status.json?t=" + Date.now()];
+    var i = 0;
+    function fail(){
+      $("stampTxt").textContent = "상태 파일 없음";
+      $("stampChip").className = "chip warn";
+      setState("cmdCard","cmdState","확인 필요","warn");
+      setState("wrkCard","wrkState","확인 필요","warn");
+    }
+    function next(){
+      if(i >= urls.length){ fail(); return; }
+      var u = urls[i++];
+      fetch(u, {cache:"no-store"})
+        .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(s){ STATIC = u.indexOf("ondemand-status.json") !== -1; renderStatus(s); })
+        .catch(next);
+    }
+    next();
+  }
+
+  // ── 명령 생성 ─────────────────────────────────────────────
+  var BASE = "python3 work/ondemand-orchestrator/";
+  function setCmd(txt){
+    $("cmdOut").textContent = txt;
+    copyText(txt);
+  }
+
+  $("btnStatus").addEventListener("click", function(){ loadStatus(); toast("상태를 다시 읽었어요"); });
+  $("btnWake").addEventListener("click", function(){
+    setCmd("cd ~ && " + BASE + "lightning_ctl.py wake");
+  });
+  $("btnSleep").addEventListener("click", function(){
+    setCmd("cd ~ && " + BASE + "lightning_ctl.py sleep");
+  });
+  $("btnDispatch").addEventListener("click", function(){
+    var cmd = $("jobCmd").value.trim();
+    if(!cmd){ toast("할 일(명령)을 먼저 적어 주세요", true); $("jobCmd").focus(); return; }
+    var weight = $("jobWeight").value;
+    var dry = $("jobDry").checked;
+    var line = (dry ? "DRY_RUN=1 " : "") + BASE + "dispatch.py submit " + shellQuote(cmd) +
+               " --weight " + weight;
+    setCmd(line);
+  });
+  $("btnCopy").addEventListener("click", function(){ copyText($("cmdOut").textContent); });
+  $("btnClear").addEventListener("click", function(){ $("cmdOut").textContent = ""; });
+
+  loadStatus();
+})();
+</script>
+</body>
+</html>
