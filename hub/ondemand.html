@@ -16,19 +16,6 @@
     --accent:#7cf5c8; --accent2:#6aa9ff; --warn:#ffb86b; --bad:#ff7a85;
     --radius:15px;
   }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#f4f7fb; --card:#ffffff; --card2:#eef3f9;
-      --line:#d7e0ea; --line2:#c3d0de; --txt:#0f1722; --dim:#4a5a6b; --dim2:#7c8b9b;
-      --accent:#0c8a63; --accent2:#2b6fd6; --warn:#a35a00; --bad:#c0384a;
-    }
-    body{background:radial-gradient(900px 420px at 80% -12%, #dceaf7 0%, transparent 62%),
-                    radial-gradient(700px 380px at -12% 6%, #e3e9f7 0%, transparent 58%), var(--bg)}
-    .topbar{background:rgba(244,247,251,.88)}
-    .card{background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(246,250,255,.96))}
-    .specs div, .cmdbox, .job-input, select{background:rgba(15,23,34,.04)}
-    .state{background:rgba(15,23,34,.05)}
-  }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
@@ -46,12 +33,12 @@
 
   .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     background:rgba(10,13,18,.86);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-  .topbar .row{display:flex;align-items:center;gap:9px;min-height:52px}
-  .brand{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+  .topbar .row{display:flex;align-items:center;gap:6px 9px;min-height:52px;flex-wrap:wrap;padding:4px 0}
+  .brand{display:flex;flex-direction:column;min-width:140px;flex:1 1 auto}
   .brand b{font-size:15px;letter-spacing:-.01em}
   .brand span{font-size:11px;color:var(--dim2)}
   .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;
-    padding:5px 9px;font-size:11px;font-weight:700;color:var(--dim);background:rgba(22,32,45,.8);white-space:nowrap}
+    padding:5px 9px;font-size:11px;font-weight:700;color:var(--dim);background:rgba(22,32,45,.8);white-space:nowrap;flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--dim2);flex:0 0 auto}
   .chip.ok{color:var(--accent);border-color:rgba(124,245,200,.35);background:rgba(124,245,200,.08)}
   .chip.ok .dot{background:var(--accent);box-shadow:0 0 8px rgba(124,245,200,.7)}
@@ -127,6 +114,23 @@
   footer{font-size:11px;color:var(--dim2);margin-top:14px;line-height:1.7}
   footer code{color:var(--dim)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+  /* 라이트 모드 오버라이드 — 기본(다크) 규칙 뒤에 와야 적용됨 */
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f4f7fb; --card:#ffffff; --card2:#eef3f9;
+      --line:#d7e0ea; --line2:#c3d0de; --txt:#0f1722; --dim:#4a5a6b; --dim2:#7c8b9b;
+      --accent:#0c8a63; --accent2:#2b6fd6; --warn:#a35a00; --bad:#c0384a;
+    }
+    body{background:radial-gradient(900px 420px at 80% -12%, #dceaf7 0%, transparent 62%),
+                    radial-gradient(700px 380px at -12% 6%, #e3e9f7 0%, transparent 58%), var(--bg)}
+    .topbar{background:rgba(244,247,251,.88)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.96), rgba(246,250,255,.96))}
+    .specs div, .cmdbox, .job-input, select{background:rgba(15,23,34,.04)}
+    .state{background:rgba(15,23,34,.05)}
+    .chip{background:rgba(15,23,34,.05)}
+    .toast{background:rgba(255,255,255,.98); box-shadow:0 6px 24px rgba(15,23,34,.18)}
+  }
 </style>
 </head>
 <body>
@@ -298,8 +302,10 @@
     // 시각
     if(s && s.generated_at){
       var d = new Date(s.generated_at);
-      var k = isNaN(d) ? s.generated_at : d.toLocaleString("ko-KR", {hour12:false});
-      $("stampTxt").textContent = "마지막 갱신 " + k + (STATIC ? " · 발행 스냅숏" : "");
+      var k = isNaN(d) ? s.generated_at :
+        ("0" + (d.getMonth() + 1)).slice(-2) + "." + ("0" + d.getDate()).slice(-2) + " " +
+        ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+      $("stampTxt").textContent = (STATIC ? "발행 스냅숏 · " : "마지막 갱신 ") + k;
       $("stampChip").className = "chip ok";
     } else {
       $("stampTxt").textContent = "상태 없음";
