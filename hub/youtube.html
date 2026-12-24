@@ -144,6 +144,62 @@
   .studio .src{margin:8px 0 0;font-size:10.5px;color:var(--dim2)}
   .studio .raw{margin-top:8px;font-size:11px;color:var(--dim);white-space:pre-wrap;word-break:break-word;
     background:var(--card3);border:1px solid var(--line);border-radius:10px;padding:9px;max-height:180px;overflow:auto}
+  /* 스튜디오 실측 — 구조화 */
+  .studio .st-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);background:var(--card3);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .studio .st-h{font-size:12px;font-weight:900;color:var(--dim);letter-spacing:.01em;margin:12px 2px 7px}
+  .studio .st-card{background:var(--card3);border:1px solid var(--line);border-radius:13px;padding:11px 11px 10px;margin-bottom:8px;min-width:0}
+  .studio .st-vids{display:grid;grid-template-columns:1fr;gap:0}
+  @media(min-width:700px){ .studio .st-vids{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .studio .st-vids .st-card{margin-bottom:0} }
+  .st-chead{display:flex;align-items:center;gap:7px;min-width:0}
+  .st-tx{min-width:0;flex:1 1 auto}
+  .st-tx b{display:block;font-size:12.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-tx span{display:block;font-size:10px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-open{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:1px solid var(--line2);background:var(--card2);display:grid;place-items:center;font-size:12px;color:var(--dim)}
+  .st-stay{margin-top:9px}
+  .st-stay-l{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;font-variant-numeric:tabular-nums}
+  .st-stay-l .keep{color:var(--good)} .st-stay-l .swipe{color:var(--bad)}
+  .st-stay-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.07);margin-top:5px}
+  .st-stay-bar i{display:block;height:100%}
+  .st-stay-bar i.keep{background:linear-gradient(90deg,var(--good),#4bd6a8)}
+  .st-stay-bar i.swipe{background:linear-gradient(90deg,#ff8a95,var(--bad))}
+  .st-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:9px}
+  .st-k{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:6px 7px;min-width:0}
+  .st-k .v{font-size:14px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-k .k{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-k.good .v{color:var(--good)}
+  .st-mini{font-size:10px;color:var(--dim2);margin-top:6px}
+  .st-sub{font-size:10.5px;font-weight:800;color:var(--dim);margin-top:10px}
+  .st-sub.gap{margin-top:8px}
+  .st-bar-row{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:6px;align-items:center;margin-top:5px;font-size:10.5px}
+  .st-bar-row .n{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-bar-row .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+  .st-track{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;min-width:0}
+  .st-track.thin{height:4px}
+  .st-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),#8fc4ff)}
+  .st-track.thin i.b28{background:var(--accent2)}
+  .st-track.thin i.b7{background:var(--good)}
+  .st-line{font-size:10.5px;color:var(--dim);margin-top:6px;overflow-wrap:anywhere;line-height:1.5}
+  .st-line b{color:var(--dim2);font-weight:800}
+  .st-pend{margin-top:8px;font-size:10.5px;color:var(--warn);background:rgba(255,184,107,.08);border:1px dashed rgba(255,184,107,.35);border-radius:8px;padding:5px 8px}
+  .st-subrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .st-subrow .st-sub{margin-top:0}
+  .st-legend{display:inline-flex;align-items:center;font-size:9.5px;color:var(--dim2);white-space:nowrap}
+  .st-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 3px 0 6px}
+  .st-legend i.b28{background:var(--accent2)}
+  .st-legend i.b7{background:var(--good)}
+  .st-age,.st-country{display:grid;grid-template-columns:50px minmax(0,1fr) 48px;gap:6px;align-items:center;margin-top:6px;font-size:10.5px;min-width:0}
+  .st-country{grid-template-columns:62px minmax(0,1fr) 62px}
+  .st-age .n,.st-country .n{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-dual{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .st-vals{text-align:right;line-height:1.25;font-variant-numeric:tabular-nums}
+  .st-vals b{display:block;font-size:11px;color:var(--accent2)}
+  .st-vals small{display:block;font-size:9.5px;color:var(--good);white-space:nowrap}
+  .st-chips{margin-top:9px}
+  .st-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:10px}
+  .st-fact{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;min-width:0}
+  .st-fact .k{font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .st-fact .v{font-size:11.5px;font-weight:800;letter-spacing:-.01em;margin-top:1px;overflow-wrap:anywhere;line-height:1.35}
+  .st-fact .s{font-size:9.5px;color:var(--dim);margin-top:1px;overflow-wrap:anywhere}
 
   /* tabs */
   .tabs{position:sticky;top:calc(var(--topbar) + env(safe-area-inset-top));z-index:20;margin-top:16px;
@@ -264,6 +320,7 @@
       --warn:#a35a00;
     }
     :root:not([data-theme="dark"]) .bar{background:rgba(15,23,34,.08)}
+    :root:not([data-theme="dark"]) .st-track, :root:not([data-theme="dark"]) .st-stay-bar{background:rgba(15,23,34,.09)}
     :root:not([data-theme="dark"]) .tab.active{color:#fff}
     :root:not([data-theme="dark"]) .tab.active .cnt{color:#fff;background:rgba(0,0,0,.18)}
     :root:not([data-theme="dark"]) .rank:nth-child(1) .no{color:#b8860b}
@@ -281,6 +338,7 @@
     --warn:#a35a00;
   }
   :root[data-theme="light"] .bar{background:rgba(15,23,34,.08)}
+  :root[data-theme="light"] .st-track, :root[data-theme="light"] .st-stay-bar{background:rgba(15,23,34,.09)}
   :root[data-theme="light"] .tab.active{color:#fff}
   :root[data-theme="light"] .tab.active .cnt{color:#fff;background:rgba(0,0,0,.18)}
   :root[data-theme="light"] .rank:nth-child(1) .no{color:#b8860b}
@@ -632,7 +690,7 @@
     var box = $("studioBody");
     box.textContent = "";
     var sm = d.studioMetrics;
-    if (!sm) {
+    if (!sm || !sm.videos || !sm.videos.length) {
       var wait = el("div", "wait");
       wait.appendChild(el("div", "ic", "📡"));
       var wtx = el("div");
@@ -651,14 +709,203 @@
       box.appendChild(el("p", "src", "준비되면 downloads/yjun-studio-retention-2026-12-24.md 실측을 읽어 여기에 자동으로 표시합니다."));
       return;
     }
-    var info = el("div", "wait");
-    info.appendChild(el("div", "ic", "✅"));
-    var itx = el("div");
-    itx.appendChild(el("b", null, "실측 파일 연결됨"));
-    itx.appendChild(el("p", null, (sm.source || "") + " · " + (sm.fetchedAt || "")));
-    info.appendChild(itx);
-    box.appendChild(info);
-    if (sm.rawExcerpt) box.appendChild(el("div", "raw", sm.rawExcerpt));
+    // 기준 메타
+    var meta = el("div", "st-meta");
+    meta.appendChild(el("span", null, "✅"));
+    meta.appendChild(el("span", null, "실측 " + (sm.measuredAt || "") + " · 영상별 '게시 이후' 기준"));
+    box.appendChild(meta);
+
+    function pnum(x){ var n = Number(x || 0); return (Math.round(n * 10) / 10).toFixed(1) + "%"; }
+
+    // ── 영상별 ──
+    box.appendChild(el("div", "st-h", "영상별 참여도 (Shorts 피드 노출 기준 · 게시 이후)"));
+    var vids = el("div", "st-vids");
+    sm.videos.forEach(function(v){
+      var c = el("div", "st-card");
+      var head = el("div", "st-chead");
+      var isKo = /[가-힣]/.test(v.key || "");
+      head.appendChild(el("span", "badge " + (isKo ? "ko" : "en"), isKo ? "KO" : "EN"));
+      var t = el("div", "st-tx");
+      t.appendChild(el("b", null, (v.key || "") + " · " + (v.topic || "")));
+      t.appendChild(el("span", null, (v.videoId || "") + " · " + (v.publishedNote || "") + (v.measuredClock ? " · 측정 " + v.measuredClock : "")));
+      head.appendChild(t);
+      var open = el("a", "st-open", "↗");
+      open.href = v.url || ("https://www.youtube.com/watch?v=" + v.videoId);
+      open.target = "_blank"; open.rel = "noopener"; open.title = "YouTube에서 열기";
+      head.appendChild(open);
+      c.appendChild(head);
+
+      // 계속 시청함 vs 이탈함
+      var stayed = Number(v.stayedPct || 0), swiped = Number(v.swipedPct || 0);
+      var sb = el("div", "st-stay");
+      var sl = el("div", "st-stay-l");
+      sl.appendChild(el("span", "keep", "계속 시청함 " + pnum(stayed)));
+      sl.appendChild(el("span", "swipe", "이탈함 " + pnum(swiped)));
+      sb.appendChild(sl);
+      var sbar = el("div", "st-stay-bar");
+      var fk = document.createElement("i"); fk.className = "keep"; fk.style.width = Math.min(Math.max(stayed, 0), 100).toFixed(1) + "%";
+      var fs = document.createElement("i"); fs.className = "swipe"; fs.style.width = Math.min(Math.max(swiped, 0), 100).toFixed(1) + "%";
+      sbar.appendChild(fk); sbar.appendChild(fs);
+      sb.appendChild(sbar);
+      c.appendChild(sb);
+
+      // KPI 6칸
+      var kg = el("div", "st-kpis");
+      function kpi(k, val, cls){
+        var x = el("div", "st-k" + (cls ? " " + cls : ""));
+        x.appendChild(el("div", "v", val));
+        x.appendChild(el("div", "k", k));
+        kg.appendChild(x);
+      }
+      kpi("조회수", num(v.views));
+      kpi("유효 조회수", num(v.validViews));
+      kpi("구독자 증감", (Number(v.subsDelta || 0) > 0 ? "+" : "") + num(v.subsDelta), Number(v.subsDelta || 0) > 0 ? "good" : "");
+      kpi("AVD", v.avd || "-");
+      kpi("평균 조회율", pnum(v.avgViewPct));
+      kpi("시청 시간", v.watchHours != null ? v.watchHours + "h" : "-");
+      c.appendChild(kg);
+      c.appendChild(el("div", "st-mini", "좋아요 " + num(v.likes) + " · 공유 " + num(v.shares) + (v.comments != null ? " · 댓글 " + num(v.comments) : "")));
+
+      // 트래픽 소스
+      var tr = v.trafficSources || [];
+      if (tr.length) {
+        c.appendChild(el("div", "st-sub", "트래픽 소스"));
+        var main = tr.filter(function(x){ return Number(x.pct || 0) >= 0.5; });
+        var restSum = tr.filter(function(x){ return Number(x.pct || 0) < 0.5; }).reduce(function(s, x){ return s + Number(x.pct || 0); }, 0);
+        if (restSum > 0) main.push({name: "그 외", pct: Math.round(restSum * 10) / 10});
+        main.forEach(function(s){
+          var row = el("div", "st-bar-row");
+          row.appendChild(el("span", "n", s.name));
+          var track = el("div", "st-track");
+          var fill = document.createElement("i");
+          fill.style.width = Math.max(Number(s.pct || 0), 1.2).toFixed(1) + "%";
+          track.appendChild(fill); row.appendChild(track);
+          row.appendChild(el("span", "v", pnum(s.pct)));
+          c.appendChild(row);
+        });
+      }
+
+      // 기기
+      if (v.devices && v.devices.length) {
+        var dv = el("div", "st-line");
+        dv.appendChild(el("b", null, "기기 "));
+        dv.appendChild(document.createTextNode(v.devices.map(function(x){ return x.name + " " + pnum(x.pct); }).join(" · ")));
+        c.appendChild(dv);
+      }
+      // 검색어
+      if (v.searchTerms && v.searchTerms.length) {
+        var terms = v.searchTerms.slice(0, 3).map(function(x){ return x.term + " " + pnum(x.pct).replace(".0%", "%"); });
+        var tl = el("div", "st-line");
+        tl.appendChild(el("b", null, "검색어 "));
+        tl.appendChild(document.createTextNode(terms.join(" · ") + (v.searchTerms.length > 3 ? " 외 " + (v.searchTerms.length - 3) + "개" : "")));
+        c.appendChild(tl);
+      }
+      // 시청 지속 시간 그래프 (집계 중)
+      var rg = el("div", "st-pend");
+      rg.textContent = "📉 시청 지속 시간 그래프: " + ((v.retentionGraph && v.retentionGraph.label) || "집계 중(최대 2일)");
+      c.appendChild(rg);
+
+      vids.appendChild(c);
+    });
+    box.appendChild(vids);
+
+    // ── 채널 시청자층 ──
+    var aud = sm.audience || {};
+    box.appendChild(el("div", "st-h", "채널 시청자층"));
+    var ac = el("div", "st-card");
+
+    if (aud.age && aud.age.buckets && aud.age.buckets.length) {
+      var ah = el("div", "st-subrow");
+      ah.appendChild(el("span", "st-sub", "연령대 (조회수)"));
+      var lg = el("span", "st-legend");
+      lg.appendChild(el("i", "b28")); lg.appendChild(document.createTextNode("28일"));
+      lg.appendChild(el("i", "b7")); lg.appendChild(document.createTextNode("7일"));
+      ah.appendChild(lg);
+      ac.appendChild(ah);
+      var maxA = Math.max.apply(null, aud.age.buckets.map(function(b){
+        return Math.max(Number(aud.age.d28[b] || 0), Number(aud.age.d7[b] || 0));
+      }).concat([1]));
+      aud.age.buckets.forEach(function(b){
+        var v28 = Number(aud.age.d28[b] || 0), v7 = Number(aud.age.d7[b] || 0);
+        var row = el("div", "st-age");
+        row.appendChild(el("span", "n", b.replace("만 ", "").replace("세 이상", "+").replace("세", "")));
+        var tracks = el("div", "st-dual");
+        [[v28, "b28"], [v7, "b7"]].forEach(function(pair){
+          var trk = el("div", "st-track thin");
+          var f = document.createElement("i"); f.className = pair[1];
+          f.style.width = (pair[0] > 0 ? Math.max(pair[0] / maxA * 100, 1.5) : 0).toFixed(1) + "%";
+          trk.appendChild(f); tracks.appendChild(trk);
+        });
+        row.appendChild(tracks);
+        var vals = el("div", "st-vals");
+        vals.appendChild(el("b", null, pnum(v28)));
+        vals.appendChild(el("small", null, pnum(v7)));
+        row.appendChild(vals);
+        ac.appendChild(row);
+      });
+      var sumWrap = el("div", "chips st-chips");
+      Object.keys(aud.age.summary || {}).forEach(function(k){
+        var s = aud.age.summary[k];
+        sumWrap.appendChild(el("span", "chip bl", k.replace(/\s*\(.*\)$/, "") + " " + pnum(s.d28) + " · 7일 " + pnum(s.d7)));
+      });
+      ac.appendChild(sumWrap);
+    }
+
+    if (aud.countries && aud.countries.d28 && aud.countries.d28.length) {
+      ac.appendChild(el("div", "st-sub gap", "상위 국가 (조회수)"));
+      var d28 = aud.countries.d28, d7 = aud.countries.d7 || [];
+      var d7map = {}; d7.forEach(function(c){ d7map[c.name] = c; });
+      d28.slice(0, 2).forEach(function(c){
+        var row = el("div", "st-country");
+        row.appendChild(el("span", "n", c.name));
+        var track = el("div", "st-track");
+        var fill = document.createElement("i");
+        fill.style.width = Math.max(Number(c.pct || 0), 1.5).toFixed(1) + "%";
+        track.appendChild(fill); row.appendChild(track);
+        var vals = el("div", "st-vals");
+        vals.appendChild(el("b", null, pnum(c.pct)));
+        vals.appendChild(el("small", null, d7map[c.name] ? "7일 " + pnum(d7map[c.name].pct) : "7일 —"));
+        row.appendChild(vals);
+        ac.appendChild(row);
+      });
+      var r28 = d28.slice(2).reduce(function(s, c){ return s + Number(c.pct || 0); }, 0);
+      var r7 = d7.reduce(function(s, c){ return s + Number(c.pct || 0); }, 0) - (d7map["대한민국"] ? Number(d7map["대한민국"].pct) : 0) - (d7map["미국"] ? Number(d7map["미국"].pct) : 0);
+      if (r28 > 0) {
+        var rl = el("div", "st-line");
+        rl.appendChild(el("b", null, "그 외 " + Math.max(d28.length - 2, 0) + "개국 "));
+        rl.appendChild(document.createTextNode(pnum(Math.round(r28 * 10) / 10) + " · 7일 " + pnum(Math.round(r7 * 10) / 10)));
+        ac.appendChild(rl);
+      }
+      var tch = el("div", "chips st-chips");
+      var tt = aud.countries.totals || {};
+      if (tt.d28) tch.appendChild(el("span", "chip bl", "28일 " + num(tt.d28.views) + "뷰 · " + tt.d28.hours + "h · 구독 +" + num(tt.d28.subsDelta)));
+      if (tt.d7) tch.appendChild(el("span", "chip ok", "7일 " + num(tt.d7.views) + "뷰 · " + tt.d7.hours + "h · 구독 +" + num(tt.d7.subsDelta)));
+      ac.appendChild(tch);
+    }
+
+    var facts = [];
+    if (aud.monthlyViewers) facts.push(["월간 시청자", aud.monthlyViewers, ""]);
+    if (aud.gender) facts.push(["성별 (28일)", "남 " + pnum(aud.gender.d28.male) + " · 여 " + pnum(aud.gender.d28.female), "7일 남 " + pnum(aud.gender.d7.male) + " · 여 " + pnum(aud.gender.d7.female)]);
+    if (aud.devices && aud.devices.length) facts.push(["기기 (시청시간)", aud.devices[0].name + " " + pnum(aud.devices[0].pct), aud.devices.slice(1).map(function(x){ return x.name + " " + pnum(x.pct); }).join(" · ")]);
+    if (aud.subtitles) facts.push(["자막", "없음 " + pnum(aud.subtitles.none), "한국어 " + pnum(aud.subtitles.ko)]);
+    if (aud.behavior) facts.push(["시청 행동", "신규 " + pnum(aud.behavior.new), "일반 " + pnum(aud.behavior.regular) + " · 정기 " + pnum(aud.behavior.returning)]);
+    if (aud.subscriberWatch) facts.push(["구독자 시청 시간", "구독 안 함 " + pnum(aud.subscriberWatch.notSubscribed), "구독 중 " + pnum(aud.subscriberWatch.subscribed)]);
+    if (aud.subsDelta) facts.push(["구독자 순증감", "28일 +" + num(aud.subsDelta.d28), "7일 +" + num(aud.subsDelta.d7)]);
+    if (facts.length) {
+      var fg = el("div", "st-facts");
+      facts.forEach(function(f){
+        var x = el("div", "st-fact");
+        x.appendChild(el("div", "k", f[0]));
+        x.appendChild(el("div", "v", f[1]));
+        if (f[2]) x.appendChild(el("div", "s", f[2]));
+        fg.appendChild(x);
+      });
+      ac.appendChild(fg);
+    }
+    box.appendChild(ac);
+
+    var pend = (sm.pending || []).join(" · ") || "시청 지속 시간 그래프는 집계 중(최대 2일)";
+    box.appendChild(el("p", "src", "※ " + pend + " · 출처: " + (sm.source || "")));
   }
 
   // ── 렌더: 최근 공개 ────────────────────────────────
