@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0d12">
+<meta name="theme-color" content="#0b0f15">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16,8 +16,8 @@
 <link rel="icon" type="image/png" href="./assets/icon-192.png">
 <style>
 :root{
-  --bg:#0a0d12; --bg2:#0d121b; --card:#111927; --card2:#0c131e; --line:#1c2a3c; --line2:#2a3d55;
-  --text:#e8eef8; --muted:#8ea0b8; --dim:#647590;
+  --bg:#0b0f15; --card:#121a26; --card2:#0e1621; --line:#1c2838; --line2:#2a3c53;
+  --text:#e9eff8; --muted:#8ea0b8; --dim:#647590;
   --accent:#5eead4; --accent2:#38bdf8; --ink:#052029;
   --ok:#34d399; --warn:#fbbf24; --danger:#fb7185;
 }
@@ -27,60 +27,151 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
   font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 body{overflow:hidden}
 .hidden{display:none !important}
+button{font-family:inherit}
 #app{height:100vh;height:100dvh;max-width:780px;margin:0 auto;display:flex;flex-direction:column;
-  background:radial-gradient(1100px 480px at 50% -12%, rgba(56,189,248,.11), transparent 62%), var(--bg);
+  background:radial-gradient(900px 420px at 50% -10%, rgba(56,189,248,.10), transparent 62%), var(--bg);
   position:relative;overflow:hidden}
 @media (min-width:781px){#app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 
-/* ── 헤더 ── */
+/* ── 슬림 헤더 ── */
 .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
-  border-bottom:1px solid var(--line);background:rgba(10,13,18,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
-.brand{display:flex;align-items:center;gap:9px;min-width:0}
-.logo{width:34px;height:34px;border-radius:10px;flex:none;display:block;box-shadow:0 0 0 1px var(--line2),0 6px 18px rgba(56,189,248,.28)}
-.brand-txt{min-width:0}
-h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2}
-.sub{margin:1px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill{flex:none;font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap;font-weight:700}
-.pill.ok{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
-.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.08)}
-.pill.bad{color:var(--danger);border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.08)}
+  padding:calc(8px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left));
+  background:rgba(11,15,21,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:6}
+.model-btn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 12px;border-radius:999px;
+  border:1px solid var(--line2);background:rgba(18,26,38,.85);color:var(--text);font-size:13px;font-weight:700;
+  cursor:pointer;min-width:0;max-width:64vw;touch-action:manipulation}
+.model-btn:active{background:rgba(28,40,56,.9)}
+.model-btn .mname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(52,211,153,.65)}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--danger)}
+.dot.load{background:var(--accent2);animation:dotpulse 1s ease-in-out infinite}
+@keyframes dotpulse{50%{opacity:.35}}
+.chev{width:13px;height:13px;opacity:.55;flex:none}
+.top-actions{display:flex;align-items:center;gap:4px;flex:none}
+.icon-btn{width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:var(--text);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;touch-action:manipulation}
+.icon-btn:active{background:rgba(255,255,255,.08)}
+.icon-btn svg{width:20px;height:20px}
+.soft-badge{flex:none;font:inherit;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;
+  border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.1);color:var(--warn);cursor:pointer}
 
-/* ── 본문 ── */
+/* ── 중앙 캔버스 ── */
 #main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  padding:10px max(12px, env(safe-area-inset-right)) 28px max(12px, env(safe-area-inset-left));
-  display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  padding:6px max(14px, env(safe-area-inset-right)) 28px max(14px, env(safe-area-inset-left));
+  display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 #main::-webkit-scrollbar{width:4px}
 #main::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
 
-/* ── 히어로 배너 ── */
-.hero{position:relative;flex:none;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#08121c;box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 0 1px rgba(94,234,212,.06)}
-.hero img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,20,0) 48%,rgba(6,12,20,.92));pointer-events:none}
-.hero-cap{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:9px;z-index:1}
-.hero-cap img{width:34px;height:34px;border-radius:10px;flex:none;aspect-ratio:1/1;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.45)}
-.hero-cap .h-txt{min-width:0}
-.hero-cap b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.hero-cap span{display:block;font-size:10.5px;color:#b9cbe0;line-height:1.3;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-#main:has(.msg) .hero{display:none}
+.chat{display:flex;flex-direction:column;gap:14px;flex:1 0 auto}
+
+/* 빈 화면: 아이콘 + 한 줄 + 버튼 하나 */
+.empty{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 6px 26px}
+.e-ic{width:84px;height:84px;border-radius:22px;display:block;margin-bottom:18px;
+  box-shadow:0 14px 36px rgba(56,189,248,.30),0 0 0 1px rgba(255,255,255,.1)}
+.e-title{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:0;line-height:1.3}
+.e-desc{font-size:13px;color:var(--muted);margin:7px auto 0;max-width:320px;line-height:1.55;word-break:keep-all}
+.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);
+  cursor:pointer;transition:transform .05s,opacity .15s;touch-action:manipulation}
+.btn:active{transform:scale(.985)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#4cc9f0);color:var(--ink);border:none}
+.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}
+.btn.pulse{animation:pulse .7s ease 2}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(94,234,212,.28)}}
+.e-start{margin-top:18px;padding:10px 20px;font-size:13.5px;border-radius:999px;min-height:40px}
+.e-model{font-size:11px;color:var(--dim);margin:9px 0 0;font-variant-numeric:tabular-nums}
+.e-foot{font-size:11px;color:var(--dim);margin-top:22px}
+.e-foot a{color:var(--dim);text-decoration:none}
+.e-soft{font-size:12px;color:var(--warn);margin:10px auto 0;max-width:300px;line-height:1.5;word-break:keep-all}
+
+.progress{width:min(260px,82%);margin-top:16px}
+.bar{height:8px;border-radius:99px;background:#0a1019;border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .25s}
+.progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
+.progress-meta b{color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
+.progress-raw{font-size:10px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.err{margin-top:14px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:8px;
+  font-size:12.5px;color:#ffd9de;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.35);
+  border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;line-height:1.5;text-align:center}
+.err button{color:var(--text);border-color:var(--line2);background:rgba(255,255,255,.05)}
+
+/* 대화 메시지 (ChatGPT풍: AI는 담백한 본문, 사용자는 말풍선) */
+.msg{display:flex;flex-direction:column;max-width:100%;min-width:0}
+.msg.user{align-items:flex-end}
+.msg.ai{align-items:flex-start}
+.bubble{max-width:92%;padding:9px 12px;border-radius:18px;font-size:15px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.msg.user .bubble{background:#1b2a3c;border:1px solid #263a52;border-bottom-right-radius:6px;max-width:86%}
+.msg.ai .bubble{background:transparent;border:none;padding:2px 2px;max-width:100%}
+.bubble code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;background:#0a111c;border:1px solid var(--line);border-radius:5px;padding:1px 4px}
+.bubble pre{margin:6px 0;padding:8px 10px;background:#0a1019;border:1px solid var(--line);border-radius:10px;overflow-x:auto;max-width:100%}
+.bubble pre code{background:none;border:none;padding:0;font-size:12px;white-space:pre}
+.meta{font-size:10.5px;color:var(--dim);margin-top:3px;padding:0 2px;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
+.thinking{color:var(--muted)}
+.thinking i{font-style:normal;animation:blink 1.2s infinite}
+.thinking i:nth-child(2){animation-delay:.2s}
+.thinking i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
+
+.toolcard{max-width:95%;min-width:0;width:fit-content;background:linear-gradient(180deg,#0f1b29,#0c141f);border:1px solid rgba(94,234,212,.28);border-left:3px solid var(--accent);border-radius:13px;padding:8px 11px}
+.tc-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.tc-ic{font-size:13px;line-height:1}
+.tc-title{font-weight:800;color:var(--text)}
+.tc-tag{margin-left:auto;font-size:10px;color:var(--accent);font-family:ui-monospace,Menlo,monospace;background:rgba(94,234,212,.1);padding:1px 6px;border-radius:6px}
+.tc-input{font-size:11px;color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+.tc-body{font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.5}
+.notice-row{align-self:flex-start;text-align:left;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.035);
+  border:1px solid var(--line);border-radius:12px;padding:8px 11px;max-width:95%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;line-height:1.5}
+.notice-row .btn{padding:5px 10px;font-size:11.5px;border-radius:9px}
+
+/* ── 하단 입력: 심플 pill 한 줄 ── */
+.composer{flex:none;padding:6px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background:linear-gradient(180deg,rgba(11,15,21,0),rgba(11,15,21,.94) 34%)}
+.inputrow{display:flex;align-items:flex-end;gap:6px;background:#121a26;border:1px solid var(--line2);border-radius:24px;
+  padding:4px 4px 4px 16px;transition:border-color .15s}
+.inputrow:focus-within{border-color:rgba(94,234,212,.5)}
+#input{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:9px 0;border:none;background:transparent;
+  color:var(--text);outline:none;max-height:110px;min-height:40px;display:block}
+#input::placeholder{color:var(--dim)}
+.send{width:40px;height:40px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),#4cc9f0);color:var(--ink);font-size:19px;font-weight:800;flex:none;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;cursor:pointer}
+.send:disabled{opacity:.45}
+.stop{height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.1);color:var(--danger);font-size:12.5px;flex:none;white-space:nowrap;cursor:pointer}
+
+.toast{position:absolute;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:88%;
+  background:#16233a;border:1px solid var(--line2);color:var(--text);font-size:12.5px;padding:9px 13px;border-radius:12px;
+  box-shadow:0 8px 30px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:45;text-align:center;line-height:1.45}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── 바텀 시트 (모델 선택·도구) ── */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(780px,100%);max-height:84vh;overflow-y:auto;
+  background:#111925;border:1px solid var(--line2);border-bottom:none;border-radius:22px 22px 0 0;
+  padding:6px max(16px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  z-index:31;box-shadow:0 -18px 50px rgba(0,0,0,.5);
+  transition:transform .24s cubic-bezier(.2,.8,.2,1), visibility .24s;visibility:hidden;-webkit-overflow-scrolling:touch}
+.sheet.show{transform:translate(-50%,0);visibility:visible}
+.sheet-handle{width:38px;height:4px;border-radius:99px;background:#33465e;margin:6px auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.sheet-head h2{font-size:15px;margin:0;font-weight:800;letter-spacing:-.01em}
+.sheet-close{font:inherit;font-size:12px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.06);border:none;border-radius:999px;padding:6px 12px;cursor:pointer}
+.sect{margin-top:14px}
+.sect h3{font-size:11.5px;color:var(--dim);font-weight:700;margin:0 0 8px;letter-spacing:.02em}
 
 .diag{display:flex;flex-wrap:wrap;gap:6px}
 .badge{font-size:11px;padding:3px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap;font-weight:600}
 .badge.ok{color:var(--ok);border-color:rgba(52,211,153,.3)}
 .badge.warn{color:var(--warn);border-color:rgba(251,191,36,.3)}
 .badge.bad{color:var(--danger);border-color:rgba(251,113,133,.3)}
-
-.notice{font-size:12px;color:#ffd9de;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.3);border-radius:12px;padding:10px 12px;line-height:1.55}
+.notice{font-size:12px;color:#ffd9de;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.3);border-radius:12px;padding:10px 12px;line-height:1.55;margin-top:10px}
 .notice b{color:#fff}
 .notice .help-guide{margin:6px 0 0;padding:7px 9px;border-radius:9px;background:rgba(0,0,0,.25);color:#fff;font-size:12px}
 .notice .help-sub{margin:6px 0 0;color:var(--muted);font-size:11.5px}
 
-.card{background:linear-gradient(180deg,#111a29,#0c121c);border:1px solid var(--line);border-radius:16px;padding:12px}
-.row-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-.row-head h2{font-size:13px;margin:0;letter-spacing:.02em;font-weight:800}
-.hint{font-size:11px;color:var(--dim);white-space:nowrap}
-
-.models{display:flex;flex-direction:column;gap:7px}
+.models{display:flex;flex-direction:column;gap:7px;margin-top:10px}
 .model{display:block;position:relative;border:1px solid var(--line);border-radius:13px;padding:9px 11px;cursor:pointer;background:var(--card2);transition:border-color .15s, background .15s}
 .model input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
 .model.sel{border-color:var(--accent);background:rgba(94,234,212,.07);box-shadow:inset 0 0 0 1px rgba(94,234,212,.22)}
@@ -95,84 +186,25 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 .m-meta{font-size:11px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
 .m-note{font-size:12px;color:var(--muted);margin-top:2px;word-break:keep-all}
 
-.btn{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--text);cursor:pointer;transition:transform .05s,opacity .15s;touch-action:manipulation}
-.btn:active{transform:scale(.985)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:linear-gradient(135deg,var(--accent),#4cc9f0);color:var(--ink);border:none}
-.btn.full{width:100%;padding:12px;font-size:15px;margin-top:10px}
-.btn.ghost{background:transparent;color:var(--muted);border-color:var(--line)}
-.btn.sm{padding:7px 11px;font-size:12px;border-radius:10px}
-.btn.pulse{animation:pulse .7s ease 2}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(94,234,212,.28)}}
-.tiny{font-size:11px;color:var(--dim);margin:8px 0 0;line-height:1.55;word-break:keep-all}
+.sheet-foot{margin-top:12px;display:flex;gap:8px}
+.sheet-foot .btn{flex:1;padding:11px 14px;font-size:14px;border-radius:14px}
 
-.progress{margin-top:10px}
-.bar{height:8px;border-radius:99px;background:#0a1019;border:1px solid var(--line);overflow:hidden}
-.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .25s}
-.progress-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--muted)}
-.progress-meta b{color:var(--accent);font-variant-numeric:tabular-nums;font-size:13px}
-.progress-raw{font-size:10px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.err{margin-top:10px;font-size:12px;color:#ffd9de;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.35);border-radius:10px;padding:9px 11px;overflow-wrap:anywhere;line-height:1.5}
-
-.readybar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 12px;border-radius:14px;border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
+.readybar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding:9px 10px 9px 12px;border-radius:14px;border:1px solid rgba(52,211,153,.3);background:rgba(52,211,153,.07)}
 .readybar .rb-txt{min-width:0;font-size:12px;line-height:1.35}
 .readybar b{font-size:13px}
 .readybar span{color:var(--muted);font-size:11.5px}
 
-/* ── 채팅 ── */
-.chat{display:flex;flex-direction:column;gap:9px;flex:1 0 auto}
-.empty{padding:8px 4px 2px;text-align:center;color:var(--muted)}
-.e-ic{width:66px;height:66px;margin:0 auto 10px;border-radius:17px;display:flex;align-items:center;justify-content:center;
-  box-shadow:0 10px 28px rgba(56,189,248,.26),0 0 0 1px rgba(255,255,255,.08)}
-.e-ic img{width:66px;height:66px;border-radius:17px;display:block;object-fit:cover}
-.e-title{font-size:15px;font-weight:800;color:var(--text);margin:0 0 4px}
-.e-desc{font-size:12.5px;margin:0 auto;max-width:340px;line-height:1.55;word-break:keep-all}
-.e-sub{font-size:11px;color:var(--dim);margin:7px auto 0;max-width:340px;line-height:1.5;word-break:keep-all}
-.e-examples{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px}
-.e-examples button{font:inherit;font-size:12px;padding:7px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--card);color:var(--text);cursor:pointer;touch-action:manipulation}
-.e-examples button:active{transform:scale(.97)}
-.e-foot{font-size:10.5px;color:var(--dim);margin-top:12px}
-.e-foot a{color:var(--muted)}
-
-.msg{display:flex;flex-direction:column;max-width:100%;min-width:0}
-.msg.user{align-items:flex-end}
-.msg.ai{align-items:flex-start}
-.bubble{max-width:88%;padding:9px 12px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
-.msg.user .bubble{background:linear-gradient(135deg,#1d4f63,#1b3a5c);border:1px solid #2a6480;border-bottom-right-radius:5px}
-.msg.ai .bubble{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px;max-width:95%}
-.bubble code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em;background:#0a111c;border:1px solid var(--line);border-radius:5px;padding:1px 4px}
-.bubble pre{margin:6px 0;padding:8px 10px;background:#0a1019;border:1px solid var(--line);border-radius:10px;overflow-x:auto;max-width:100%}
-.bubble pre code{background:none;border:none;padding:0;font-size:12px;white-space:pre}
-.meta{font-size:10.5px;color:var(--dim);margin-top:3px;padding:0 4px;font-variant-numeric:tabular-nums;max-width:100%;overflow-wrap:anywhere}
-.thinking{color:var(--muted)}
-.thinking i{font-style:normal;animation:blink 1.2s infinite}
-.thinking i:nth-child(2){animation-delay:.2s}
-.thinking i:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
-
-.toolcard{max-width:95%;min-width:0;width:fit-content;background:linear-gradient(180deg,#0f1b29,#0c141f);border:1px solid rgba(94,234,212,.28);border-left:3px solid var(--accent);border-radius:13px;padding:8px 11px}
-.tc-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
-.tc-ic{font-size:13px;line-height:1}
-.tc-title{font-weight:800;color:var(--text)}
-.tc-tag{margin-left:auto;font-size:10px;color:var(--accent);font-family:ui-monospace,Menlo,monospace;background:rgba(94,234,212,.1);padding:1px 6px;border-radius:6px}
-.tc-input{font-size:11px;color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
-.tc-body{font-size:14px;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;line-height:1.5}
-.notice-row{align-self:center;text-align:center;font-size:11.5px;color:var(--muted);background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:95%}
-
-/* ── 입력 영역 ── */
-.composer{flex:none;border-top:1px solid var(--line);background:rgba(13,18,27,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  padding:7px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  display:flex;flex-direction:column;gap:6px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;min-width:0}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+/* 도구 시트 */
+.tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.chip{font:inherit;font-size:12.5px;padding:9px 10px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);color:var(--text);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.chip:active{transform:scale(.97)}
 .chip.on{color:var(--ink);background:var(--accent);border-color:var(--accent);font-weight:800}
-.chip.tool{border-color:rgba(94,234,212,.28);color:var(--text);background:rgba(94,234,212,.06)}
-.chip.tool.active{border-color:var(--accent);background:rgba(94,234,212,.18)}
+.chip.tool{color:var(--text)}
+.chip.tool.active{border-color:var(--accent);background:rgba(94,234,212,.16)}
 .chip.tool em{font-style:normal;font-size:10px;background:var(--accent);color:var(--ink);border-radius:999px;padding:0 5px;margin-left:3px;font-weight:800}
-.chip.ghost{color:var(--dim)}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap}
 
-.toolpanel{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:9px 10px;display:flex;flex-direction:column;gap:7px;max-height:34vh;overflow-y:auto}
+.toolpanel{border:1px solid var(--line);border-radius:14px;background:var(--card2);padding:9px 10px;display:flex;flex-direction:column;gap:7px;margin-top:8px;max-height:34vh;overflow-y:auto}
 .tp-row{display:flex;gap:6px;min-width:0}
 .tp-input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:#0a111b;color:var(--text);outline:none}
 .tp-input:focus{border-color:var(--accent)}
@@ -184,112 +216,54 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 .memo-list .md{flex:none;font:inherit;font-size:12px;width:24px;height:24px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--muted);cursor:pointer;line-height:1;padding:0}
 .memo-empty{font-size:12px;color:var(--dim);margin:0}
 .tp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
-
-.inputrow{display:flex;align-items:flex-end;gap:7px;min-width:0}
-#input{flex:1;min-width:0;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:10px 12px;border-radius:16px;border:1px solid var(--line2);background:#0a111b;color:var(--text);outline:none;max-height:110px;min-height:44px;display:block}
-#input:focus{border-color:var(--accent)}
-#input::placeholder{color:var(--dim)}
-.send{width:44px;height:44px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--accent),#4cc9f0);color:var(--ink);font-size:19px;font-weight:800;flex:none;display:flex;align-items:center;justify-content:center;padding:0;line-height:1}
-.stop{height:44px;padding:0 12px;border-radius:14px;border:1px solid rgba(251,113,133,.45);background:rgba(251,113,133,.1);color:var(--danger);font-size:13px;flex:none;white-space:nowrap}
-
-.toast{position:absolute;left:50%;bottom:calc(132px + env(safe-area-inset-bottom));transform:translate(-50%,8px);width:max-content;max-width:88%;
-  background:#16233a;border:1px solid var(--line2);color:var(--text);font-size:12.5px;padding:9px 13px;border-radius:12px;
-  box-shadow:0 8px 30px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:20;text-align:center;line-height:1.45}
-.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div id="app">
 
   <header class="top">
-    <div class="brand">
-      <img class="logo" src="./assets/icon-192.png" alt="" width="30" height="30">
-      <div class="brand-txt">
-        <h1>로컬 AI</h1>
-        <p class="sub">온디바이스 AI · 대화는 기기 밖으로 안 나가요</p>
-      </div>
+    <button id="model-btn" class="model-btn" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-label="모델 선택과 진단">
+      <span id="model-dot" class="dot"></span>
+      <span id="model-btn-name" class="mname">Qwen2.5 0.5B</span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div class="top-actions">
+      <button id="soft-badge" class="soft-badge hidden" type="button" aria-label="최근 안내 보기">안내</button>
+      <button id="tools-btn" class="icon-btn" type="button" aria-label="도구" aria-controls="tools-sheet">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 21v-7"/><path d="M4 10V3"/><path d="M12 21v-9"/><path d="M12 8V3"/><path d="M20 21v-5"/><path d="M20 12V3"/><path d="M1 14h6"/><path d="M9 8h6"/><path d="M17 16h6"/></svg>
+      </button>
+      <button id="clear-chat" class="icon-btn" type="button" aria-label="새 대화">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </button>
     </div>
-    <span id="gpu-pill" class="pill">진단 중…</span>
   </header>
 
   <main id="main">
-
-    <section id="hero" class="hero" aria-label="로컬 AI 소개">
-      <img src="./assets/hero-banner.jpg" alt="빛나는 AI 뉴럴 칩과 민트빛 파동" width="960" height="540" decoding="async">
-      <div class="hero-cap">
-        <img src="./assets/icon-192.png" alt="" width="34" height="34">
-        <div class="h-txt">
-          <b>폰 안에서만 도는 AI</b>
-          <span>WebGPU · 온디바이스 · 대화는 기기 밖으로 안 나가요</span>
-        </div>
-      </div>
-    </section>
-
-    <section id="diag" class="diag" aria-label="사전 환경 진단">
-      <span id="badge-gpu" class="badge">WebGPU 확인 중…</span>
-      <span id="badge-f16" class="badge">shader-f16 확인 중…</span>
-      <span id="badge-mem" class="badge">RAM 확인 중…</span>
-    </section>
-
-    <div id="webgpu-help" class="notice hidden" role="alert">
-      <b>이 브라우저에선 WebGPU를 못 써요.</b> 로컬 모델은 WebGPU가 있어야 돌아가요.
-      <div class="help-guide">Safari 설정 → 앱 → Safari → 고급 → 기능 플래그 → <b>WebGPU 켜기</b> → Safari 다시 열기</div>
-      <p class="help-sub">iOS·Safari 버전이 낮으면 WebGPU가 아예 없을 수 있어요. 그동안 아래 <b>계산·시간·메모</b> 도구는 WebGPU 없이도 바로 돼요.</p>
-    </div>
-
-    <section id="setup" class="card" aria-label="모델 선택과 시작">
-      <div class="row-head">
-        <h2>모델 선택</h2>
-        <span class="hint">4GB RAM 기준 안전 순</span>
-      </div>
-      <div id="models" class="models" role="radiogroup" aria-label="모델"></div>
-      <button id="start-btn" class="btn primary full" type="button" disabled>모델 내려받기 &amp; 시작</button>
-      <p class="tiny">버튼을 누르기 전에는 아무것도 내려받지 않아요. 첫 1회만 내려받고, 다음부터는 기기 캐시에서 바로 켜져요. 모델 파일은 Hugging Face에서, 앱 라이브러리는 jsDelivr CDN에서 받아요(대화 내용은 전송 안 함).</p>
-      <div id="progress" class="progress hidden" aria-live="polite">
-        <div class="bar"><i id="bar-fill"></i></div>
-        <div class="progress-meta"><span id="progress-text">준비 중…</span><b id="progress-pct">0%</b></div>
-        <div id="progress-raw" class="progress-raw"></div>
-      </div>
-      <div id="error-box" class="err hidden" role="alert"></div>
-    </section>
-
-    <section id="readybar" class="readybar hidden" aria-label="모델 상태">
-      <div class="rb-txt"><b id="rb-model">—</b><span id="rb-meta"></span></div>
-      <button id="change-model" class="btn ghost sm" type="button">모델 변경</button>
-    </section>
-
     <section id="chat" class="chat" aria-live="polite">
       <div id="empty" class="empty">
-        <div class="e-ic"><img src="./assets/icon-192.png" alt="" width="66" height="66"></div>
-        <p class="e-title">폰 안에서만 돌아가는 AI</p>
-        <p class="e-desc">폰 0.5B / 1B 로컬 모델 + 내장 도구 3종(계산 · 시간 · 메모).<br>모델을 시작하기 전에도 도구는 바로 써요.</p>
-        <div class="e-examples" id="examples">
-          <button type="button" data-fill="계산 12*(7+5)">🧮 계산 12*(7+5)</button>
-          <button type="button" data-fill="지금 몇 시야?">🕒 지금 몇 시야?</button>
-          <button type="button" data-fill="메모: 수학 숙제">📝 메모: 수학 숙제</button>
+        <img class="e-ic" src="./assets/icon-192.png" alt="" width="84" height="84">
+        <p class="e-title">폰 안에서 바로 도는 AI</p>
+        <p class="e-desc">인터넷 없이 기기 안에서 답해요. 대화는 밖으로 나가지 않아요.</p>
+        <button id="start-btn" class="btn primary e-start" type="button">모델 시작</button>
+        <p id="e-model" class="e-model"></p>
+        <p id="e-soft" class="e-soft hidden"></p>
+        <div id="progress" class="progress hidden" aria-live="polite">
+          <div class="bar"><i id="bar-fill"></i></div>
+          <div class="progress-meta"><span id="progress-text">준비 중…</span><b id="progress-pct">0%</b></div>
+          <div id="progress-raw" class="progress-raw"></div>
         </div>
-        <p class="e-sub">도구 결과는 이 기기 안(localStorage)에만 저장돼요. 긴 추론은 작은 모델이라 틀릴 수 있어요.</p>
+        <div id="error-box" class="err hidden" role="alert">
+          <span id="err-msg"></span>
+          <button id="retry-btn" class="btn ghost sm" type="button">다시 시도</button>
+        </div>
         <p class="e-foot"><a href="../">← 허브로</a></p>
       </div>
     </section>
-
   </main>
 
   <footer class="composer">
-    <div class="chips" id="presets" role="group" aria-label="시스템 프롬프트 프리셋">
-      <button type="button" class="chip on" data-preset="ko">한국어 짧게</button>
-      <button type="button" class="chip" data-preset="code">코딩 도움</button>
-      <button type="button" class="chip" data-preset="en">영어 회화</button>
-      <button type="button" class="chip ghost" id="clear-chat">대화 초기화</button>
-    </div>
-    <div class="chips" id="tools" role="group" aria-label="내장 도구">
-      <button type="button" class="chip tool" data-tool="calc">🧮 계산</button>
-      <button type="button" class="chip tool" data-tool="now">🕒 지금 시간</button>
-      <button type="button" class="chip tool" data-tool="memo">📝 메모<em id="memo-count" class="hidden">0</em></button>
-    </div>
-    <div id="tool-panel" class="toolpanel hidden"></div>
     <form id="form" class="inputrow" autocomplete="off">
-      <textarea id="input" rows="1" enterkeyhint="send" placeholder="물어보세요 (계산·메모는 바로)"></textarea>
+      <textarea id="input" rows="1" enterkeyhint="send" placeholder="물어보세요"></textarea>
       <button id="send" class="btn send" type="submit" aria-label="보내기">↑</button>
       <button id="stop" class="btn stop hidden" type="button">■ 중지</button>
     </form>
@@ -297,6 +271,62 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 
   <div id="toast" class="toast" role="status"></div>
 </div>
+
+<!-- 모델 선택·진단 시트 -->
+<div id="backdrop" class="backdrop"></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="모델 선택과 진단">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <h2>모델 선택</h2>
+    <button class="sheet-close" type="button" data-close="sheet">닫기</button>
+  </div>
+  <div id="diag" class="diag" aria-label="사전 환경 진단">
+    <span id="badge-gpu" class="badge">WebGPU 확인 중…</span>
+    <span id="badge-f16" class="badge">shader-f16 확인 중…</span>
+    <span id="badge-mem" class="badge">RAM 확인 중…</span>
+  </div>
+  <div id="webgpu-help" class="notice hidden" role="alert">
+    <b>이 브라우저에선 WebGPU를 못 써요.</b> 로컬 모델은 WebGPU가 있어야 돌아가요.
+    <div class="help-guide">Safari 설정 → 앱 → Safari → 고급 → 기능 플래그 → <b>WebGPU 켜기</b> → Safari 다시 열기</div>
+    <p class="help-sub">iOS·Safari 버전이 낮으면 WebGPU가 아예 없을 수 있어요. 그동안 <b>계산·시간·메모</b> 도구는 WebGPU 없이도 바로 돼요.</p>
+  </div>
+  <div id="models" class="models" role="radiogroup" aria-label="모델"></div>
+  <div id="readybar" class="readybar hidden" aria-label="모델 상태">
+    <div class="rb-txt"><b id="rb-model">—</b><span id="rb-meta"></span></div>
+    <button id="change-model" class="btn ghost sm" type="button">모델 끄기</button>
+  </div>
+  <div class="sheet-foot">
+    <button id="sheet-start" class="btn primary" type="button" disabled>이 모델로 시작</button>
+  </div>
+  <p id="sheet-hint" class="tp-hint" style="margin-top:8px;text-align:center">처음 한 번만 내려받고 다음부터는 기기 캐시에서 바로 켜져요.</p>
+</section>
+
+<!-- 도구 시트 -->
+<section id="tools-sheet" class="sheet" role="dialog" aria-modal="true" aria-label="도구와 답변 스타일">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <h2>도구</h2>
+    <button class="sheet-close" type="button" data-close="tools-sheet">닫기</button>
+  </div>
+  <div class="sect" style="margin-top:0">
+    <h3>바로 쓰는 도구</h3>
+    <div id="tools" class="tool-grid" role="group" aria-label="내장 도구">
+      <button type="button" class="chip tool" data-tool="calc">🧮 계산</button>
+      <button type="button" class="chip tool" data-tool="now">🕒 지금 시간</button>
+      <button type="button" class="chip tool" data-tool="memo">📝 메모<em id="memo-count" class="hidden">0</em></button>
+    </div>
+    <div id="tool-panel" class="toolpanel hidden"></div>
+  </div>
+  <div class="sect">
+    <h3>답변 스타일</h3>
+    <div id="presets" class="chiprow" role="group" aria-label="시스템 프롬프트 프리셋">
+      <button type="button" class="chip on" data-preset="ko">한국어 짧게</button>
+      <button type="button" class="chip" data-preset="code">코딩 도움</button>
+      <button type="button" class="chip" data-preset="en">영어 회화</button>
+    </div>
+  </div>
+</section>
+
 <script type="module" src="./app.js"></script>
 </body>
 </html>

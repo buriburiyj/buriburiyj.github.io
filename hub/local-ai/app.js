@@ -44,20 +44,20 @@ const MODELS = [
     size: '약 705MB',
     vram: '메모리 약 879MB',
     vram32: '메모리 약 1129MB',
-    note: '답변 품질은 조금 더 낫지만 4GB 폰에선 빡빡할 수 있어요',
+    note: '답변 품질은 조금 더 낫지만 4GB 폰에선 버벅일 수 있어요',
   },
   {
     key: 'pro',
     name: 'Qwen2.5 3B',
     tag: '고성능 · Mac용',
-    badge: 'M4 맥 권장 · 폰에선 튕길 수 있음',
+    badge: 'M4 맥 권장 · 메모리 주의',
     tone: 'danger',
     id16: 'Qwen2.5-3B-Instruct-q4f16_1-MLC',
     id32: 'Qwen2.5-3B-Instruct-q4f32_1-MLC',
     size: '약 1.75GB',
     vram: '메모리 약 2.5GB',
     vram32: '메모리 약 2.9GB',
-    note: '4GB 아이폰에선 메모리 부족으로 앱이 종료될 수 있어요',
+    note: '4GB 아이폰에선 메모리 부족으로 탭이 꺼질 수 있어요',
   },
 ];
 
@@ -109,6 +109,43 @@ function lsSet(key, value) {
     /* 저장 공간 부족·사생활 모드: 조용히 무시 */
   }
 }
+
+/* ───────────────────────── 조용한 오류 처리 ─────────────────────────
+ * iPhone Safari에서 잡히지 않은 error/unhandledrejection이 터져도
+ * 지저분한 빨간 스택을 띄우지 않고 헤더의 「안내」 배지로만 조용히 알린다. */
+let softCount = 0;
+let softLast = '';
+function noteSoft(msg) {
+  softCount += 1;
+  softLast = msg || '잠시 문제가 생겼어요. 다시 시도해 주세요.';
+  try {
+    const b = $('soft-badge');
+    if (b) {
+      b.textContent = '안내 ' + softCount;
+      b.classList.remove('hidden');
+    }
+  } catch (_) {}
+}
+function debugLog(where, err) {
+  try {
+    console.debug('[local-ai]', where || '', err);
+  } catch (_) {}
+}
+function quietError(err, where) {
+  try {
+    noteSoft(friendlyError(err));
+    debugLog(where, err);
+  } catch (_) {}
+}
+window.addEventListener('error', (ev) => {
+  quietError((ev && (ev.error || ev.message)) || 'error', 'window.error');
+});
+window.addEventListener('unhandledrejection', (ev) => {
+  try {
+    if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+  } catch (_) {}
+  quietError(ev && ev.reason, 'unhandledrejection');
+});
 
 function uid() {
   try {
@@ -453,35 +490,112 @@ function resolveModelId(model) {
   return state.diag.f16 ? model.id16 : model.id32;
 }
 
+/* ───────────────────────── 시트(모델 선택·도구) ───────────────────────── */
+function openSheet(id) {
+  closeSheets();
+  const s = $(id);
+  if (!s) return;
+  s.classList.add('show');
+  s.setAttribute('aria-hidden', 'false');
+  const bd = $('backdrop');
+  if (bd) bd.classList.add('show');
+}
+function closeSheets() {
+  ['sheet', 'tools-sheet'].forEach((id) => {
+    const s = $(id);
+    if (s) {
+      s.classList.remove('show');
+      s.setAttribute('aria-hidden', 'true');
+    }
+  });
+  const bd = $('backdrop');
+  if (bd) bd.classList.remove('show');
+}
+
+/* ───────────────────────── 헤더·시작 버튼 상태 ───────────────────────── */
+function syncHeader() {
+  const dot = $('model-dot');
+  const name = $('model-btn-name');
+  if (name) name.textContent = currentModel().name;
+  if (!dot) return;
+  let cls = '';
+  if (state.diag.checked && !state.diag.gpu) cls = 'bad';
+  else if (state.loading) cls = 'load';
+  else if (state.ready) cls = 'ok';
+  dot.className = 'dot' + (cls ? ' ' + cls : '');
+}
+
+function syncStart() {
+  const btn = $('start-btn');
+  const sb = $('sheet-start');
+  const em = $('e-model');
+  const m = currentModel();
+  if (em) {
+    em.textContent = m.name + ' · 다운로드 ' + m.size + ' · 한 번만 받아요';
+    em.classList.toggle('hidden', state.ready);
+  }
+  if (btn) {
+    if (!state.diag.checked) {
+      btn.disabled = true;
+      btn.textContent = '확인 중…';
+    } else if (!state.diag.gpu) {
+      btn.disabled = true;
+      btn.textContent = 'WebGPU를 쓸 수 없어요';
+    } else if (state.loading) {
+      btn.disabled = true;
+      btn.textContent = '불러오는 중…';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '모델 시작';
+    }
+    btn.classList.toggle('hidden', state.loading || state.ready);
+  }
+  if (sb) {
+    sb.classList.toggle('hidden', state.ready);
+    sb.disabled = !state.diag.checked || !state.diag.gpu || state.loading || state.ready;
+    sb.textContent = !state.diag.checked
+      ? '확인 중…'
+      : !state.diag.gpu
+      ? 'WebGPU를 쓸 수 없어요'
+      : state.loading
+      ? '불러오는 중…'
+      : '이 모델로 시작';
+  }
+  syncHeader();
+}
+
 /* ───────────────────────── 진단 ───────────────────────── */
 async function diagnose() {
-  const pill = $('gpu-pill');
-  const setPill = (txt, cls) => {
-    pill.textContent = txt;
-    pill.className = 'pill' + (cls ? ' ' + cls : '');
+  const setSoft = (txt) => {
+    const s = $('e-soft');
+    if (!s) return;
+    s.textContent = txt || '';
+    s.classList.toggle('hidden', !txt);
   };
-  const unsupported = (pillTxt, helpMain) => {
+  const unsupported = (helpMain, soft) => {
     state.diag = { gpu: false, f16: false, checked: true, gpuName: '' };
     renderDiag();
-    setPill(pillTxt, 'bad');
+    renderModels();
+    setSoft(soft || '');
     const help = $('webgpu-help');
-    if (helpMain && help.querySelector('.help-guide')) {
+    if (help && helpMain && help.querySelector('.help-guide')) {
       help.querySelector('.help-guide').innerHTML = helpMain;
     }
-    help.classList.remove('hidden');
-    el.startBtn.disabled = true;
-    el.startBtn.textContent = 'WebGPU가 없어 모델을 못 켜요';
-    renderModels();
+    if (help) help.classList.remove('hidden');
+    syncStart();
   };
 
   if (!('gpu' in navigator) || !navigator.gpu) {
-    unsupported('● WebGPU 미지원', null);
+    unsupported(null, '이 브라우저는 WebGPU가 없어 모델을 못 켜요. 계산·시간·메모 도구는 바로 쓸 수 있어요.');
     return;
   }
   try {
     const adapter = await navigator.gpu.requestAdapter();
     if (!adapter) {
-      unsupported('● GPU 없음', 'WebGPU는 있지만 <b>GPU 어댑터를 못 잡았어요.</b> Safari를 완전히 종료했다가 다시 열거나 iOS를 최신으로 올려 보세요.');
+      unsupported(
+        'WebGPU는 있지만 <b>GPU를 잡지 못했어요.</b> Safari를 완전히 종료했다가 다시 열거나 iOS를 최신으로 올려 보세요.',
+        'GPU를 잡지 못했어요. Safari를 껐다가 다시 열어 보세요.'
+      );
       return;
     }
     const f16 = !!(adapter.features && typeof adapter.features.has === 'function' && adapter.features.has('shader-f16'));
@@ -491,13 +605,14 @@ async function diagnose() {
     } catch (_) {}
     state.diag = { gpu: true, f16, checked: true, gpuName };
     renderDiag();
-    setPill('● WebGPU 준비됨', f16 ? 'ok' : 'warn');
-    el.startBtn.disabled = false;
-    el.startBtn.textContent = '모델 내려받기 & 시작';
-    $('webgpu-help').classList.add('hidden');
     renderModels();
+    setSoft('');
+    const help = $('webgpu-help');
+    if (help) help.classList.add('hidden');
+    syncStart();
   } catch (err) {
-    unsupported('● WebGPU 오류', null);
+    unsupported(null, 'WebGPU를 확인하는 중 문제가 생겼어요. Safari를 다시 열어 보세요.');
+    debugLog('diagnose', err);
   }
 }
 
@@ -505,7 +620,7 @@ function renderDiag() {
   const g = $('badge-gpu');
   const f = $('badge-f16');
   const mem = $('badge-mem');
-  if (!state.diag.checked) return;
+  if (!g || !f || !mem || !state.diag.checked) return;
 
   if (state.diag.gpu) {
     g.textContent = 'WebGPU ✓' + (state.diag.gpuName ? ' · ' + state.diag.gpuName : '');
@@ -540,6 +655,7 @@ function renderDiag() {
 /* ───────────────────────── 모델 선택 UI ───────────────────────── */
 function renderModels() {
   const box = $('models');
+  if (!box) return;
   box.innerHTML = '';
   MODELS.forEach((m) => {
     const label = document.createElement('label');
@@ -565,16 +681,25 @@ function selectModel(key) {
   state.selected = key;
   lsSet(K.model, key);
   renderModels();
+  syncStart();
 }
 
 /* ───────────────────────── 모델 로딩 ───────────────────────── */
 function setProgress(progress, stage, raw) {
   const p = Math.max(0, Math.min(1, Number(progress) || 0));
   const pct = Math.round(p * 100);
-  $('bar-fill').style.width = pct + '%';
-  $('progress-pct').textContent = pct + '%';
-  $('progress-text').textContent = stage;
-  $('progress-raw').textContent = raw || '';
+  const fill = $('bar-fill');
+  if (fill) fill.style.width = pct + '%';
+  const pctEl = $('progress-pct');
+  if (pctEl) pctEl.textContent = pct + '%';
+  const t = $('progress-text');
+  if (t) t.textContent = stage;
+  const r = $('progress-raw');
+  if (r) r.textContent = raw || '';
+  if (state.loading && pct < 100) {
+    const name = $('model-btn-name');
+    if (name) name.textContent = '불러오는 중 ' + pct + '%';
+  }
 }
 
 function onProgress(r, model) {
@@ -589,33 +714,48 @@ function onProgress(r, model) {
 
 function friendlyError(err) {
   const msg = String((err && err.message) || err || '');
-  if (/out of memory|device lost|OOM|createBuffer|buffer|allocation|GPUMemory|exceeds/i.test(msg)) {
-    return '메모리가 부족해 GPU가 모델을 내렸어요. 더 가벼운 「초경량 Qwen2.5 0.5B」를 고르고 다시 시도해 주세요. (다른 앱을 닫으면 도움이 돼요)';
+  if (/out of memory|device lost|OOM|createBuffer|GPUMemory|exceeds|GPUDevice/i.test(msg)) {
+    return '메모리가 부족해 GPU가 멈췄어요. 다른 앱을 닫고 더 가벼운 0.5B 모델로 다시 시도해 주세요.';
+  }
+  if (/quota|QuotaExceeded/i.test(msg)) {
+    return '기기 저장 공간이 부족해 모델을 저장하지 못했어요. Safari 저장 공간을 조금 비우거나 0.5B 모델을 골라 주세요.';
+  }
+  if (/indexeddb|idb|open db|idbfactory|database/i.test(msg)) {
+    return '기기 저장소(IndexedDB)를 열지 못했어요. 시크릿 모드가 아닌지 확인하고 Safari를 다시 열어 주세요.';
+  }
+  if (/cache/i.test(msg) && /fail|error|open|storage|put|add/i.test(msg)) {
+    return '오프라인 캐시를 쓰지 못했어요. Safari 저장 공간을 확인한 뒤 다시 시도해 주세요.';
   }
   if (/not supported|WebGPU|requestAdapter|navigator\.gpu/i.test(msg)) {
-    return '이 브라우저는 WebGPU를 지원하지 않아요. Safari 기능 플래그에서 WebGPU를 켜 보세요.';
+    return '이 브라우저는 WebGPU를 지원하지 않아요. Safari 기능 플래그에서 WebGPU를 켜 주세요.';
   }
-  if (/Failed to fetch|network|dynamically imported|import|Load failed|fetch/i.test(msg)) {
-    return '모듈이나 모델 파일을 내려받지 못했어요. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.';
+  if (/Failed to fetch|network|dynamically imported|import|Load failed|fetch|ERR_|CORS/i.test(msg)) {
+    return '모델 파일을 내려받지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
   }
-  if (/model|not found|존재하지|없어요/.test(msg) && /MLC|model_id|모델 ID/i.test(msg)) {
-    return msg + ' — 페이지를 새로고침해 최신 WebLLM을 다시 불러와 보세요.';
+  if (/context_window|chatOpts|chat config|override|ChatConfig/i.test(msg)) {
+    return '이 기기의 메모리 설정을 맞추지 못했어요. 더 가벼운 0.5B 모델로 다시 시도해 주세요.';
   }
-  return msg.slice(0, 220) || '알 수 없는 오류가 났어요.';
+  if (/model_id|모델 ID|MLC/i.test(msg)) {
+    return '이 모델을 불러오지 못했어요. 페이지를 새로고침한 뒤 다시 시도해 주세요.';
+  }
+  if (/interrupt|abort/i.test(msg)) return '답변을 멈췄어요.';
+  return '잠시 문제가 생겼어요. 다시 시도해 주세요.';
 }
 
 async function startModel() {
   if (state.loading || state.ready) return;
+  if (!state.diag.checked) return;
   if (!state.diag.gpu) {
-    $('webgpu-help').classList.remove('hidden');
+    openSheet('sheet');
     return;
   }
   state.loading = true;
-  el.startBtn.disabled = true;
-  el.startBtn.textContent = '불러오는 중…';
-  $('error-box').classList.add('hidden');
-  $('progress').classList.remove('hidden');
-  setProgress(0, '준비 중', 'WebLLM 모듈 불러오는 중…');
+  const eb = $('error-box');
+  if (eb) eb.classList.add('hidden');
+  const prog = $('progress');
+  if (prog) prog.classList.remove('hidden');
+  setProgress(0, '준비 중', '웹 모듈 불러오는 중…');
+  syncStart();
 
   const model = currentModel();
   try {
@@ -624,7 +764,7 @@ async function startModel() {
     const modelId = resolveModelId(model);
     const list = (wl.prebuiltAppConfig && wl.prebuiltAppConfig.model_list) || [];
     const found = list.find((x) => x.model_id === modelId);
-    if (!found) throw new Error('이 WebLLM 버전에 모델 ID가 없어요: ' + modelId);
+    if (!found) throw new Error('model_id not found: ' + modelId);
 
     setProgress(0.01, '모델 내려받는 중 (' + model.size + ')', modelId);
     const initProgressCallback = (r) => onProgress(r, model);
@@ -635,12 +775,14 @@ async function startModel() {
         { appConfig: wl.prebuiltAppConfig, initProgressCallback },
         { context_window_size: CONTEXT_WINDOW }
       );
-    } catch (firstErr) {
-      const m = String((firstErr && firstErr.message) || '');
+    } catch (ctxErr) {
+      const m = String((ctxErr && ctxErr.message) || '');
       if (/context_window|chatOpts|chat config|override|ChatConfig/i.test(m)) {
+        // context_window_size 옵션이 안 먹으면 기본값으로 한 번 더 시도
+        debugLog('context_window fallback', ctxErr);
         engine = await wl.CreateMLCEngine(modelId, { appConfig: wl.prebuiltAppConfig, initProgressCallback });
       } else {
-        throw firstErr;
+        throw ctxErr;
       }
     }
 
@@ -649,29 +791,46 @@ async function startModel() {
     state.loading = false;
     state.ready = true;
     setProgress(1, '마무리 중', '');
+    if (prog) prog.classList.add('hidden');
     enterReady(model);
   } catch (err) {
     state.loading = false;
-    el.startBtn.disabled = false;
-    el.startBtn.textContent = '모델 내려받기 & 시작';
-    $('progress').classList.add('hidden');
-    showError(friendlyError(err));
+    if (prog) prog.classList.add('hidden');
+    const msg = friendlyError(err);
+    showError(msg);
+    // 대화가 이미 떠 있어 빈 화면이 숨겨져 있을 땐 채팅 안에 1줄 안내 + 다시 시도
+    if (messages.length) {
+      messages = messages.filter((m) => !(m.role === 'notice' && m.action === 'start-retry'));
+      pushMessage({ role: 'notice', content: '모델을 시작하지 못했어요. ' + msg, action: 'start-retry' });
+      renderChat();
+    }
+    debugLog('startModel', err);
+    syncStart();
   }
 }
 
 function showError(msg) {
   const box = $('error-box');
-  box.textContent = msg;
-  box.classList.remove('hidden');
+  const m = $('err-msg');
+  if (m) m.textContent = msg;
+  else if (box) box.textContent = msg;
+  if (box) box.classList.remove('hidden');
 }
 
 function enterReady(model) {
   const variant = state.diag.f16 ? 'q4f16' : 'q4f32';
-  $('setup').classList.add('hidden');
+  if (messages.some((m) => m.role === 'notice' && m.action === 'start-retry')) {
+    messages = messages.filter((m) => !(m.role === 'notice' && m.action === 'start-retry'));
+    lsSet(K.chat, messages);
+    renderChat();
+  }
   const bar = $('readybar');
-  bar.classList.remove('hidden');
-  $('rb-model').textContent = model.name;
-  $('rb-meta').textContent = ' · ' + variant + ' 실행 중 · 다운로드 ' + model.size;
+  if (bar) bar.classList.remove('hidden');
+  const rb = $('rb-model');
+  if (rb) rb.textContent = model.name;
+  const rm = $('rb-meta');
+  if (rm) rm.textContent = ' · ' + variant + ' 실행 중 · 다운로드 ' + model.size;
+  syncStart();
   updateComposer();
 }
 
@@ -686,13 +845,13 @@ async function changeModel() {
       await old.unload();
     } catch (_) {}
   }
-  $('readybar').classList.add('hidden');
-  $('setup').classList.remove('hidden');
-  $('progress').classList.add('hidden');
-  $('error-box').classList.add('hidden');
-  el.startBtn.disabled = !state.diag.gpu;
-  el.startBtn.textContent = state.diag.gpu ? '모델 내려받기 & 시작' : 'WebGPU가 없어 모델을 못 켜요';
-  renderModels();
+  const bar = $('readybar');
+  if (bar) bar.classList.add('hidden');
+  const prog = $('progress');
+  if (prog) prog.classList.add('hidden');
+  const eb = $('error-box');
+  if (eb) eb.classList.add('hidden');
+  syncStart();
   updateComposer();
 }
 
@@ -771,7 +930,25 @@ function messageEl(m) {
   }
   const d = document.createElement('div');
   d.className = 'notice-row';
-  d.textContent = m.content;
+  const s = document.createElement('span');
+  s.textContent = m.content;
+  d.append(s);
+  if (m.action === 'start' || m.action === 'start-retry') {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ghost sm';
+    b.textContent = m.action === 'start-retry' ? '다시 시도' : '모델 선택';
+    b.addEventListener('click', m.action === 'start-retry' ? startModel : () => openSheet('sheet'));
+    d.append(b);
+  }
+  if (m.retry) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn ghost sm';
+    b.textContent = '다시 시도';
+    b.addEventListener('click', retryLastTurn);
+    d.append(b);
+  }
   return d;
 }
 
@@ -962,7 +1139,8 @@ async function runModelTurn() {
       break;
     }
   } catch (err) {
-    pushMessage({ role: 'notice', content: '오류: ' + friendlyError(err) });
+    debugLog('runModelTurn', err);
+    pushMessage({ role: 'notice', content: '답변을 만들다 문제가 생겼어요. ' + friendlyError(err), retry: true });
   } finally {
     state.busy = false;
     state.stopping = false;
@@ -972,44 +1150,66 @@ async function runModelTurn() {
 }
 
 function handleSubmit(raw) {
-  const text = String(raw == null ? '' : raw).trim();
-  if (!text || state.busy) return;
-  pushMessage({ role: 'user', content: text });
-  renderChat();
-
-  const routed = routeTool(text);
-  if (routed) {
-    pushMessage({
-      role: 'tool',
-      tool: routed.tool,
-      title: routed.title,
-      input: routed.input,
-      result: routed.result,
-    });
+  try {
+    const text = String(raw == null ? '' : raw).trim();
+    if (!text || state.busy) return;
+    pushMessage({ role: 'user', content: text });
     renderChat();
-    if (state.panel === 'memo') refreshMemoPanel();
-    return;
-  }
 
-  if (!state.ready) {
-    pushMessage({
-      role: 'notice',
-      content: '모델을 아직 시작하지 않았어요. 위의 「모델 내려받기 & 시작」을 누르면 답할 수 있어요. (계산·시간·메모는 지금도 바로 돼요)',
-    });
-    renderChat();
-    pulseStart();
-    return;
+    const routed = routeTool(text);
+    if (routed) {
+      pushMessage({
+        role: 'tool',
+        tool: routed.tool,
+        title: routed.title,
+        input: routed.input,
+        result: routed.result,
+      });
+      renderChat();
+      if (state.panel === 'memo') refreshMemoPanel();
+      return;
+    }
+
+    if (!state.ready) {
+      pushMessage({
+        role: 'notice',
+        content: '모델을 아직 시작하지 않았어요. 「모델 선택」에서 「이 모델로 시작」을 누르면 대화할 수 있어요. (계산·시간·메모는 지금도 바로 돼요)',
+        action: 'start',
+      });
+      renderChat();
+      return;
+    }
+    runModelTurn();
+  } catch (err) {
+    debugLog('handleSubmit', err);
+    noteSoft(friendlyError(err));
   }
-  runModelTurn();
+}
+
+function retryLastTurn() {
+  if (state.busy) return;
+  let idx = -1;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    if (messages[i].role === 'user') {
+      idx = i;
+      break;
+    }
+  }
+  if (idx < 0) return;
+  const text = messages[idx].content;
+  messages = messages.slice(0, idx);
+  lsSet(K.chat, messages);
+  handleSubmit(text);
 }
 
 function pulseStart() {
-  const setup = $('setup');
-  if (!setup.classList.contains('hidden')) setup.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  el.startBtn.classList.remove('pulse');
-  void el.startBtn.offsetWidth;
-  el.startBtn.classList.add('pulse');
-  setTimeout(() => el.startBtn.classList.remove('pulse'), 1700);
+  openSheet('sheet');
+  const b = $('sheet-start');
+  if (!b) return;
+  b.classList.remove('pulse');
+  void b.offsetWidth;
+  b.classList.add('pulse');
+  setTimeout(() => b.classList.remove('pulse'), 1700);
 }
 
 async function stopGeneration() {
@@ -1067,7 +1267,7 @@ function buildCalcPanel() {
     pushMessage(Object.assign({ role: 'tool' }, toolCalc(raw)));
     renderChat();
     input.value = '';
-    input.focus();
+    closeSheets();
   };
   $('calc-go').addEventListener('click', go);
   input.addEventListener('keydown', (e) => {
@@ -1095,6 +1295,7 @@ function buildMemoPanel() {
     renderChat();
     input.value = '';
     refreshMemoPanel();
+    closeSheets();
   };
   $('memo-go').addEventListener('click', go);
   input.addEventListener('keydown', (e) => {
@@ -1108,6 +1309,7 @@ function buildMemoPanel() {
     pushMessage(Object.assign({ role: 'tool' }, toolMemoClear()));
     renderChat();
     refreshMemoPanel();
+    closeSheets();
   });
   refreshMemoPanel();
 }
@@ -1167,7 +1369,7 @@ function updateComposer() {
   $('stop').classList.toggle('hidden', !state.busy);
   el.stop.disabled = false;
   el.stop.textContent = '■ 중지';
-  el.input.placeholder = state.ready ? '물어보세요 — 로컬 AI가 답해요' : '물어보세요 (계산·메모는 바로)';
+  el.input.placeholder = state.ready ? '무엇이든 물어보세요' : '물어보세요 — 계산·메모는 바로 돼요';
 }
 
 function autosize() {
@@ -1197,15 +1399,16 @@ function clearChat() {
   messages = [];
   lsSet(K.chat, messages);
   renderChat();
-  toast('대화를 초기화했어요 (메모는 그대로)');
+  toast('새 대화를 시작했어요 (메모는 그대로)');
 }
 
 /* ───────────────────────── 초기화 ───────────────────────── */
 function init() {
-  el.gpuPill = $('gpu-pill');
   el.startBtn = $('start-btn');
+  el.sheetStart = $('sheet-start');
   el.input = $('input');
   el.stop = $('stop');
+  el.send = $('send');
 
   // 저장된 기록 복원
   const savedMsgs = lsGet(K.chat, []);
@@ -1225,13 +1428,37 @@ function init() {
   saveMemos();
   updateComposer();
   renderChat();
+  syncStart();
   if (messages.length) scrollBottom();
 
-  // 이벤트
+  // 헤더·시트
   el.startBtn.addEventListener('click', startModel);
+  if (el.sheetStart) {
+    el.sheetStart.addEventListener('click', () => {
+      closeSheets();
+      startModel();
+    });
+  }
+  const retryBtn = $('retry-btn');
+  if (retryBtn) retryBtn.addEventListener('click', startModel);
   $('change-model').addEventListener('click', changeModel);
   $('stop').addEventListener('click', stopGeneration);
   $('clear-chat').addEventListener('click', clearChat);
+  $('model-btn').addEventListener('click', () => openSheet('sheet'));
+  $('tools-btn').addEventListener('click', () => openSheet('tools-sheet'));
+  $('backdrop').addEventListener('click', closeSheets);
+  document.querySelectorAll('.sheet-close').forEach((b) => b.addEventListener('click', closeSheets));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeSheets();
+  });
+  const softBtn = $('soft-badge');
+  if (softBtn) {
+    softBtn.addEventListener('click', () => {
+      if (softLast) toast(softLast);
+      softCount = 0;
+      softBtn.classList.add('hidden');
+    });
+  }
 
   $('presets').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-preset]');
@@ -1239,7 +1466,7 @@ function init() {
     state.preset = b.dataset.preset;
     lsSet(K.preset, state.preset);
     renderPresets();
-    toast('프리셋: ' + PRESETS[state.preset].label);
+    toast('답변 스타일: ' + PRESETS[state.preset].label);
   });
 
   $('tools').addEventListener('click', (e) => {
@@ -1250,15 +1477,10 @@ function init() {
       if (state.panel) closePanel();
       pushMessage(Object.assign({ role: 'tool' }, toolNow()));
       renderChat();
+      closeSheets();
       return;
     }
     openPanel(kind);
-  });
-
-  $('examples').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-fill]');
-    if (!b) return;
-    handleSubmit(b.dataset.fill);
   });
 
   $('form').addEventListener('submit', (e) => {
@@ -1292,9 +1514,15 @@ function init() {
   // 서비스 워커 (앱 껍데기 오프라인 캐시)
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch((err) => {
+        debugLog('sw register', err);
+      });
     });
   }
 }
 
-init();
+try {
+  init();
+} catch (err) {
+  quietError(err, 'init');
+}
