@@ -1,7 +1,7 @@
 /* 로컬 AI — 앱 껍데기(HTML/CSS/JS/아이콘)만 오프라인 캐시.
  * 모델 가중치는 WebLLM 자체가 Cache API에 저장하므로 여기서는 건드리지 않는다.
  * 다른 출처(esm.run/jsDelivr, Hugging Face, GitHub raw) 요청은 그대로 통과. */
-const VERSION = 'local-ai-v1';
+const VERSION = 'local-ai-v2';
 const SHELL = [
   '',
   'index.html',
@@ -9,7 +9,8 @@ const SHELL = [
   'manifest.json',
   'assets/icon-192.png',
   'assets/icon-512.png',
-  'assets/apple-touch-icon.png'
+  'assets/apple-touch-icon.png',
+  'assets/hero-banner.jpg'
 ];
 
 const scopeUrl = new URL(self.registration.scope);

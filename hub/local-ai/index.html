@@ -37,7 +37,7 @@ body{overflow:hidden}
   padding:calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
   border-bottom:1px solid var(--line);background:rgba(10,13,18,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:5}
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
-.logo{width:30px;height:30px;border-radius:8px;flex:none;box-shadow:0 0 0 1px var(--line2);display:block}
+.logo{width:34px;height:34px;border-radius:10px;flex:none;display:block;box-shadow:0 0 0 1px var(--line2),0 6px 18px rgba(56,189,248,.28)}
 .brand-txt{min-width:0}
 h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2}
 .sub{margin:1px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -48,10 +48,21 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 
 /* ── 본문 ── */
 #main{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
-  padding:10px max(12px, env(safe-area-inset-right)) 14px max(12px, env(safe-area-inset-left));
+  padding:10px max(12px, env(safe-area-inset-right)) 28px max(12px, env(safe-area-inset-left));
   display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
 #main::-webkit-scrollbar{width:4px}
 #main::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+/* ── 히어로 배너 ── */
+.hero{position:relative;flex:none;border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#08121c;box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 0 1px rgba(94,234,212,.06)}
+.hero img{display:block;width:100%;height:auto;aspect-ratio:16/7;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,20,0) 48%,rgba(6,12,20,.92));pointer-events:none}
+.hero-cap{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:9px;z-index:1}
+.hero-cap img{width:34px;height:34px;border-radius:10px;flex:none;aspect-ratio:1/1;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.45)}
+.hero-cap .h-txt{min-width:0}
+.hero-cap b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.hero-cap span{display:block;font-size:10.5px;color:#b9cbe0;line-height:1.3;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#main:has(.msg) .hero{display:none}
 
 .diag{display:flex;flex-wrap:wrap;gap:6px}
 .badge{font-size:11px;padding:3px 8px;border-radius:8px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap;font-weight:600}
@@ -111,9 +122,9 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 /* ── 채팅 ── */
 .chat{display:flex;flex-direction:column;gap:9px;flex:1 0 auto}
 .empty{padding:8px 4px 2px;text-align:center;color:var(--muted)}
-.e-ic{width:52px;height:52px;margin:0 auto 8px;border-radius:15px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,rgba(94,234,212,.18),rgba(56,189,248,.12));border:1px solid var(--line2)}
-.e-ic img{width:32px;height:32px;border-radius:8px;display:block}
+.e-ic{width:66px;height:66px;margin:0 auto 10px;border-radius:17px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 28px rgba(56,189,248,.26),0 0 0 1px rgba(255,255,255,.08)}
+.e-ic img{width:66px;height:66px;border-radius:17px;display:block;object-fit:cover}
 .e-title{font-size:15px;font-weight:800;color:var(--text);margin:0 0 4px}
 .e-desc{font-size:12.5px;margin:0 auto;max-width:340px;line-height:1.55;word-break:keep-all}
 .e-sub{font-size:11px;color:var(--dim);margin:7px auto 0;max-width:340px;line-height:1.5;word-break:keep-all}
@@ -203,6 +214,17 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 
   <main id="main">
 
+    <section id="hero" class="hero" aria-label="로컬 AI 소개">
+      <img src="./assets/hero-banner.jpg" alt="빛나는 AI 뉴럴 칩과 민트빛 파동" width="960" height="540" decoding="async">
+      <div class="hero-cap">
+        <img src="./assets/icon-192.png" alt="" width="34" height="34">
+        <div class="h-txt">
+          <b>폰 안에서만 도는 AI</b>
+          <span>WebGPU · 온디바이스 · 대화는 기기 밖으로 안 나가요</span>
+        </div>
+      </div>
+    </section>
+
     <section id="diag" class="diag" aria-label="사전 환경 진단">
       <span id="badge-gpu" class="badge">WebGPU 확인 중…</span>
       <span id="badge-f16" class="badge">shader-f16 확인 중…</span>
@@ -238,7 +260,7 @@ h1{font-size:16px;margin:0;letter-spacing:-.01em;font-weight:800;line-height:1.2
 
     <section id="chat" class="chat" aria-live="polite">
       <div id="empty" class="empty">
-        <div class="e-ic"><img src="./assets/icon-192.png" alt="" width="32" height="32"></div>
+        <div class="e-ic"><img src="./assets/icon-192.png" alt="" width="66" height="66"></div>
         <p class="e-title">폰 안에서만 돌아가는 AI</p>
         <p class="e-desc">폰 0.5B / 1B 로컬 모델 + 내장 도구 3종(계산 · 시간 · 메모).<br>모델을 시작하기 전에도 도구는 바로 써요.</p>
         <div class="e-examples" id="examples">
