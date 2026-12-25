@@ -1,7 +1,7 @@
 /* free-ai Service Worker — 정적 자산 캐시 + API/데이터 네트워크 우선
  * GitHub Pages(/free-ai/)와 Cloudflare Pages(/) 어느 경로에서도 상대 경로로 동작한다.
  */
-const CACHE = "free-ai-static-v11";
+const CACHE = "free-ai-static-v12";
 const OFFLINE_FALLBACK = "./index.html";
 const PRECACHE = [
   "./",
@@ -43,6 +43,13 @@ self.addEventListener("fetch", (event) => {
   /* 다른 출처(Worker API·제공사 API·raw.githubusercontent)는 가로채지 않고 네트워크로 직접 보낸다 */
   if (url.origin !== self.location.origin) return;
 
+  /* API (vip status, admin, subscribe) is always network-only */
+  if (url.pathname === "/api" || url.pathname.startsWith("/api/")) return;
+
+  /* admin console + VIP links (?vip= / vip_msg) are never cached or rewritten */
+  if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return;
+  if (url.searchParams.has("vip") || url.searchParams.has("vip_msg")) return;
+
   /* 실시간 프로브 데이터는 항상 최신을 우선, 오프라인일 때만 캐시 사용 */
   if (url.pathname.endsWith("/data.json")) {
     event.respondWith(networkFirst(req));
@@ -63,7 +70,9 @@ async function networkFirst(req, fallbackUrl) {
   const cache = await caches.open(CACHE);
   try {
     const res = await fetch(req);
-    if (res && res.ok) {
+    /* VIP-clean documents are served with Cache-Control: private, no-store — never overwrite the guest shell */
+    const cc = res && res.headers ? (res.headers.get("Cache-Control") || "").toLowerCase() : "";
+    if (res && res.ok && cc.indexOf("no-store") === -1 && cc.indexOf("private") === -1) {
       const copy = res.clone();
       cache.put(req, copy).catch(() => {});
     }

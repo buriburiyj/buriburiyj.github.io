@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>free-ai Admin — Passkey Console</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070a12">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header class="a-top">
+    <a class="a-brand" href="/" aria-label="free-ai home">
+      <span class="brand-mark" aria-hidden="true">📡</span>
+      <span class="brand-name">free<b>ai</b></span>
+      <span class="a-badge">ADMIN</span>
+    </a>
+    <a class="a-link" href="/">← 사이트로 <small>Site</small></a>
+  </header>
+
+  <div id="toast" class="a-toast" role="status" hidden></div>
+
+  <!-- ============================================================ AUTH VIEW -->
+  <section id="authView" class="a-view">
+    <div class="a-hero">
+      <div class="a-shield" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none"><path d="M32 5 54 13v17c0 14-9.5 23.5-22 29C19.5 53.5 10 44 10 30V13L32 5Z" stroke="url(#g1)" stroke-width="3" fill="rgba(56,225,255,.08)"/><path d="M22 32.5 29 39l13-14" stroke="url(#g1)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="g1" x1="10" y1="5" x2="54" y2="59"><stop stop-color="#38e1ff"/><stop offset="1" stop-color="#9d7bff"/></linearGradient></defs></svg>
+      </div>
+      <h1>관리자 콘솔 <small>Admin Console</small></h1>
+      <p class="a-sub">Face ID · Touch ID 패스키로 로그인하세요. 비밀번호를 입력하지 않아도 돼요.<br><span>Sign in with your passkey — no password needed.</span></p>
+    </div>
+
+    <div class="a-card a-login-card">
+      <button id="loginBtn" class="a-btn a-btn-primary a-btn-xl" type="button">
+        <span class="a-btn-ico" aria-hidden="true">🔑</span>
+        <span class="a-btn-txt"><b>Face ID / Passkey 로그인</b><small>Sign in with passkey</small></span>
+        <span class="a-btn-arrow" aria-hidden="true">→</span>
+      </button>
+      <p id="loginMsg" class="a-msg" role="status" hidden></p>
+
+      <p id="setupClosedNote" class="a-note a-center" hidden>초기 기기 등록이 완료됐어요. 추가 기기는 로그인 후 등록할 수 있어요.</p>
+
+      <details id="setupDetails" class="a-setup" hidden>
+        <summary><span>최초 1회 기기 등록</span> <small>First-time device setup</small></summary>
+        <div class="a-setup-body">
+          <p class="a-note">처음 한 번만 <b>일회용 설정 토큰</b>으로 이 기기의 패스키를 등록해요. 등록이 끝나면 토큰은 더 이상 쓸 수 없고, 이후에는 패스키로만 로그인해요.</p>
+          <label class="a-field"><span>설정 토큰 <small>Setup token</small></span>
+            <input id="setupToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="일회용 설정 토큰">
+          </label>
+          <label class="a-field"><span>기기 이름 <small>Device label</small></span>
+            <input id="setupLabel" type="text" maxlength="40" autocomplete="off" placeholder="예: iPhone Face ID">
+          </label>
+          <button id="setupBtn" class="a-btn a-btn-secondary" type="button">이 기기를 관리자 패스키로 등록</button>
+          <p id="setupMsg" class="a-msg" role="status" hidden></p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============================================================ DASHBOARD VIEW -->
+  <section id="dashView" class="a-view" hidden>
+    <div class="a-dash-head">
+      <div>
+        <h1>관리자 대시보드 <small>Dashboard</small></h1>
+        <p id="whoami" class="a-sub-line"></p>
+      </div>
+      <button id="logoutBtn" class="a-btn a-btn-ghost a-btn-sm" type="button">로그아웃 <small>Logout</small></button>
+    </div>
+
+    <div class="a-stats">
+      <div class="a-stat"><span class="a-stat-ico" aria-hidden="true">👑</span><b id="statActive">0</b><span>활성 VIP <small>Active</small></span></div>
+      <div class="a-stat"><span class="a-stat-ico" aria-hidden="true">🔑</span><b id="statPasskeys">0</b><span>패스키 기기 <small>Passkeys</small></span></div>
+      <div class="a-stat"><span class="a-stat-ico" aria-hidden="true">🌀</span><b id="statTotal">0</b><span>초대 전체 <small>Total</small></span></div>
+      <a class="a-stat a-stat-link" href="/"><span class="a-stat-ico" aria-hidden="true">🎮</span><b>↗</b><span>사이트 열기 <small>Open free-ai</small></span></a>
+    </div>
+
+    <!-- VIP create -->
+    <section class="a-card">
+      <h2>VIP 초대 링크 만들기 <small>Create VIP invite</small></h2>
+      <p class="a-note">로그인 없이 VIP가 되는 링크를 만들어요. VIP는 광고·스폰서·채널 홍보·다른 서비스 칩이 모두 사라진 깨끗한 모드로 이용해요.</p>
+      <form id="inviteForm" class="a-form" novalidate>
+        <label class="a-field"><span>메모·라벨 <small>Label</small></span>
+          <input id="invLabel" type="text" maxlength="40" autocomplete="off" placeholder="예: 친구 A">
+        </label>
+        <label class="a-field"><span>만료 <small>Expires</small></span>
+          <select id="invExpires">
+            <option value="7d">7일 · 7 days</option>
+            <option value="30d">30일 · 30 days</option>
+            <option value="never">무제한 · Never</option>
+          </select>
+        </label>
+        <label class="a-field"><span>기기 수 <small>Device limit</small></span>
+          <select id="invDevices">
+            <option value="1" selected>1대 (기본) · 1 device</option>
+            <option value="2">2대 · 2 devices</option>
+            <option value="3">3대 · 3 devices</option>
+            <option value="5">5대 · 5 devices</option>
+          </select>
+        </label>
+        <button id="invCreate" class="a-btn a-btn-primary a-span-all" type="submit">🔗 링크 생성 &amp; 복사 <small>Create &amp; copy</small></button>
+      </form>
+      <div id="invResult" class="a-result" hidden>
+        <span class="a-result-tag">생성됨 ✓</span>
+        <div class="a-result-row">
+          <input id="invUrl" class="a-url" type="text" readonly aria-label="VIP invite URL">
+          <button id="invCopy" class="a-btn a-btn-secondary a-btn-sm" type="button">복사</button>
+        </div>
+        <p id="invResultMsg" class="a-msg" role="status" hidden></p>
+      </div>
+      <p id="invMsg" class="a-msg" role="status" hidden></p>
+    </section>
+
+    <!-- invites list -->
+    <section class="a-card">
+      <div class="a-card-head">
+        <h2>발급한 VIP 링크 <small>Invites</small></h2>
+        <button id="invRefresh" class="a-btn a-btn-ghost a-btn-sm" type="button">새로고침</button>
+      </div>
+      <div id="inviteList" class="a-list"></div>
+    </section>
+
+    <!-- passkeys -->
+    <section class="a-card">
+      <h2>패스키 기기 관리 <small>Passkeys</small></h2>
+      <p class="a-note">이 기기의 Touch ID / Face ID로 새 패스키를 추가 등록할 수 있어요. 마지막 하나 남은 패스키는 지울 수 없어요.</p>
+      <div id="passkeyList" class="a-list"></div>
+      <form id="addKeyForm" class="a-addkey" novalidate>
+        <input id="addKeyLabel" type="text" maxlength="40" autocomplete="off" placeholder="새 기기 이름 (예: Mac Touch ID)">
+        <button id="addKeyBtn" class="a-btn a-btn-secondary" type="submit">＋ 이 기기 추가 등록</button>
+      </form>
+      <p id="addKeyMsg" class="a-msg" role="status" hidden></p>
+    </section>
+
+    <footer class="a-foot">free-ai Admin · WebAuthn ES256 · Cloudflare Pages + KV <code>FREEAI_KV</code> · <a href="/">사이트로 돌아가기</a></footer>
+  </section>
+</main>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>
