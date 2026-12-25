@@ -4473,7 +4473,7 @@ async function initVip(){
     }
   } catch (e) {}
   const vhost = location.hostname || "";
-  const vapi = (location.protocol === "https:" && (vhost === "yjun-free-ai.pages.dev" || vhost === "localhost" || vhost === "127.0.0.1"));
+  const vapi = (vhost === "yjun-free-ai.pages.dev" || vhost === "localhost" || vhost === "127.0.0.1");
   try {
     if (!vapi) throw new Error("vip_api_unavailable");
     const r = await fetch("/api/vip/status", {cache: "no-store", credentials: "same-origin"});
